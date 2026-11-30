@@ -13,3 +13,8 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Local secrets (never commit database passwords or connection strings)
+.env
+.env.local
+.env.*.local
