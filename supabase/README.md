@@ -6,7 +6,8 @@ Folder ini menyimpan baseline skema, migrasi, dan prosedur operasional database 
 
 - Project ref: `zkxrfgbospnavtodhsjv`
 - Baseline audit: [`../docs/SCHEMA.md`](../docs/SCHEMA.md)
-- Baseline DDL: [`schema.sql`](schema.sql)
+- Baseline DDL: [`schema.sql`](schema.sql) — dump otoritatif, termasuk grant
+- Backup terverifikasi: `backups/smart-growth-20261130.dump`
 - Migrasi tercatat di database: belum ada
 
 ## Struktur
@@ -25,8 +26,9 @@ supabase/
 
 - Node.js 22+
 - Supabase CLI melalui `npx supabase` (teruji versi 3.4.0)
+- PostgreSQL client 17.x (`pg_dump`, `pg_restore`, `psql`)
 - Akses database untuk dump dan backup
-- Docker hanya diperlukan jika menjalankan stack lokal
+- Docker hanya diperlukan jika memakai `npx supabase db dump` atau stack lokal
 
 Jangan pernah menyimpan password, connection string, atau service role key di repository.
 
@@ -46,11 +48,19 @@ Jika password tidak tersedia, gunakan Supabase Access Token yang punya izin `dat
 Baseline otoritatif dibuat dari database, bukan ditulis tangan:
 
 ```powershell
-New-Item -ItemType Directory -Force supabase/backups | Out-Null
-npx supabase db dump --remote --schema public -f supabase/schema.sql
+$env:SUPABASE_DB_URL = "<connection-string-pooler>"
+pg_dump "$env:SUPABASE_DB_URL" `
+  --schema-only --schema=public --no-owner `
+  -f supabase/schema.sql
 ```
 
-File `schema.sql` yang sekarang adalah hasil rekonstruksi katalog untuk referensi. Ganti dengan hasil `db dump` sebelum migration pertama dijalankan.
+`schema.sql` di repo adalah hasil dump otoritatif 30 November 2026 dan sudah memuat grant. Jangan menambahkan `--no-privileges`, karena grant `anon`/`authenticated`/`service_role` adalah bagian dari baseline keamanan.
+
+Alternatif Supabase CLI (butuh Docker):
+
+```powershell
+npx supabase db dump --remote --schema public -f supabase/schema.sql
+```
 
 ## 3. Backup sebelum DDL
 
@@ -73,12 +83,20 @@ Aturan:
 - Simpan backup di lokasi aman, minimal satu salinan di luar laptop.
 - Uji restore sebelum menganggap backup valid.
 
-Contoh uji restore ke database lokal:
+Uji restore ke database lokal:
+
+1. Buat role `anon`, `authenticated`, `service_role`, dan `supabase_admin`.
+2. Buat schema `auth`, tabel `auth.users(id uuid primary key)`, dan stub `auth.uid()`/`auth.role()`.
+3. Isi `auth.users` dengan UUID dari live (tanpa email/password).
+4. Restore:
 
 ```powershell
 createdb smart_growth_restore_test
-pg_restore -d smart_growth_restore_test supabase/backups/smart-growth-20261130.dump
+pg_restore --schema=public --no-owner --exit-on-error `
+  -d smart_growth_restore_test supabase/backups/smart-growth-20261130.dump
 ```
+
+Prosedur lengkap dan hasil verifikasi ada di [`../docs/SCHEMA.md`](../docs/SCHEMA.md) bagian 11.3.
 
 ## 4. Membuat migrasi
 
@@ -154,9 +172,16 @@ Uji dengan dua akun Parent berbeda dan satu akun Admin.
 
 ## 8. Urutan migrasi yang direncanakan
 
-1. `harden_users` — hapus policy longgar, tutup eskalasi role.
-2. `posyandu_core` — tabel tanggal, absensi, kolom validasi, metadata pengukuran.
-3. `posyandu_rpc` — RPC transaksional.
-4. `posyandu_rls` — policy untuk tabel baru.
+Mengikuti `docs/TASK-BREAKDOWN.md`:
+
+1. `harden_users` — DB-06: hapus policy longgar, tutup eskalasi role.
+2. `posyandu_dates` — DB-01.
+3. `attendance_items` — DB-02.
+4. `children_validation` — DB-03.
+5. `measurements_metadata` — DB-04.
+6. `indexes_timezone` — DB-05.
+7. `rls` — DB-06: policy tabel baru.
+8. `rpc_attendance` — DB-07.
+9. `rpc_measurement` — DB-08.
 
 Jangan membuat satu migrasi besar yang mencampur hardening, DDL, dan RPC.

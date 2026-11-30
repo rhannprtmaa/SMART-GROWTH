@@ -8,8 +8,10 @@ Dokumen ini mencatat kondisi **skema live** Supabase saat audit FND-01. Dokumen 
 |---|---|
 | Project ref | `zkxrfgbospnavtodhsjv` |
 | Tanggal audit | 30 November 2026 |
-| Sumber | Supabase MCP read-only (`read_only=true`) |
+| Sumber | Supabase MCP read-only (`read_only=true`) + `pg_dump` 17.12 |
 | PostgreSQL | 17.11 |
+| Baseline DDL | `supabase/schema.sql` (dump otoritatif, termasuk grant) |
+| Backup terverifikasi | `supabase/backups/smart-growth-20261130.dump` |
 | Database | `postgres` |
 | Timezone database | **UTC** (belum WITA) |
 | Schema yang diaudit | `public` |
@@ -25,12 +27,12 @@ Dokumen ini mencatat kondisi **skema live** Supabase saat audit FND-01. Dokumen 
 | `measurements` | 6 | Aktif | Riwayat pengukuran |
 | `child_moved` | 0 | Aktif | Riwayat anak pindah |
 | `child_deceased` | 1 | Aktif | Riwayat anak meninggal |
-| `recipes` | 0 | **Mati** | Data resep MPASI |
-| `recipe_ingredients` | 0 | **Mati** | Bahan resep |
-| `recipe_steps` | 0 | **Mati** | Langkah resep |
-| `recipe_nutritions` | 0 | **Mati** | Nutrisi resep |
-| `fruits` | 0 | **Mati** | Buah pada resep |
-| `recipe_spice` | 0 | **Mati** | Bumbu pada resep |
+| `recipes` | 15 | **Mati** | Data resep MPASI |
+| `recipe_ingredients` | 144 | **Mati** | Bahan resep |
+| `recipe_steps` | 67 | **Mati** | Langkah resep |
+| `recipe_nutritions` | 15 | **Mati** | Nutrisi resep |
+| `fruits` | 14 | **Mati** | Buah pada resep |
+| `recipe_spice` | 49 | **Mati** | Bumbu pada resep |
 
 ## 2. Enum types
 
@@ -153,7 +155,7 @@ Constraint:
 
 ## 4. Tabel resep
 
-Semua tabel resep saat ini kosong dan **RLS-nya mati**.
+Tabel resep berisi data dan **RLS-nya mati**. Grant default Supabase memberi `anon` dan `authenticated` hak `SELECT`, `INSERT`, `UPDATE`, dan `DELETE` pada semua tabel ini. Artinya siapa pun yang memegang anon key dapat mengubah atau menghapus resep sampai RLS dan policy-nya diaktifkan (BL-01).
 
 | Tabel | Kolom |
 |---|---|
@@ -208,6 +210,18 @@ Belum ada index untuk `children.users_id`, `measurements.children_id`, atau tang
 | `child_deceased` | `Admin Only` | ALL | authenticated | `is_admin()` |
 | 6 tabel resep | — | — | — | **RLS mati** |
 
+### Grant tabel
+
+Grant default Supabase pada seluruh 11 tabel `public`:
+
+| Grantee | Hak |
+|---|---|
+| `anon` | `SELECT`, `INSERT`, `UPDATE`, `DELETE`, `TRUNCATE`, `REFERENCES`, `TRIGGER` |
+| `authenticated` | idem |
+| `service_role` | idem (bypass RLS) |
+
+Tidak ada grant per kolom. Untuk `anon` dan `authenticated`, RLS adalah satu-satunya pembatas.
+
 ### Temuan keamanan
 
 1. **`rls_users` ALL `true`** membuat setiap user login bisa membaca dan mengubah semua baris `users`.
@@ -216,6 +230,7 @@ Belum ada index untuk `children.users_id`, `measurements.children_id`, atau tang
 4. `is_admin()` adalah `SECURITY DEFINER` tanpa `SET search_path`, sehingga perlu di-hardening.
 5. Parent belum punya policy INSERT untuk `children`; penulisan harus lewat RPC.
 6. Parent belum punya policy INSERT untuk `attendance_items` karena tabelnya belum ada.
+7. **Grant default `ALL`** diberikan ke `anon`, `authenticated`, dan `service_role` pada semua tabel `public`. Tanpa RLS, grant ini langsung menjadi akses penuh; ini memperparah temuan resep dan harus ditutup bersama BL-01.
 
 ## 7. Function dan trigger
 
@@ -301,13 +316,75 @@ Kualitas data:
 | Backfill measurements lama | Histori + backfill baseline |
 | Nama kolom pengukuran | Reuse `measured_at` sebagai tanggal, tambah `measure_date` |
 
-## 11. Cara regenerate baseline
+## 11. Cara regenerate baseline dan verifikasi backup
 
-Baseline otoritatif sebaiknya dibuat dengan Supabase CLI, bukan dokumen ini:
+Baseline di `supabase/schema.sql` dibuat dengan `pg_dump` 17.12 terhadap database live. Jangan memakai `npx supabase db dump --schema public` tanpa `--remote`; perintah itu menargetkan database lokal.
+
+Prasyarat:
+
+- `pg_dump`/`pg_restore` 17.x (portable PostgreSQL juga cukup)
+- Connection string pooler Supabase di `.env.local` (di-ignore Git)
+- Backup penuh sebelum perubahan DDL
+
+### 11.1 Dump skema
 
 ```powershell
-npx supabase link --project-ref zkxrfgbospnavtodhsjv
-npx supabase db dump --schema public -f supabase/schema.sql
+$env:SUPABASE_DB_URL = "<connection-string-pooler>"
+pg_dump "$env:SUPABASE_DB_URL" `
+  --schema-only --schema=public --no-owner `
+  -f supabase/schema.sql
 ```
 
-Perintah tersebut membutuhkan database password. Jangan menyimpan password di repository atau mengirimkannya ke chat.
+Jangan tambahkan `--no-privileges`: grant `anon`/`authenticated`/`service_role` adalah bagian dari baseline keamanan.
+
+### 11.2 Backup penuh
+
+```powershell
+New-Item -ItemType Directory -Force supabase/backups | Out-Null
+pg_dump "$env:SUPABASE_DB_URL" -Fc `
+  -f supabase/backups/smart-growth-YYYYMMDD.dump
+```
+
+Folder `supabase/backups/` di-ignore dan berisi data pribadi. Simpan salinan di luar repository.
+
+### 11.3 Uji restore
+
+Restore diuji pada PostgreSQL lokal:
+
+1. Buat role `anon`, `authenticated`, `service_role`, dan `supabase_admin`.
+2. Buat schema `auth`, tabel `auth.users(id uuid primary key)`, dan stub `auth.uid()`/`auth.role()`.
+3. Isi `auth.users` dengan 129 UUID dari live; jangan menyalin email/password.
+4. Restore:
+
+```powershell
+pg_restore --schema=public --no-owner --exit-on-error `
+  -d "postgresql://postgres@127.0.0.1:55432/smart_growth_staging" `
+  supabase/backups/smart-growth-YYYYMMDD.dump
+```
+
+Hasil uji 30 November 2026: **0 error**, jumlah baris sama dengan live.
+
+| Tabel | Baris |
+|---|---:|
+| `users` | 106 |
+| `children` | 109 |
+| `measurements` | 6 |
+| `child_moved` | 0 |
+| `child_deceased` | 1 |
+| `recipes` | 15 |
+| `recipe_ingredients` | 144 |
+| `recipe_steps` | 67 |
+| `recipe_nutritions` | 15 |
+| `fruits` | 14 |
+| `recipe_spice` | 49 |
+| `auth.users` (stub) | 129 |
+
+### 11.4 Alternatif Supabase CLI
+
+```powershell
+npx supabase db dump --remote --schema public -f supabase/schema.sql
+```
+
+Perintah ini membutuhkan Docker. Jika jaringan tidak mendukung IPv6, gunakan `--remote=<pooler-db-url>`.
+
+Catatan: dump `pg_dump` 17.12 memakai `\restrict`/`\unrestrict`. Gunakan `psql`/`pg_restore` 17.12+ saat memproses file ini.
