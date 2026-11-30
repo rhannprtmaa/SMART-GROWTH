@@ -225,7 +225,7 @@ Tidak ada grant per kolom. Untuk `anon` dan `authenticated`, RLS adalah satu-sat
 ### Temuan keamanan
 
 1. **`rls_users` ALL `true`** membuat setiap user login bisa membaca dan mengubah semua baris `users`.
-2. **`update_users` + grant UPDATE tabel** memungkinkan parent mengubah kolom `role` pada profilnya sendiri menjadi `Admin`.
+2. **`update_users` + grant UPDATE tabel** memungkinkan parent mengubah kolom `role` pada profilnya sendiri menjadi `Admin` (ditutup oleh migrasi `harden_users`).
 3. **RLS 6 tabel resep mati** sehingga terbuka bagi anon/authenticated.
 4. `is_admin()` adalah `SECURITY DEFINER` tanpa `SET search_path`, sehingga perlu di-hardening.
 5. Parent belum punya policy INSERT untuk `children`; penulisan harus lewat RPC.
@@ -311,7 +311,7 @@ Kualitas data:
 |---|---|
 | RLS 6 tabel resep | Ditunda, dicatat sebagai `BL-01` |
 | `rls_users` | Dihapus pada migrasi `harden_users` |
-| Eskalasi role lewat UPDATE | Ditutup dengan revoke/column grant |
+| Eskalasi role lewat UPDATE | Ditutup dengan policy `update_users` + helper `current_user_role()` |
 | Status verifikasi | Memakai `validation_status` sesuai PRD |
 | Backfill measurements lama | Histori + backfill baseline |
 | Nama kolom pengukuran | Reuse `measured_at` sebagai tanggal, tambah `measure_date` |

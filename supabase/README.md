@@ -185,3 +185,15 @@ Mengikuti `docs/TASK-BREAKDOWN.md`:
 9. `rpc_measurement` — DB-08.
 
 Jangan membuat satu migrasi besar yang mencampur hardening, DDL, dan RPC.
+
+## 9. Status uji staging lokal
+
+Staging lokal dibuat dari backup production yang sudah diverifikasi:
+
+- `202611300001_harden_users` diterapkan pada staging lokal.
+- Parent hanya melihat baris `users` miliknya sendiri.
+- Parent tidak bisa mengubah `role` sendiri.
+- Admin tetap bisa melihat semua baris dan mengubah `role`.
+- User tanpa profil bisa insert profil sendiri sebagai `Parent`, tetapi tidak sebagai `Admin`.
+- Rollback mengembalikan policy baseline; setelah rollback, eskalasi role kembali terbuka.
+- Anon tidak melihat `users`, tetapi masih bisa menulis tabel resep karena RLS mati (BL-01).

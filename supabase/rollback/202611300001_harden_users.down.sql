@@ -5,7 +5,15 @@
 
 drop policy if exists "users_insert_self" on public.users;
 
-grant update on table public.users to authenticated;
+drop policy if exists "update_users" on public.users;
+drop function if exists public.current_user_role();
+
+create policy "update_users"
+  on public.users
+  for update
+  to authenticated
+  using (public.is_admin() or id_users = auth.uid())
+  with check (public.is_admin() or id_users = auth.uid());
 
 drop policy if exists "rls_users" on public.users;
 create policy "rls_users"

@@ -359,7 +359,7 @@ Sebuah task dianggap selesai jika:
     - SELECT semua anak dan daftar hadir.
     - INSERT/UPDATE tanggal, daftar hadir, pengukuran.
   - Pastikan service role tetap bisa dipakai untuk import (bypass RLS).
-  - Hapus policy `rls_users`, cabut UPDATE `users.role`, dan hardening `is_admin()` melalui migrasi `202611300001_harden_users.sql`.
+  - Hapus policy `rls_users`, batasi perubahan `users.role` lewat policy `update_users`, dan hardening `is_admin()` melalui migrasi `202611300001_harden_users.sql`.
 - **Acceptance:**
   - [ ] Parent A tidak bisa melihat anak Parent B.
   - [ ] Parent tidak bisa insert measurement.
