@@ -191,6 +191,7 @@ Jangan membuat satu migrasi besar yang mencampur hardening, DDL, dan RPC.
 Staging lokal dibuat dari backup production yang sudah diverifikasi:
 
 - `202611300001_harden_users` diterapkan pada staging lokal.
+- `202611300002_posyandu_dates` diterapkan; unique tanggal dan partial unique satu tanggal `open` lulus uji.
 - Parent hanya melihat baris `users` miliknya sendiri.
 - Parent tidak bisa mengubah `role` sendiri.
 - Admin tetap bisa melihat semua baris dan mengubah `role`.

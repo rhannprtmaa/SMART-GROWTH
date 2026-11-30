@@ -296,7 +296,7 @@ Kualitas data:
 | `children.armCm` | Ada di PRD | Tidak ada | Tambah nullable di migrasi |
 | `measurements.created_at` | Ada di PRD | Tidak ada | Tambah `not null default now()` |
 | Status validasi | `validation_status` | Belum ada | Tambah kolom baru |
-| `posyandu_dates` | Dibutuhkan | Belum ada | Buat tabel |
+| `posyandu_dates` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300002_posyandu_dates` |
 | `attendance_items` | Dibutuhkan | Belum ada | Buat tabel |
 | Unique pengukuran | `(children_id, measure_date)` | Belum ada | Tambah setelah backfill |
 | Unique absensi | `(attendance_date, child_id)` | Belum ada | Tambah di tabel baru |
