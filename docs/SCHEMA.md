@@ -174,15 +174,17 @@ Constraint utama:
 
 ## 5. Index
 
-Saat ini hanya ada index primary key:
+Tabel berikut mencakup index yang ditambahkan migrasi DB-01 sampai DB-05 (belum dijalankan ke production):
 
 | Tabel | Index |
 |---|---|
 | `users` | `users_pkey` |
-| `children` | `children_pkey` |
-| `measurements` | `measurements_pkey` |
+| `children` | `children_pkey`, `children_users_id_idx`, `children_validation_pending_idx` (partial `pending`) |
+| `measurements` | `measurements_pkey`, `measurements_children_measure_date_unique`, `measurements_measure_date_idx` |
 | `child_moved` | `child_moved_pkey` |
 | `child_deceased` | `child_deceased_pkey` |
+| `posyandu_dates` | `posyandu_dates_pkey`, `posyandu_dates_date_unique`, `posyandu_dates_single_open` (partial `open`), `posyandu_dates_status_date_idx` |
+| `attendance_items` | `attendance_items_pkey`, `attendance_items_date_child_unique`, `attendance_items_date_status_idx`, `attendance_items_child_date_idx`, `attendance_items_measurement_id_idx` |
 | `fruits` | `fruit_pkey` |
 | `recipes` | `recipes_pkey` |
 | `recipe_ingredients` | `recipe_ingredients_pkey` |
@@ -190,7 +192,7 @@ Saat ini hanya ada index primary key:
 | `recipe_nutritions` | `recipe_nutritions_pkey` |
 | `recipe_spice` | `recipe_potion_pkey` |
 
-Belum ada index untuk `children.users_id`, `measurements.children_id`, atau tanggal.
+Index `attendance_items_child_date_idx` menggantikan `attendance_items_child_id_idx` agar riwayat absensi per anak juga terurut tanggal. Hasil `EXPLAIN` di staging menunjukkan query daftar hadir memakai index, bukan sequential scan.
 
 ## 6. RLS policies
 
@@ -300,7 +302,7 @@ Kualitas data:
 | `attendance_items` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300003_attendance_items` |
 | Unique pengukuran | `(children_id, measure_date)` | Belum ada | Ditambahkan di migrasi `202611300005_measurements_metadata` |
 | Unique absensi | `(attendance_date, child_id)` | Belum ada | Tambah di tabel baru |
-| Timezone | WITA | UTC | Set `Asia/Makassar` |
+| Timezone | WITA | UTC | Ditetapkan `Asia/Makassar` di migrasi `202611300006_indexes_timezone`; default `measure_date` eksplisit WITA |
 | Parent insert anak | Lewat RPC | Belum ada policy | Buat RPC |
 | Parent insert absensi | Lewat RPC | Tabel belum ada | Buat RPC |
 | Role | `Parent`, `Admin` | Sesuai | Tidak berubah |
