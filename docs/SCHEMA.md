@@ -293,9 +293,9 @@ Kualitas data:
 
 | Item | PRD / Android | Skema live | Tindakan |
 |---|---|---|---|
-| `children.armCm` | Ada di PRD | Tidak ada | Tambah nullable di migrasi |
+| `children.armCm` | Ada di PRD | Tidak ada | Ditambahkan di migrasi `202611300004_children_validation` |
 | `measurements.created_at` | Ada di PRD | Tidak ada | Tambah `not null default now()` |
-| Status validasi | `validation_status` | Belum ada | Tambah kolom baru |
+| Status validasi | `validation_status` | Belum ada | Ditambahkan di migrasi `202611300004_children_validation` |
 | `posyandu_dates` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300002_posyandu_dates` |
 | `attendance_items` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300003_attendance_items` |
 | Unique pengukuran | `(children_id, measure_date)` | Belum ada | Tambah setelah backfill |
