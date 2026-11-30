@@ -294,11 +294,11 @@ Kualitas data:
 | Item | PRD / Android | Skema live | Tindakan |
 |---|---|---|---|
 | `children.armCm` | Ada di PRD | Tidak ada | Ditambahkan di migrasi `202611300004_children_validation` |
-| `measurements.created_at` | Ada di PRD | Tidak ada | Tambah `not null default now()` |
+| `measurements.created_at` | Ada di PRD | Tidak ada | Ditambahkan di migrasi `202611300005_measurements_metadata` |
 | Status validasi | `validation_status` | Belum ada | Ditambahkan di migrasi `202611300004_children_validation` |
 | `posyandu_dates` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300002_posyandu_dates` |
 | `attendance_items` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300003_attendance_items` |
-| Unique pengukuran | `(children_id, measure_date)` | Belum ada | Tambah setelah backfill |
+| Unique pengukuran | `(children_id, measure_date)` | Belum ada | Ditambahkan di migrasi `202611300005_measurements_metadata` |
 | Unique absensi | `(attendance_date, child_id)` | Belum ada | Tambah di tabel baru |
 | Timezone | WITA | UTC | Set `Asia/Makassar` |
 | Parent insert anak | Lewat RPC | Belum ada policy | Buat RPC |
@@ -314,7 +314,9 @@ Kualitas data:
 | Eskalasi role lewat UPDATE | Ditutup dengan policy `update_users` + helper `current_user_role()` |
 | Status verifikasi | Memakai `validation_status` sesuai PRD |
 | Backfill measurements lama | Histori + backfill baseline |
-| Nama kolom pengukuran | Reuse `measured_at` sebagai tanggal, tambah `measure_date` |
+| Nama kolom pengukuran | Reuse `measured_at` sebagai tanggal, tambah `measure_date`; trigger `sync_measurement_dates` menjaga keduanya |
+| Metadata pengukuran | `source`, `device_id`, `measured_by`, `updated_at`, `updated_by`, `created_at`; baris lama `source = 'migration'` |
+| Kolom web lama | Tetap diisi; trigger menyinkronkan `measured_at` dan `measure_date` |
 
 ## 11. Cara regenerate baseline dan verifikasi backup
 

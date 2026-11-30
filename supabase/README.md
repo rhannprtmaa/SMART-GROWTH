@@ -194,6 +194,7 @@ Staging lokal dibuat dari backup production yang sudah diverifikasi:
 - `202611300002_posyandu_dates` diterapkan; unique tanggal dan partial unique satu tanggal `open` lulus uji.
 - `202611300003_attendance_items` diterapkan; unique anak/tanggal, check status/source, FK cascade, dan index lulus uji.
 - `202611300004_children_validation` diterapkan; 109 anak existing menjadi `verified`, anak baru default `pending`, dan `armCm` tersedia.
+- `202611300005_measurements_metadata` diterapkan; metadata pengukuran, unique `(children_id, measure_date)`, sinkronisasi `measured_at`/`measure_date`, dan backfill baseline lulus uji.
 - Parent hanya melihat baris `users` miliknya sendiri.
 - Parent tidak bisa mengubah `role` sendiri.
 - Admin tetap bisa melihat semua baris dan mengubah `role`.
