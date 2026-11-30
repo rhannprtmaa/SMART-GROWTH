@@ -1,0 +1,11 @@
+# Supabase
+.branches
+.temp
+
+# Local backups may contain personal data
+backups/
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
