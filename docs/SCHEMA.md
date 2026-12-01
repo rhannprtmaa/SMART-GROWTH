@@ -424,6 +424,7 @@ Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan da
 | `202611300005_measurements_metadata` | DB-04 | Selesai | Metadata pengukuran, unique `(children_id, measure_date)`, backfill `source = 'migration'` |
 | `202611300006_indexes_timezone` | DB-05 | Selesai | Sesi `Asia/Makassar`, `measure_date` eksplisit WITA, enam index dipakai `EXPLAIN` |
 | `202611300007_rls` | DB-06 | Selesai | Isolasi Parent, larangan tulis measurement/tanggal/absensi langsung, kunci anak `verified`, Kader penuh, anon ditolak |
+| `202611300008_rpc_attendance` | DB-07 | Selesai | Enam RPC tanggal/daftar hadir, validasi role dan kepemilikan, grant tulis langsung dicabut |
 
 ### 12.1 Matriks RLS setelah DB-06
 
@@ -432,8 +433,8 @@ Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan da
 | `users` | SELECT/UPDATE profil sendiri; role tidak bisa diubah | SELECT semua; kelola role | Tidak bisa | Bypass |
 | `children` | SELECT/INSERT anak sendiri (`pending`); UPDATE hanya `pending`/`rejected`; kolom validasi terkunci | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
 | `measurements` | SELECT anak sendiri; tidak bisa INSERT/UPDATE/DELETE | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
-| `posyandu_dates` | SELECT tanggal `open` atau tanggal yang diikuti | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
-| `attendance_items` | SELECT milik sendiri; INSERT/UPDATE langsung ditolak sampai RPC DB-07 tersedia | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| `posyandu_dates` | SELECT tanggal `open` atau tanggal yang diikuti; tulis lewat RPC kader | SELECT semua; tulis lewat RPC kader | Tidak bisa | Bypass |
+| `attendance_items` | SELECT milik sendiri; daftar/batal lewat RPC; tulis langsung ditolak | SELECT semua; tulis lewat RPC | Tidak bisa | Bypass |
 | 6 tabel resep | RLS mati | RLS mati | Bisa menulis | Bypass |
 
 Catatan:
@@ -441,8 +442,8 @@ Catatan:
 - `service_role` di staging lokal perlu `alter role service_role bypassrls;`. Di Supabase production, `service_role` sudah `BYPASSRLS`.
 - Parent hanya boleh mengirim ulang anak `rejected` menjadi `pending`. Perubahan ke `verified` atau perubahan `verified_by`/`verified_at`/`verification_note` ditolak trigger.
 - Policy `users_children_access` diganti `children_parent_update`; rollback memulihkan policy lama.
-- Parent belum punya policy INSERT/UPDATE `attendance_items`. Penulisan akan lewat RPC `register_attendance`/`cancel_attendance` pada DB-07.
-- Kader masih boleh menulis langsung ke `posyandu_dates`/`attendance_items`. DB-07 harus memindahkan aturan bisnis ke RPC dan mencabut grant tulis langsung agar aturan tidak bisa dilewati dari klien.
+- Parent dan Kader tidak lagi menulis langsung ke `posyandu_dates`/`attendance_items`. `authenticated` hanya memegang `SELECT`; semua penulisan lewat RPC DB-07.
+- Grant default lama (`REFERENCES`, `TRIGGER`, `TRUNCATE`) ikut dicabut dari kedua tabel. Rollback DB-07 hanya memulihkan `SELECT/INSERT/UPDATE/DELETE` sesuai maksud DB-01/DB-02, bukan grant default yang terlalu luas.
 - Tabel resep tetap menjadi `BL-01`; jangan aktifkan RLS tanpa policy.
 
 ### 12.2 Bukti uji DB-06
@@ -470,3 +471,52 @@ Uji dijalankan sebagai `postgres` dengan `SET LOCAL ROLE` dan stub `auth.uid()`/
 | Anon membaca `posyandu_dates`/`attendance_items` | Ditolak |
 | Service role import pengukuran dan melihat semua anak | Lulus (bypass RLS) |
 | Rollback lalu re-apply migrasi | Lulus; policy baseline kembali dan migrasi idempoten |
+
+### 12.3 RPC DB-07
+
+Semua RPC `SECURITY DEFINER`, `search_path = public, pg_temp`, dan hanya dapat dieksekusi `authenticated`/`service_role`.
+
+| RPC | Siapa | Aturan utama |
+|---|---|---|
+| `open_posyandu_date(p_date)` | Kader | Tanggal wajib; tidak boleh lampau; tidak boleh sudah punya baris; hanya satu tanggal `open`; pesan menyebut tanggal yang perlu ditutup |
+| `update_posyandu_date(p_id, p_new_date)` | Kader | Baris harus ada; ditolak jika sudah ada entri daftar hadir; tanggal baru tidak boleh bentrok dengan baris lain |
+| `close_posyandu_date(p_id)` | Kader | Idempoten; mengisi `closed_by`/`closed_at`; entri yang belum diukur tetap boleh ada |
+| `reopen_posyandu_date(p_id)` | Kader | Idempoten; ditolak jika masih ada tanggal lain `open`; mengisi ulang `opened_by`/`opened_at` dan membersihkan `closed_*` |
+| `register_attendance(p_date, p_child_ids[])` | Parent | Hanya anak sendiri; tanggal harus `open` dan `>= hari ini`; maksimal 50 ID; upsert tanpa duplikat; entri `measured` tidak berubah; entri `canceled` kembali `registered` |
+| `cancel_attendance(p_date, p_child_id)` | Parent/Kader | Parent hanya anak sendiri dan hanya saat tanggal `open`; Kader boleh merapikan tanggal `closed`; entri `measured` tidak dapat dibatalkan; idempoten untuk `canceled` |
+
+Catatan:
+
+- `open_posyandu_date` menolak tanggal lampau sesuai PRD. `update_posyandu_date` mengikuti FR-K-02 (boleh diubah selama belum ada entri) tanpa menambah larangan tanggal lampau; `reopen_posyandu_date` boleh membuka kembali tanggal lampau untuk koreksi.
+- Error menggunakan pesan Bahasa Indonesia dan SQLSTATE yang dipetakan PostgREST (`42501`, `22023`, `23505`, `23514`, `P0002`), sehingga `message` bisa langsung ditampilkan di UI.
+- `authenticated` hanya memegang `SELECT` pada kedua tabel. `TRUNCATE` juga dicabut; RLS saja tidak melindungi `TRUNCATE`.
+
+### 12.4 Bukti uji DB-07
+
+| Skenario | Hasil |
+|---|---|
+| Parent membuka/menutup/mengubah/membuka kembali tanggal | Ditolak |
+| Kader membuka tanggal hari ini | Berhasil, `opened_by` terisi |
+| Kader membuka tanggal kedua atau tanggal yang sudah ada | Ditolak |
+| Kader membuka tanggal lampau | Ditolak |
+| Parent mendaftarkan dua anak sendiri | 2 baris `registered`, `source = parent` |
+| Parent mendaftarkan campuran anak sendiri + anak Parent B | Ditolak; tidak ada partial insert |
+| Parent submit ulang | Tetap 2 baris; tidak ada duplikat |
+| Parent membatalkan lalu mendaftarkan ulang | `canceled` lalu kembali `registered` |
+| Parent membatalkan anak Parent B | Ditolak |
+| Parent membatalkan anak yang sudah diukur | Ditolak |
+| Parent submit ulang anak yang sudah diukur | Tetap `measured` |
+| Parent mendaftar/batal saat tanggal `closed` | Ditolak |
+| Kader membatalkan entri pada tanggal `closed` | Berhasil |
+| Kader mengubah tanggal yang sudah punya entri | Ditolak |
+| Kader mengubah tanggal tanpa entri | Berhasil |
+| Kader mengubah ke tanggal yang sudah punya baris | Ditolak |
+| Kader menutup lalu membuka kembali tanggal | Berhasil |
+| Kader membuka tanggal lain saat masih ada yang `open` | Ditolak |
+| Parent mendaftar untuk tanggal mendatang yang `open` | Berhasil |
+| Parent mendaftar untuk tanggal lampau | Ditolak |
+| Parent mengirim daftar anak kosong | Ditolak |
+| Authenticated insert/TRUNCATE langsung | Ditolak |
+| Service role menulis langsung | Berhasil |
+| Authenticated tanpa JWT memanggil RPC | Ditolak |
+| Rollback lalu re-apply | Lulus; fungsi hilang saat rollback dan grant tulis dipulihkan |
