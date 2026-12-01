@@ -322,7 +322,7 @@ Kualitas data:
 | Unique absensi | `(attendance_date, child_id)` | Belum ada | Ada di `202611300003_attendance_items` |
 | Timezone | WITA | UTC | Ditetapkan `Asia/Makassar` di migrasi `202611300006_indexes_timezone`; default `measure_date` eksplisit WITA |
 | Parent insert anak | Lewat RPC | Belum ada policy | Policy `children_parent_insert` menerima anak sendiri sebagai `pending`; koreksi identitas lewat `children_parent_update` |
-| Parent insert absensi | Lewat RPC | Tabel belum ada | Tabel dan RLS ada; tulis langsung ditolak, RPC DB-07 belum dibuat |
+| Parent insert absensi | Lewat RPC | Tabel belum ada | Tabel dan RLS ada; tulis langsung ditolak; daftar/batal lewat RPC `register_attendance`/`cancel_attendance` |
 | Role | `Parent`, `Admin` | Sesuai | Tidak berubah |
 
 ## 10. Keputusan audit
@@ -425,6 +425,7 @@ Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan da
 | `202611300006_indexes_timezone` | DB-05 | Selesai | Sesi `Asia/Makassar`, `measure_date` eksplisit WITA, enam index dipakai `EXPLAIN` |
 | `202611300007_rls` | DB-06 | Selesai | Isolasi Parent, larangan tulis measurement/tanggal/absensi langsung, kunci anak `verified`, Kader penuh, anon ditolak |
 | `202611300008_rpc_attendance` | DB-07 | Selesai | Enam RPC tanggal/daftar hadir, validasi role dan kepemilikan, grant tulis langsung dicabut |
+| `202611300009_rpc_measurement` | DB-08 | Selesai | Empat RPC validasi/walk-in/pengukuran, transaksi atomik daftar hadir + measurement, koreksi tanpa duplikat, EXECUTE anon dicabut |
 
 ### 12.1 Matriks RLS setelah DB-06
 
@@ -432,7 +433,7 @@ Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan da
 |---|---|---|---|---|
 | `users` | SELECT/UPDATE profil sendiri; role tidak bisa diubah | SELECT semua; kelola role | Tidak bisa | Bypass |
 | `children` | SELECT/INSERT anak sendiri (`pending`); UPDATE hanya `pending`/`rejected`; kolom validasi terkunci | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
-| `measurements` | SELECT anak sendiri; tidak bisa INSERT/UPDATE/DELETE | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| `measurements` | SELECT anak sendiri; tidak bisa INSERT/UPDATE/DELETE | SELECT/INSERT/UPDATE semua; jalur Android memakai RPC `save_measurement` | Tidak bisa | Bypass |
 | `posyandu_dates` | SELECT tanggal `open` atau tanggal yang diikuti; tulis lewat RPC kader | SELECT semua; tulis lewat RPC kader | Tidak bisa | Bypass |
 | `attendance_items` | SELECT milik sendiri; daftar/batal lewat RPC; tulis langsung ditolak | SELECT semua; tulis lewat RPC | Tidak bisa | Bypass |
 | 6 tabel resep | RLS mati | RLS mati | Bisa menulis | Bypass |
@@ -444,6 +445,7 @@ Catatan:
 - Policy `users_children_access` diganti `children_parent_update`; rollback memulihkan policy lama.
 - Parent dan Kader tidak lagi menulis langsung ke `posyandu_dates`/`attendance_items`. `authenticated` hanya memegang `SELECT`; semua penulisan lewat RPC DB-07.
 - Grant default lama (`REFERENCES`, `TRIGGER`, `TRUNCATE`) ikut dicabut dari kedua tabel. Rollback DB-07 hanya memulihkan `SELECT/INSERT/UPDATE/DELETE` sesuai maksud DB-01/DB-02, bukan grant default yang terlalu luas.
+- Grant tulis langsung `measurements` untuk `authenticated` sengaja dipertahankan pada DB-08 agar web admin lama tetap berjalan. Android/Kader wajib memakai RPC `save_measurement`; pencabutan grant menunggu verifikasi kontrak web di DB-10.
 - Tabel resep tetap menjadi `BL-01`; jangan aktifkan RLS tanpa policy.
 
 ### 12.2 Bukti uji DB-06
@@ -520,3 +522,47 @@ Catatan:
 | Service role menulis langsung | Berhasil |
 | Authenticated tanpa JWT memanggil RPC | Ditolak |
 | Rollback lalu re-apply | Lulus; fungsi hilang saat rollback dan grant tulis dipulihkan |
+
+### 12.5 RPC DB-08
+
+Semua RPC `SECURITY DEFINER`, `search_path = public, pg_temp`, dan hanya dapat dieksekusi `authenticated`/`service_role`. `anon` dicabut eksplisit karena default privilege Supabase memberinya `EXECUTE`.
+
+| RPC | Siapa | Aturan utama |
+|---|---|---|
+| `verify_child(p_child_id, p_name, p_nik, p_gender, p_birth, p_note)` | Kader | Menyimpan koreksi identitas yang diisi dan set `verified`; nama kosong/tanggal lahir masa depan ditolak; anak `verified` boleh dikoreksi (Q-05); idempoten |
+| `reject_child(p_child_id, p_note)` | Kader | Alasan wajib; set `rejected`, `verified_by`, `verified_at`, dan `verification_note` |
+| `add_walk_in(p_date, p_child_id)` | Kader | Tanggal harus `open` dan `<= hari ini`; membuat entri `registered` dengan `source = kader`; walk-in ganda/measured ditolak; entri `canceled` diaktifkan kembali |
+| `save_measurement(p_date, p_child_id, p_weight, p_height, p_head, p_arm, p_source, p_device_id)` | Kader | Tanggal harus `open` dan `<= hari ini`; anak harus `verified`; entri daftar hadir wajib ada dan tidak `canceled`; rentang BB/TB/LK/LILA divalidasi; insert atau koreksi baris `(children_id, measure_date)` yang sama; update `attendance_items.status = 'measured'` + `measurement_id` dalam satu transaksi |
+
+Catatan:
+
+- `p_head` dan `p_arm` opsional. `p_weight` dan `p_height` wajib.
+- `p_source` hanya `manual`/`device`; `migration` ditolak lewat RPC. `device` wajib menyertakan `p_device_id` (fase 2).
+- `measure_date` dan `measured_at` diisi dari `p_date`, sehingga kolom web lama tetap sinkron.
+- Pengukuran pada tanggal lampau tetap boleh selama tanggal tersebut `open` dan `<= hari ini`, sesuai BR-13. Walk-in juga mengikuti aturan yang sama.
+- `verify_child`/`reject_child` mengubah `verified_by`/`verified_at`; trigger `guard_child_validation` tidak menghalangi karena RPC berjalan sebagai pemilik fungsi (`postgres`).
+- Grant tulis langsung `measurements` belum dicabut agar web admin lama aman; lihat catatan matriks RLS.
+
+### 12.6 Bukti uji DB-08
+
+| Skenario | Hasil |
+|---|---|
+| Parent/anon memanggil `verify_child`, `reject_child`, `add_walk_in`, `save_measurement` | Ditolak |
+| Kader memvalidasi anak `pending` dengan koreksi nama/NIK/gender/tanggal lahir/catatan | Berhasil, `verified`, metadata terisi |
+| Kader memvalidasi anak `verified` tanpa koreksi dan dengan koreksi | Berhasil, idempoten |
+| Nama kosong, tanggal lahir masa depan, alasan penolakan kosong | Ditolak |
+| Kader menolak anak dengan alasan | Berhasil, `rejected` dan catatan tersimpan |
+| Walk-in pada tanggal mendatang/closed | Ditolak |
+| Walk-in anak belum terdaftar | Berhasil, `registered`, `source = kader` |
+| Walk-in ganda atau anak sudah diukur | Ditolak |
+| Walk-in anak `pending`/`rejected` | Berhasil; pengukuran tetap ditolak sampai validasi |
+| Pengukuran tanpa entri daftar hadir | Ditolak |
+| Pengukuran anak `pending`/`rejected` | Ditolak |
+| Pengukuran pada tanggal mendatang/closed | Ditolak |
+| Pengukuran di luar rentang BB/TB/LK/LILA | Ditolak |
+| `source = migration` atau `device` tanpa `device_id` | Ditolak |
+| Simpan pertama | Berhasil; entri menjadi `measured` dan tertaut `measurement_id` |
+| Simpan kedua pada tanggal sama | Memperbarui baris yang sama; jumlah tetap 1 |
+| Entri `canceled` | Pengukuran ditolak; walk-in dapat mengaktifkan kembali |
+| Tanggal lampau yang dibuka kembali | Walk-in dan pengukuran berhasil dengan tanggal posyandu |
+| Rollback lalu re-apply | Lulus; empat RPC hilang saat rollback, RPC DB-07 tetap ada, migrasi idempoten |

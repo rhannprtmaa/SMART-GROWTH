@@ -171,8 +171,12 @@ Minimal sebelum rilis:
 - [x] Parent hanya bisa mendaftarkan/membatalkan anak sendiri lewat RPC.
 - [x] Parent tidak bisa mendaftar saat tanggal `closed` atau sudah lewat.
 - [x] Submit ulang tidak membuat duplikat; entri `measured` tidak berubah.
+- [x] Hanya kader yang bisa memvalidasi/menolak anak dan menambah walk-in.
+- [x] Walk-in hanya untuk tanggal `open` dan `<= hari ini`; walk-in ganda ditolak.
+- [x] Pengukuran wajib dari entri daftar hadir dan anak `verified`.
+- [x] Pengukuran kedua pada tanggal sama masuk mode koreksi, bukan baris baru.
 - [x] Kader bisa mengelola data sesuai matriks RLS.
-- [x] Anon tidak bisa membaca tabel yang tidak seharusnya.
+- [x] Anon tidak bisa membaca tabel yang tidak seharusnya dan tidak bisa memanggil RPC.
 - [x] `service_role` tetap bisa import (bypass RLS).
 
 Semua item di atas lulus di staging lokal pada 1 Desember 2026. Production belum menerima migrasi. Uji dengan dua akun Parent berbeda dan satu akun Admin.
@@ -207,6 +211,9 @@ Staging lokal dibuat dari backup production yang sudah diverifikasi:
 - Rollback `202611300007_rls` mengembalikan policy `users_children_access` baseline; migrasi idempoten saat dipasang ulang.
 - `202611300008_rpc_attendance` diterapkan; enam RPC tanggal/daftar hadir, Parent hanya bisa mendaftarkan anak sendiri, tanggal terkunci setelah ada entri, upsert tanpa duplikat, entri `measured` tidak berubah, dan grant tulis langsung dicabut.
 - Rollback `202611300008_rpc_attendance` menghapus RPC dan memulihkan grant `SELECT/INSERT/UPDATE/DELETE`; migrasi idempoten saat dipasang ulang.
+- `202611300009_rpc_measurement` diterapkan; `verify_child`, `reject_child`, `add_walk_in`, dan `save_measurement` menjaga validasi, walk-in, rentang ukur, serta atomisitas daftar hadir + pengukuran. Koreksi memakai baris yang sama dan EXECUTE anon dicabut.
+- Rollback `202611300009_rpc_measurement` menghapus empat RPC tanpa mengubah grant tabel; RPC DB-07 dan hardening anon tetap ada. Migrasi idempoten saat dipasang ulang.
+- Grant tulis langsung `measurements` untuk `authenticated` masih dipertahankan agar web admin lama tetap berjalan; Android/Kader memakai RPC. Pencabutan menunggu DB-10.
 - Parent hanya melihat baris `users` miliknya sendiri.
 - Parent tidak bisa mengubah `role` sendiri.
 - Admin tetap bisa melihat semua baris dan mengubah `role`.
