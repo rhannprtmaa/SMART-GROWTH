@@ -18,6 +18,8 @@ Dokumen ini mencatat kondisi **skema live** Supabase saat audit FND-01. Dokumen 
 | Jumlah tabel | 11 |
 | Migrasi tercatat | Tidak ada |
 
+> **Status 1 Desember 2026:** bagian 1–9 adalah snapshot live saat audit. Migrasi DB-01 sampai DB-06 sudah diterapkan dan diuji di staging lokal, tetapi **belum dijalankan ke production**. Ringkasan status ada di [bagian 12](#12-status-migrasi-staging-1-desember-2026).
+
 ## 1. Ringkasan tabel
 
 | Tabel | Baris | RLS | Fungsi |
@@ -212,6 +214,8 @@ Index `attendance_items_child_date_idx` menggantikan `attendance_items_child_id_
 | `child_deceased` | `Admin Only` | ALL | authenticated | `is_admin()` |
 | 6 tabel resep | — | — | — | **RLS mati** |
 
+Tabel di atas adalah kondisi live saat audit. Setelah migrasi staging, `rls_users` dihapus dan policy `posyandu_dates`/`attendance_items` ditambahkan; lihat [bagian 12](#12-status-migrasi-staging-1-desember-2026).
+
 ### Grant tabel
 
 Grant default Supabase pada seluruh 11 tabel `public`:
@@ -257,6 +261,20 @@ $function$;
 
 Tidak ada trigger non-internal di schema `public`.
 
+Setelah migrasi staging, schema memiliki tambahan:
+
+| Function | Jenis | Fungsi |
+|---|---|---|
+| `is_admin()` | `SECURITY DEFINER` | Cek role `Admin` |
+| `is_kader()` | `SECURITY DEFINER` | Alias semantik untuk cek role `Admin` |
+| `is_parent()` | `SECURITY DEFINER` | Cek role `Parent` |
+| `current_user_role()` | `SECURITY DEFINER` | Role user aktif untuk policy `users` |
+| `set_updated_at()` | trigger | Mengisi `updated_at` |
+| `sync_measurement_dates()` | trigger | Menjaga `measured_at` dan `measure_date` |
+| `guard_child_validation()` | trigger (invoker) | Memblokir Parent mengubah kolom validasi |
+
+Trigger non-internal: `posyandu_dates_set_updated_at`, `attendance_items_set_updated_at`, `measurements_set_updated_at`, `measurements_sync_dates`, dan `children_guard_validation`.
+
 ## 8. Snapshot data
 
 | Item | Nilai |
@@ -301,10 +319,10 @@ Kualitas data:
 | `posyandu_dates` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300002_posyandu_dates` |
 | `attendance_items` | Dibutuhkan | Belum ada | Dibuat di migrasi `202611300003_attendance_items` |
 | Unique pengukuran | `(children_id, measure_date)` | Belum ada | Ditambahkan di migrasi `202611300005_measurements_metadata` |
-| Unique absensi | `(attendance_date, child_id)` | Belum ada | Tambah di tabel baru |
+| Unique absensi | `(attendance_date, child_id)` | Belum ada | Ada di `202611300003_attendance_items` |
 | Timezone | WITA | UTC | Ditetapkan `Asia/Makassar` di migrasi `202611300006_indexes_timezone`; default `measure_date` eksplisit WITA |
-| Parent insert anak | Lewat RPC | Belum ada policy | Buat RPC |
-| Parent insert absensi | Lewat RPC | Tabel belum ada | Buat RPC |
+| Parent insert anak | Lewat RPC | Belum ada policy | Policy `children_parent_insert` menerima anak sendiri sebagai `pending`; koreksi identitas lewat `children_parent_update` |
+| Parent insert absensi | Lewat RPC | Tabel belum ada | Tabel dan RLS ada; tulis langsung ditolak, RPC DB-07 belum dibuat |
 | Role | `Parent`, `Admin` | Sesuai | Tidak berubah |
 
 ## 10. Keputusan audit
@@ -392,3 +410,63 @@ npx supabase db dump --remote --schema public -f supabase/schema.sql
 Perintah ini membutuhkan Docker. Jika jaringan tidak mendukung IPv6, gunakan `--remote=<pooler-db-url>`.
 
 Catatan: dump `pg_dump` 17.12 memakai `\restrict`/`\unrestrict`. Gunakan `psql`/`pg_restore` 17.12+ saat memproses file ini.
+
+## 12. Status migrasi staging (1 Desember 2026)
+
+Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan dan diuji di staging lokal `smart_growth_staging` (PostgreSQL 17.12, port 55432) yang direstore dari backup production.
+
+| Migrasi | Task | Status | Bukti uji |
+|---|---|---|---|
+| `202611300001_harden_users` | DB-06 (hardening) | Selesai | Parent tidak bisa menaikkan role; Admin tetap bisa; rollback mengembalikan policy baseline |
+| `202611300002_posyandu_dates` | DB-01 | Selesai | Unique tanggal, partial unique satu tanggal `open`, check status |
+| `202611300003_attendance_items` | DB-02 | Selesai | Unique `(attendance_date, child_id)`, check status/source, FK cascade |
+| `202611300004_children_validation` | DB-03 | Selesai | 109 anak existing `verified`; anak baru default `pending`; `armCm` ada |
+| `202611300005_measurements_metadata` | DB-04 | Selesai | Metadata pengukuran, unique `(children_id, measure_date)`, backfill `source = 'migration'` |
+| `202611300006_indexes_timezone` | DB-05 | Selesai | Sesi `Asia/Makassar`, `measure_date` eksplisit WITA, enam index dipakai `EXPLAIN` |
+| `202611300007_rls` | DB-06 | Selesai | Isolasi Parent, larangan tulis measurement/tanggal/absensi langsung, kunci anak `verified`, Kader penuh, anon ditolak |
+
+### 12.1 Matriks RLS setelah DB-06
+
+| Tabel | Parent | Kader | Anon | Service role |
+|---|---|---|---|---|
+| `users` | SELECT/UPDATE profil sendiri; role tidak bisa diubah | SELECT semua; kelola role | Tidak bisa | Bypass |
+| `children` | SELECT/INSERT anak sendiri (`pending`); UPDATE hanya `pending`/`rejected`; kolom validasi terkunci | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| `measurements` | SELECT anak sendiri; tidak bisa INSERT/UPDATE/DELETE | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| `posyandu_dates` | SELECT tanggal `open` atau tanggal yang diikuti | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| `attendance_items` | SELECT milik sendiri; INSERT/UPDATE langsung ditolak sampai RPC DB-07 tersedia | SELECT/INSERT/UPDATE semua | Tidak bisa | Bypass |
+| 6 tabel resep | RLS mati | RLS mati | Bisa menulis | Bypass |
+
+Catatan:
+
+- `service_role` di staging lokal perlu `alter role service_role bypassrls;`. Di Supabase production, `service_role` sudah `BYPASSRLS`.
+- Parent hanya boleh mengirim ulang anak `rejected` menjadi `pending`. Perubahan ke `verified` atau perubahan `verified_by`/`verified_at`/`verification_note` ditolak trigger.
+- Policy `users_children_access` diganti `children_parent_update`; rollback memulihkan policy lama.
+- Parent belum punya policy INSERT/UPDATE `attendance_items`. Penulisan akan lewat RPC `register_attendance`/`cancel_attendance` pada DB-07.
+- Kader masih boleh menulis langsung ke `posyandu_dates`/`attendance_items`. DB-07 harus memindahkan aturan bisnis ke RPC dan mencabut grant tulis langsung agar aturan tidak bisa dilewati dari klien.
+- Tabel resep tetap menjadi `BL-01`; jangan aktifkan RLS tanpa policy.
+
+### 12.2 Bukti uji DB-06
+
+Uji dijalankan sebagai `postgres` dengan `SET LOCAL ROLE` dan stub `auth.uid()`/`auth.role()`.
+
+| Skenario | Hasil |
+|---|---|
+| Parent A melihat anak sendiri (1), bukan anak Parent B (0) | Lulus |
+| Parent A melihat tanggal `open` dan tanggal lampau yang diikuti | Lulus |
+| Parent A melihat absensi dan pengukuran anak sendiri saja | Lulus |
+| Parent A insert measurement | Ditolak |
+| Parent A insert/update `posyandu_dates` | Ditolak |
+| Parent A insert `attendance_items` langsung | Ditolak |
+| Parent A insert anak sendiri | Berhasil, `pending` |
+| Parent A insert anak `verified` | Ditolak |
+| Parent A insert anak untuk Parent B | Ditolak |
+| Parent A edit anak `pending` | Berhasil |
+| Parent A edit anak `verified` | 0 baris |
+| Parent A ubah `pending` menjadi `verified` | Ditolak trigger |
+| Parent A ubah `rejected` menjadi `pending` | Berhasil |
+| Parent A ubah `verification_note` | Ditolak trigger |
+| Kader melihat semua anak/absensi dan mengelola tanggal, absensi, pengukuran, validasi | Lulus |
+| Kader insert anak untuk Parent | Berhasil |
+| Anon membaca `posyandu_dates`/`attendance_items` | Ditolak |
+| Service role import pengukuran dan melihat semua anak | Lulus (bypass RLS) |
+| Rollback lalu re-apply migrasi | Lulus; policy baseline kembali dan migrasi idempoten |

@@ -160,15 +160,18 @@ Supabase migration bersifat forward-only. Rollback dilakukan manual:
 
 Minimal sebelum rilis:
 
-- [ ] Parent A tidak bisa melihat anak Parent B.
-- [ ] Parent tidak bisa insert `measurements`.
-- [ ] Parent tidak bisa membuka/menutup `posyandu_dates`.
-- [ ] Parent tidak bisa mengubah `validation_status`.
-- [ ] Parent tidak bisa mengubah `role` sendiri.
-- [ ] Kader bisa mengelola data sesuai matriks RLS.
-- [ ] Anon tidak bisa membaca tabel yang tidak seharusnya.
+- [x] Parent A tidak bisa melihat anak Parent B.
+- [x] Parent tidak bisa insert `measurements`.
+- [x] Parent tidak bisa membuka/menutup `posyandu_dates`.
+- [x] Parent tidak bisa mengubah `validation_status`.
+- [x] Parent tidak bisa mengubah `role` sendiri.
+- [x] Parent tidak bisa mengubah identitas anak `verified`.
+- [x] Parent tidak bisa INSERT/UPDATE `attendance_items` langsung.
+- [x] Kader bisa mengelola data sesuai matriks RLS.
+- [x] Anon tidak bisa membaca tabel yang tidak seharusnya.
+- [x] `service_role` tetap bisa import (bypass RLS).
 
-Uji dengan dua akun Parent berbeda dan satu akun Admin.
+Semua item di atas lulus di staging lokal pada 1 Desember 2026. Production belum menerima migrasi. Uji dengan dua akun Parent berbeda dan satu akun Admin.
 
 ## 8. Urutan migrasi yang direncanakan
 
@@ -196,6 +199,9 @@ Staging lokal dibuat dari backup production yang sudah diverifikasi:
 - `202611300004_children_validation` diterapkan; 109 anak existing menjadi `verified`, anak baru default `pending`, dan `armCm` tersedia.
 - `202611300005_measurements_metadata` diterapkan; metadata pengukuran, unique `(children_id, measure_date)`, sinkronisasi `measured_at`/`measure_date`, dan backfill baseline lulus uji.
 - `202611300006_indexes_timezone` diterapkan; timezone sesi `Asia/Makassar`, default `measure_date` eksplisit WITA, dan query daftar hadir terbukti memakai index.
+- `202611300007_rls` diterapkan; Parent hanya melihat anak, tanggal, absensi, dan pengukuran miliknya; tulis `measurements`/`posyandu_dates`/`attendance_items` langsung ditolak; anak `verified` terkunci untuk Parent; anak `rejected` bisa dikirim ulang menjadi `pending`; Kader tetap penuh; anon ditolak; `service_role` bypass.
+- Rollback `202611300007_rls` mengembalikan policy `users_children_access` baseline; migrasi idempoten saat dipasang ulang.
+- Parent belum punya policy tulis `attendance_items`; alur daftar hadir akan lewat RPC DB-07.
 - Parent hanya melihat baris `users` miliknya sendiri.
 - Parent tidak bisa mengubah `role` sendiri.
 - Admin tetap bisa melihat semua baris dan mengubah `role`.
