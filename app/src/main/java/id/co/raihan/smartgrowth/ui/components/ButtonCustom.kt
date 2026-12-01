@@ -10,10 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.theme.OnPrimary
+import id.co.raihan.smartgrowth.ui.theme.Radius
 
 @Composable
 fun ButtonCustom(
@@ -25,7 +26,7 @@ fun ButtonCustom(
             onClick()
         },
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(Radius.Medium),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary
         ),
@@ -34,7 +35,7 @@ fun ButtonCustom(
         Text(
             text = label,
             style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
+            color = OnPrimary,
             modifier = Modifier.padding(6.dp),
         )
     }

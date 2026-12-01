@@ -17,15 +17,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import id.co.raihan.smartgrowth.R
+import id.co.raihan.smartgrowth.ui.theme.ErrorRed
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.theme.OnSurface
+import id.co.raihan.smartgrowth.ui.theme.OnSurfaceVariant
+import id.co.raihan.smartgrowth.ui.theme.Outline
+import id.co.raihan.smartgrowth.ui.theme.Radius
 
 @Composable
 fun TextFieldCustom(
@@ -57,12 +60,12 @@ fun TextFieldCustom(
             )
         },
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = Color.LightGray,
-            unfocusedBorderColor = Color.LightGray,
-            focusedLabelColor = Color.Black,
-            errorSupportingTextColor = Color.Red,
-            errorLabelColor = Color.Black,
-            errorBorderColor = Color.Red,
+            focusedBorderColor = Outline,
+            unfocusedBorderColor = Outline,
+            focusedLabelColor = OnSurface,
+            errorSupportingTextColor = ErrorRed,
+            errorLabelColor = OnSurface,
+            errorBorderColor = ErrorRed,
             errorCursorColor = MaterialTheme.colorScheme.primary,
             cursorColor = MaterialTheme.colorScheme.primary
         ),
@@ -86,13 +89,13 @@ fun TextFieldCustom(
                                 R.drawable.visibilityoff
                         ),
                         contentDescription = "Toggle Password Visibility",
-                        tint = Color.LightGray
+                        tint = OnSurfaceVariant
                     )
                 }
             }
         },
         visualTransformation = if (isPasswordField && !isPasswordVisible) PasswordVisualTransformation() else VisualTransformation.None,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(Radius.Field),
         keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
         enabled = enabled,
     )

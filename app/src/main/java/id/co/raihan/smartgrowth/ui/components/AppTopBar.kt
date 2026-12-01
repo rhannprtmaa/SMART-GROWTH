@@ -7,8 +7,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
-import androidx.compose.material3.Divider
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +40,7 @@ fun AppTopBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(55.dp)
+            .height(56.dp)
             .padding(horizontal = 20.dp)
     ) {
         if (showBack) {
@@ -51,7 +51,7 @@ fun AppTopBar(
                 modifier = Modifier.align(Alignment.CenterStart)
             ) {
                 Icon(
-                    imageVector = Icons.Default.ArrowBack,
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = "Back"
                 )
             }
@@ -59,8 +59,8 @@ fun AppTopBar(
 
         Text(
             text = title,
-            style = MaterialTheme.typography.titleLarge.copy(
-                fontSize = 12.sp
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 16.sp
             ),
             modifier = Modifier.align(Alignment.Center)
         )
@@ -101,7 +101,7 @@ fun AppTopBar(
 
 
     }
-    Divider(
+    HorizontalDivider(
         modifier = Modifier.fillMaxWidth(),
         thickness = 0.5.dp,
         color = MaterialTheme.colorScheme.outlineVariant
