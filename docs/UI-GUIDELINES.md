@@ -26,7 +26,11 @@ Dokumen ini adalah patokan visual untuk perbaikan UI. **UI aplikasi yang sekaran
 | Komponen bersama | `ui/components/` |
 | Layar | `ui/screen/` |
 
-Screenshot baseline akan disimpan di `docs/ui-baseline/`. Pada 1 Desember 2026 screenshot belum diambil karena `adb` tidak tersedia di mesin pengembangan; folder tersebut diisi saat perangkat/emulator tersedia.
+Status baseline 1 Desember 2026:
+
+- `.\gradlew.bat assembleDebug` **berhasil** (`BUILD SUCCESSFUL in 47s`).
+- APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
+- Screenshot belum diambil: `adb` tersedia, tetapi tidak ada perangkat terpasang dan belum ada AVD. Screenshot akan disimpan di `docs/ui-baseline/` saat perangkat/emulator tersedia.
 
 ## 3. Design token
 
@@ -265,7 +269,7 @@ Temuan lain:
 
 | Fase | Isi | Output |
 |---|---|---|
-| 0 | Build baseline + screenshot layar utama | Bukti kondisi awal |
+| 0 | Build baseline + screenshot layar utama | Build debug lolos 1 Des 2026; screenshot menunggu perangkat/emulator |
 | 1 | Token warna, tipografi, spacing, radius, elevation | `ui/theme` rapi |
 | 2 | Komponen bersama: button, field, top bar, header, bottom bar, card | Komponen konsisten |
 | 3 | Layar P0: Login, Register, Home Parent, Home Kader, Profil Anak, Riwayat | Layar utama membaik |
