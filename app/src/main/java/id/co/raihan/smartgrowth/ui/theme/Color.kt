@@ -22,3 +22,19 @@ val abu = Color(0xB2B2B2B2)
 
 val PurpleGrey40 = Color(0xFF625b71)
 val Pink40 = Color(0xFF7D5260)
+
+// Token semantik. Nama lama di atas dipertahankan agar layar yang sudah ada
+// tidak berubah; layar baru wajib memakai token di bawah ini.
+val Primary = Pink1
+val OnPrimary = Color.White
+val Secondary = Pink2
+val OnSecondary = Color.Black
+val Surface = Color.White
+val OnSurface = Color.Black
+val SurfaceVariant = Pink4
+val OnSurfaceVariant = Color(0xFF6B6B6B)
+val Outline = Color(0xFFD9D9D9)
+val TextPrimary = Color.Black
+val TextSecondary = Color(0xFF6B6B6B)
+val ErrorRed = Color(0xFFB3261E)
+val OnError = Color.White

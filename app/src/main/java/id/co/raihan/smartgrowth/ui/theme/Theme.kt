@@ -6,16 +6,29 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Pink1,
-    secondary = Pink2,
+    primary = Primary,
+    onPrimary = OnPrimary,
+    secondary = Secondary,
+    onSecondary = OnSecondary,
     tertiary = Pink3
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Pink1,
-    secondary = Pink2,
-    tertiary = Pink3
-
+    primary = Primary,
+    onPrimary = OnPrimary,
+    secondary = Secondary,
+    onSecondary = OnSecondary,
+    tertiary = Pink3,
+    onTertiary = OnPrimary,
+    background = Surface,
+    onBackground = TextPrimary,
+    surface = Surface,
+    onSurface = TextPrimary,
+    surfaceVariant = SurfaceVariant,
+    onSurfaceVariant = TextSecondary,
+    outline = Outline,
+    error = ErrorRed,
+    onError = OnError
 )
 
 @Composable
