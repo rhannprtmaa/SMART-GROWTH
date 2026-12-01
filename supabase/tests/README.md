@@ -11,6 +11,7 @@
 
 ```bash
 psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/posyandu_smoke.sql
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f supabase/tests/web_contract.sql
 ```
 
 Untuk staging lokal proyek ini:
@@ -40,6 +41,15 @@ tertinggal. Jangan jalankan terhadap production.
 - Tanggal `closed` menolak pendaftaran, walk-in, pengukuran, dan pembatalan Parent.
 - Kader tetap bisa merapikan entri pada tanggal `closed`.
 - Anon tidak melihat data; `service_role` bypass RLS.
+
+`web_contract.sql` memeriksa kompatibilitas web lama:
+
+- Insert measurement gaya lama (hanya kolom lama) sebagai Admin.
+- Trigger mengisi `measure_date`, `source`, dan `created_at`.
+- Query dashboard/ekspor lama membaca pengukuran baru dan baris `migration`.
+- Parent membaca pengukuran anak sendiri.
+
+Kontrak lengkap dan checklist web ada di `docs/WEB-CONTRACT.md`.
 
 Suite rinci per migrasi (DB-06/DB-07/DB-08) masih tersimpan sebagai catatan uji di
 `docs/SCHEMA.md`. Saat ini belum ada pgTAP; suite memakai `DO` + `RAISE` agar

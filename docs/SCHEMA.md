@@ -575,3 +575,12 @@ Catatan:
 - `supabase/tests/posyandu_smoke.sql` adalah suite `psql` tanpa pgTAP. Seluruh uji berada dalam satu transaksi dan diakhiri `ROLLBACK`.
 - Cakupan: satu tanggal `open`, duplikat daftar hadir/pengukuran, isolasi Parent, larangan tulis measurement/attendance langsung, kunci anak `verified`, validasi sebelum ukur, koreksi tanpa baris baru, walk-in, entri `canceled`, tanggal `closed`, anon, dan `service_role`.
 - Hasil staging: seluruh assertion `PASS` dan `psql` keluar dengan kode 0. Instruksi ada di `supabase/tests/README.md`.
+
+### 12.8 Kontrak web DB-10
+
+- Kolom lama `measurements` tidak berubah; kolom baru nullable/default dan diisi trigger.
+- Insert gaya web lama sebagai `authenticated` Admin berhasil; `measure_date`, `source = manual`, dan `created_at` terisi otomatis.
+- Query dashboard/ekspor lama membaca pengukuran baru dan baris `source = migration`.
+- Grant tulis langsung `measurements` tetap ada agar web lama berjalan; pencabutan menunggu web beralih ke RPC.
+- Verifikasi aplikasi web (render dashboard, file ekspor, login) belum dijalankan karena source web tidak ada di repo.
+- Detail dan checklist ada di `docs/WEB-CONTRACT.md`; tes otomatis di `supabase/tests/web_contract.sql`.
