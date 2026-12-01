@@ -214,6 +214,8 @@ Staging lokal dibuat dari backup production yang sudah diverifikasi:
 - `202611300009_rpc_measurement` diterapkan; `verify_child`, `reject_child`, `add_walk_in`, dan `save_measurement` menjaga validasi, walk-in, rentang ukur, serta atomisitas daftar hadir + pengukuran. Koreksi memakai baris yang sama dan EXECUTE anon dicabut.
 - Rollback `202611300009_rpc_measurement` menghapus empat RPC tanpa mengubah grant tabel; RPC DB-07 dan hardening anon tetap ada. Migrasi idempoten saat dipasang ulang.
 - Grant tulis langsung `measurements` untuk `authenticated` masih dipertahankan agar web admin lama tetap berjalan; Android/Kader memakai RPC. Pencabutan menunggu DB-10.
+- `supabase/seed.sql` diterapkan dua kali tanpa duplikat; berisi dua Parent, satu Kader, tiga anak, tanggal `open` hari ini, dan tanggal `closed` kemarin.
+- `supabase/tests/posyandu_smoke.sql` lulus seluruh assertion di staging; lihat `supabase/tests/README.md` untuk cara menjalankan.
 - Parent hanya melihat baris `users` miliknya sendiri.
 - Parent tidak bisa mengubah `role` sendiri.
 - Admin tetap bisa melihat semua baris dan mengubah `role`.

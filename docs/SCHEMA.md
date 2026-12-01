@@ -566,3 +566,12 @@ Catatan:
 | Entri `canceled` | Pengukuran ditolak; walk-in dapat mengaktifkan kembali |
 | Tanggal lampau yang dibuka kembali | Walk-in dan pengukuran berhasil dengan tanggal posyandu |
 | Rollback lalu re-apply | Lulus; empat RPC hilang saat rollback, RPC DB-07 tetap ada, migrasi idempoten |
+
+### 12.7 Seed dan smoke test DB-09
+
+- `supabase/seed.sql` membuat dua Parent, satu Kader, tiga anak (dua `verified`, satu `pending`), satu tanggal `open` hari ini, satu tanggal `closed` kemarin, dan satu entri daftar hadir.
+- Seed memakai UUID/ID tetap dan upsert. Dijalankan dua kali di staging: jumlah user seed tetap 3, anak seed tetap 3, tanggal seed tidak duplikat, dan entri daftar hadir tetap 1.
+- Seed menutup tanggal seed lama yang masih `open` bila dijalankan pada hari lain, sehingga partial unique index tetap terpenuhi. Seed hanya untuk lokal/staging, bukan production.
+- `supabase/tests/posyandu_smoke.sql` adalah suite `psql` tanpa pgTAP. Seluruh uji berada dalam satu transaksi dan diakhiri `ROLLBACK`.
+- Cakupan: satu tanggal `open`, duplikat daftar hadir/pengukuran, isolasi Parent, larangan tulis measurement/attendance langsung, kunci anak `verified`, validasi sebelum ukur, koreksi tanpa baris baru, walk-in, entri `canceled`, tanggal `closed`, anon, dan `service_role`.
+- Hasil staging: seluruh assertion `PASS` dan `psql` keluar dengan kode 0. Instruksi ada di `supabase/tests/README.md`.
