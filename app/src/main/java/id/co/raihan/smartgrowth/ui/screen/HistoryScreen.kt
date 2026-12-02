@@ -90,12 +90,7 @@ fun HistoryScreen(
     ) {
         AppTopBar(
             title = "Riwayat Pertumbuhan",
-            showBack = false,
-            showSearch = if (userRole == "Admin"){
-                true
-            }else{
-                false
-            }
+            showBack = false
         )
         SelectChildren(
             selectedChild = selectedChildName,

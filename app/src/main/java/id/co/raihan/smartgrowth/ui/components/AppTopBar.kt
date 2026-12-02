@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,8 +66,18 @@ fun AppTopBar(
             modifier = Modifier.align(Alignment.Center)
         )
 
-        if (showSearch){
-
+        if (showSearch) {
+            IconButton(
+                onClick = {
+                    onSearchClick()
+                },
+                modifier = Modifier.align(Alignment.CenterEnd)
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Search,
+                    contentDescription = "Cari"
+                )
+            }
         }
         if (showEdit){
             Text(
@@ -87,7 +98,7 @@ fun AppTopBar(
         if (showBookmark){
             IconButton(
                 onClick = {
-                    onSearchClick()
+                    onBookmarkClick()
                 },
                 modifier = Modifier.align(Alignment.CenterEnd)
             ) {

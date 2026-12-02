@@ -33,7 +33,7 @@ val menuItemsKader = listOf(
         title = "Perjalanan Pertumbuhan",
         icon = R.drawable.babyfeet,
         color = jalper,
-        routes = "detail"
+        routes = "history"
     ),MenuItem(
         title = "Informasi Kesehatan",
         icon = R.drawable.openbook,
@@ -69,7 +69,7 @@ val menuItemsParent = listOf(
         title = "Perjalanan Pertumbuhan",
         icon = R.drawable.babyfeet,
         color = jalper,
-        routes = "detail"
+        routes = "history"
     ),MenuItem(
         title = "Informasi Kesehatan",
         icon = R.drawable.openbook,
