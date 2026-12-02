@@ -20,6 +20,10 @@ Untuk staging lokal proyek ini:
 & "$env:LOCALAPPDATA\Temp\opencode\pg17\pgsql\bin\psql.exe" `
   -h 127.0.0.1 -p 55432 -U postgres -d smart_growth_staging `
   -f supabase/tests/posyandu_smoke.sql
+
+& "$env:LOCALAPPDATA\Temp\opencode\pg17\pgsql\bin\psql.exe" `
+  -h 127.0.0.1 -p 55432 -U postgres -d smart_growth_staging `
+  -f supabase/tests/web_contract.sql
 ```
 
 Tes berjalan dalam satu transaksi dan diakhiri `ROLLBACK`, jadi data uji tidak
