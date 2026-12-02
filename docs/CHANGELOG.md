@@ -53,6 +53,12 @@ tetapi belum dirilis ke Play Store.
 
 ### Diperbaiki
 
+- Tombol pencarian pada `AppTopBar` sekarang benar-benar membuka mode
+  pencarian, dan tombol bookmark memanggil aksi bookmark sendiri.
+- Menu Perjalanan Pertumbuhan membuka layar riwayat pertumbuhan, bukan
+  layar statistik yang sama dengan menu Statistik Pertumbuhan.
+- Log debug tidak lagi mencetak password, access token, NIK, email, atau
+  data pribadi lain saat login, registrasi, dan pengambilan data pengguna.
 - Navigasi kembali dari layar hasil pengukuran yang dibuka dari daftar
   hadir.
 - Navigasi walk-in menuju form pengukuran agar tidak kembali ke layar
