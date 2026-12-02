@@ -63,9 +63,10 @@ tetapi belum dirilis ke Play Store.
 
 ### Database
 
-- Migrasi DB-01 sampai DB-10: tabel `posyandu_dates` dan
+- Migrasi DB-01 sampai DB-09: tabel `posyandu_dates` dan
   `attendance_items`, kolom validasi anak, metadata pengukuran, index,
   constraint, zona waktu WITA, RLS, RPC, dan seed data.
+- DB-10: dokumentasi kontrak data web dan test kompatibilitas pengukuran.
 - RPC tanggal dan daftar hadir untuk Kader serta Parent.
 - RPC `verify_child`, `reject_child`, `add_walk_in`, dan `save_measurement`
   dengan validasi status anak, tanggal, dan transaksi daftar hadir.
