@@ -86,7 +86,7 @@ fun ProfileChildrenScreen(
         when (state) {
             is UiState.Success -> {
                 val child = (state as UiState.Success<ProfileChild>).data
-                Log.d("ProfileChildrenScreen", "Child: $child")
+                Log.d("ProfileChildrenScreen", "Data anak dimuat: ${child.id}")
                 name = child.name
                 nik = child.nik.orEmpty()
                 gender = child.gender

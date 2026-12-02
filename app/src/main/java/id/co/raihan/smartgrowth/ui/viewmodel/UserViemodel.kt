@@ -64,7 +64,7 @@ class UserViewModel(
                         children = user.children?.size ?: 0
                     )
                 }
-                Log.d("UserViewModel", "Get all users sukses: $user")
+                Log.d("UserViewModel", "Get all users sukses: ${user.size} data")
                 _userState.value = UiState.Success(user)
             }.onFailure {
                 Log.d("UserViewModel", "Get all users GAGAL: $it")
@@ -99,7 +99,7 @@ class UserViewModel(
                             )
                         }
                 )
-                Log.d("UserViewModel", "SUKSES mendapatkan Profile User: $user")
+                Log.d("UserViewModel", "SUKSES mendapatkan Profile User")
                 _userProfileState.value = UiState.Success(user)
             }.onFailure {
                 Log.d("UserViewModel", "GAGAL mendapatkan Profile User: $it")
@@ -144,7 +144,7 @@ class UserViewModel(
                             )
                         }
                 )
-                Log.d("UserViewModel", "SUKSES Ambil data user by id: $mapUser")
+                Log.d("UserViewModel", "SUKSES Ambil data user by id: $id")
                 _userId.value = UiState.Success(mapUser)
             }.onFailure {
                 Log.d("UserViewModel", "GAGAL Ambil data user by id: $it")
@@ -166,7 +166,7 @@ class UserViewModel(
                         nik = it.nik ?: ""
                     )
                 }
-                Log.d("UserViewModel", "SUKSES Ambil data user: $user")
+                Log.d("UserViewModel", "SUKSES Ambil data user: ${user.size} data")
                 _selectedUser.value = UiState.Success(user)
             }.onFailure {
                 Log.d("UserViewModel", "GAGAL Ambil data user: $it")
@@ -219,7 +219,7 @@ class UserViewModel(
             isWhitoutNik = if (oldIsWhitoutNik && isNikChanged) false else null,
             isExampleEmail = if (oldIsExampleEmail && isEmailChanged) false else null
         )
-        Log.d("UPDATE_PAYLOAD", updates.toString())
+        Log.d("UPDATE_PAYLOAD", "Mengirim perubahan profil")
         if (updates == UpdateUserRequestDto()) {
             _updateState.value = UiState.Error("Tidak ada perubahan")
             return
@@ -229,7 +229,7 @@ class UserViewModel(
         viewModelScope.launch {
             val response = userService.updateUserById(user.id, updates)
             response.onSuccess {
-                Log.d("UserViewModel", "SUKSES Update profil User, refresh user : ${updates.name}")
+                Log.d("UserViewModel", "SUKSES Update profil User")
                 _updateState.value = UiState.Success("Update profil sukses")
                 _updateState.value = UiState.Empty
                 val id = user.id

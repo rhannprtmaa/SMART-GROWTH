@@ -21,8 +21,8 @@ class UserService {
     suspend fun createNewUser(user: InsertUserDto): Result<String> {
         return try {
 
-            val response = apiService.Regist(user)
-            Log.d("UserService", "Insert profile sukses: $response")
+            apiService.Regist(user)
+            Log.d("UserService", "Insert profile sukses")
 
             Result.success("Berhasil membuat User")
         } catch (e: Exception) {
@@ -52,7 +52,7 @@ class UserService {
                 }
                 .decodeSingle<RoleUser>()
 
-            Log.d("AuthService", "Role user = $roleUser")
+            Log.d("UserService", "Role user: ${roleUser.role}")
 
             Result.success(roleUser)
 
@@ -88,7 +88,7 @@ class UserService {
                     }
                 }
                 .decodeSingle<ProfileUserDto>()
-            Log.d("UserService", "Get profile user sukses: $result")
+            Log.d("UserService", "Get profile user sukses")
             Result.success(result)
         } catch (e: Exception) {
             Result.failure(e)
@@ -119,7 +119,7 @@ class UserService {
                     }
                 }
                 .decodeList<AllUsersDto>()
-            Log.d("UserService", "SUKSESS Ambil List Users: $users")
+            Log.d("UserService", "SUKSESS Ambil List Users: ${users.size} data")
             Result.success(users)
         } catch (e: Exception) {
             Log.e("UserService", "GAGAL Ambil List users", e)
@@ -157,7 +157,7 @@ class UserService {
                     }
                 }
                 .decodeSingle<UserDto>()
-            Log.d("UserService", "Get user By Id sukses: $users")
+            Log.d("UserService", "Get user By Id sukses: $id")
             Result.success(users)
         } catch (e: Exception) {
             Log.e("UserService", "Get user By Id GAGAL", e)
@@ -217,7 +217,7 @@ class UserService {
                     }
                 }
                 .decodeList<SelectUsersDto>()
-            Log.d("UserService", "Get all users sukses: $users")
+            Log.d("UserService", "Get all users sukses: ${users.size} data")
             Result.success(users)
         } catch (e: Exception) {
             Log.e("UserService", "Get all users with child GAGAL", e)

@@ -57,7 +57,7 @@ class AuthViewModel(
     private suspend fun loadUserRole() {
         val result = userService.getUserRole()
         result.onSuccess { user ->
-            Log.d("AuthViewModel", "Role user = $user")
+            Log.d("AuthViewModel", "Role user = ${user.role}")
             _userRole.value = user.role
             _userId.value = user.id_users
             _isLoggedIn.value = true
@@ -81,7 +81,6 @@ class AuthViewModel(
     }
 
     fun login(inputEmailOrUsername: String, password: String) {
-        Log.d("Login", "inputEmailOrUsername: $inputEmailOrUsername")
         _loginState.value = UiState.Loading
         viewModelScope.launch {
             if (inputEmailOrUsername.isBlank()) {
@@ -95,11 +94,10 @@ class AuthViewModel(
             }
 
             val emailOrUsername = resolveEmail(inputEmailOrUsername)
-            Log.d("Login", "Email atau Username: $emailOrUsername")
 
             val response = authService.login(emailOrUsername, password)
             response.onSuccess {
-                Log.d("Login", "Login berhasil $emailOrUsername ")
+                Log.d("Login", "Login berhasil")
                 loadUserRole()
                 _isLoggedIn.value = true
                 _loginState.value = UiState.Success("Login Berhasil")
@@ -124,10 +122,10 @@ class AuthViewModel(
             }
             val response = authService.forgotPassword(email)
             response.onSuccess {
-                Log.d("ForgotPassword", "Forgot Password berhasil $email")
+                Log.d("ForgotPassword", "Forgot Password berhasil")
                 _forgotPasswordState.value = UiState.Success("Kirim OTP Berhasil")
             }.onFailure {
-                Log.d("ForgotPassword", "Forgot Password gagal $email : $it")
+                Log.e("ForgotPassword", "Forgot Password gagal", it)
                 _forgotPasswordState.value = UiState.Error("Kirim OTP Gagal")
             }
         }
@@ -191,10 +189,9 @@ class AuthViewModel(
             val responseUser = userService.createNewUser(setUser)
             responseUser.onSuccess {
                 _registerState.value = UiState.Success("Buat Akun User Berhasil")
-                Log.d("CreateAccount", "Buat Akun user berhasil $setUser")
+                Log.d("CreateAccount", "Buat Akun user berhasil")
             }.onFailure {
-                Log.d("CreateAccount", "Gagal Menyimpan Profile $setUser")
-                Log.d("CreateAccount", "Gagal Menyimpan Profile $it")
+                Log.e("CreateAccount", "Gagal Menyimpan Profile", it)
                 _registerState.value = UiState.Error("Gagal Membuat Akun User")
             }
         }

@@ -41,7 +41,7 @@ class ChildService {
                     }
                 }
                 .decodeList<AllChildDto>()
-            Log.d("ChildService", "Get all child success: $result")
+            Log.d("ChildService", "Get all child success: ${result.size} data")
             Result.success(result)
         } catch (e: Exception) {
             Log.d("ChildService", "Get all child failed: $e")
@@ -75,7 +75,7 @@ class ChildService {
                     }
                 }
                 .decodeSingle<ChildWithMeasureDto>()
-            Log.d("ChildService", "Get Child with measured By id sukses: $child")
+            Log.d("ChildService", "Get Child with measured By id sukses: $id")
             Result.success(child)
         } catch (e: Exception) {
             Log.e("ChildService", "Get Child with measured  By id GAGAL", e)
@@ -138,7 +138,7 @@ class ChildService {
                     }
                 }
                 .decodeSingle<ChildDto>()
-            Log.d("UserService", "Get Child By Id sukses: $child")
+            Log.d("UserService", "Get Child By Id sukses: $id")
             Result.success(child)
         } catch (e: Exception) {
             Log.e("UserService", "Get Child  By Id GAGAL", e)
@@ -177,7 +177,7 @@ class ChildService {
                     }
                 }
                 .decodeList<ChildWithMeasureDto>()
-            Log.d("UserService", "Get all children & Measure sukses: $child")
+            Log.d("UserService", "Get all children & Measure sukses: ${child.size} data")
             Result.success(child)
         } catch (e: Exception) {
             Log.e("UserService", "Get all children & Measure GAGAL", e)
@@ -234,7 +234,7 @@ class ChildService {
                     }
                 }
                 .decodeSingle<UpdateChildDto>()
-            Log.d("UserService", "Update child sukses: $child")
+            Log.d("UserService", "Update child sukses: ${child.id}")
             Result.success(setChild)
         } catch (e: Exception) {
             Log.e("UserService", "Update child GAGAL", e)

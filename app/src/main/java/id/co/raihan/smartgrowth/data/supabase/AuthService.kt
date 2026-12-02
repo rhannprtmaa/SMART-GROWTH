@@ -15,7 +15,7 @@ class AuthService {
                 this.email = email
                 this.password = password
             }
-            Log.d("AuthService", "$email Login berhasil")
+            Log.d("AuthService", "Login berhasil")
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
@@ -26,10 +26,10 @@ class AuthService {
     suspend fun forgotPassword(email: String): Result<Unit> {
         return try {
             supabase.auth.resetPasswordForEmail(email)
-            Log.d("AuthService", "Send Otp reset password via email berhasil")
+            Log.d("AuthService", "Kirim OTP reset berhasil")
             Result.success(Unit)
         } catch (e: Exception) {
-            Log.e("AuthService", "Send Otp reset password via email GAGAL: ${e.message}", e)
+            Log.e("AuthService", "Kirim OTP reset GAGAL: ${e.message}", e)
             Result.failure(e)
         }
     }
@@ -40,7 +40,7 @@ class AuthService {
         return try {
             supabase.auth.loadFromStorage()
             val current = supabase.auth.currentSessionOrNull()
-            Log.d("AuthService", "current session = ${current?.accessToken}")
+            Log.d("AuthService", "Sesi pengguna dipulihkan: ${current != null}")
             current != null
         } catch (e: Exception) {
             Log.d("AuthService", "error = $e")
@@ -66,7 +66,6 @@ class AuthService {
             val emailUser = supabase.auth.currentUserOrNull()?.email ?: return Result.failure(
                 Exception("Email user tidak ditemukan")
             )
-            Log.d("UserService", "Email user ditemukan: $emailUser")
 
             Result.success(
                 AccountDto(
@@ -91,8 +90,6 @@ class AuthService {
         return try {
             supabase.auth.signOut()
             Log.d("AuthService", "Logout berhasil")
-            val current = supabase.auth.currentSessionOrNull()
-            Log.d("AuthService", "current session = $current")
             supabase.auth.clearSession()
             Result.success(Unit)
         } catch (e: Exception) {

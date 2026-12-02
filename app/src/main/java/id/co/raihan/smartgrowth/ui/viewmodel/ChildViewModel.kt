@@ -267,7 +267,7 @@ class ChildViewModel(
             )
             val response = childService.insertNewChildUser(setChild)
             response.onSuccess {
-                Log.d("ChildViewModel", "Insert new child sukses: $it")
+                Log.d("ChildViewModel", "Insert new child sukses")
                 _insertNewChildState.value = UiState.Success("Insert new child sukses")
             }.onFailure {
                 Log.d("ChildViewModel", "Insert new child GAGAL: $it")
@@ -282,7 +282,7 @@ class ChildViewModel(
         viewModelScope.launch {
             val response = childService.updateChild(child)
             response.onSuccess { child ->
-                Log.d("ChildViewModel", "Update profile children sukses: $child")
+                Log.d("ChildViewModel", "Update profile children sukses: ${child.id}")
                 getChildById(child.id)
                 _updateChildId.value = UiState.Success("Update profile children sukses")
             }.onFailure {
