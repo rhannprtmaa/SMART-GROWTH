@@ -1,7 +1,7 @@
 # UI Guidelines — Smart Growth
 
-Status: baseline awal
-Terakhir diperbarui: 1 Desember 2026
+Status: baseline awal + layar Posyandu
+Terakhir diperbarui: 2 Desember 2026
 Cakupan: aplikasi Android Parent dan Kader
 
 Dokumen ini adalah patokan visual untuk perbaikan UI. **UI aplikasi yang sekarang menjadi referensi**, bukan diganti dengan desain baru. Perbaikan dilakukan bertahap: evolution, bukan redesign.
@@ -163,12 +163,18 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `NotifItem` | `NotifItem.kt` | Item notifikasi | Pertahankan |
 | `SettingItem` | `SettingItem.kt` | Item pengaturan | Pertahankan |
 | Dialog MPASI/AI | `ui/screen/health/` | Dialog | Pertahankan; samakan radius dan padding |
+| `PosyanduDateBanner` | `ui/components/PosyanduDateBanner.kt` | Tanggal aktif dan status buka/tutup | Dipakai di Home Parent, Home Kader, dan daftar hadir; opsional klik |
+| `AttendanceStatusChip` | `ui/components/PosyanduStatusChips.kt` | Status `registered`, `measured`, `canceled` | Warna dari token status di `Color.kt` |
+| `ValidationStatusChip` | `ui/components/PosyanduStatusChips.kt` | Status `pending`, `verified`, `rejected` | Selalu tampil di kartu anak Posyandu |
+| `LoadingState` / `EmptyState` / `ErrorState` | `ui/components/PosyanduStateViews.kt` | State standar layar baru | Gunakan ini, bukan spinner/teks ad hoc |
+| `OpenPosyanduDateDialog` | `ui/screen/attendance/` | Buka/ubah tanggal | Default hari ini WITA; tanggal lampau ditolak |
+| `ValidateChildDialog` | `ui/screen/attendance/` | Validasi identitas anak | Koreksi identitas, verifikasi, atau tolak dengan catatan |
 
-Komponen baru yang dibutuhkan untuk fitur posyandu (dibuat saat fiturnya masuk, bukan sekarang):
+Komponen baru yang dibutuhkan untuk fitur posyandu (sudah dibuat pada fase 5):
 
 - `PosyanduDateBanner` — status tanggal buka/tutup.
 - `AttendanceStatusChip` — `registered`, `measured`, `canceled`.
-- `ValidationBanner` — status `pending`, `verified`, `rejected`.
+- `ValidationStatusChip` — status `pending`, `verified`, `rejected`.
 - `MeasurementForm` — BB, TB, LK, LiLA.
 - `EmptyState`, `LoadingState`, `ErrorState` — state standar.
 
@@ -196,6 +202,8 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (dibuat saat fiturnya masuk, 
 | Kesehatan/MPASI | `health`, `detail-mpasi/{id}` | P1 |
 | Notifikasi | `notification` | P2 |
 | Profil | `profile` | P2 |
+| Daftar Hadir Posyandu | `attendance_parent` | P0 |
+| Hasil pengukuran anak | `detail_child/{childId}` | P1 |
 
 ### 5.3 Kader
 
@@ -207,12 +215,24 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (dibuat saat fiturnya masuk, 
 | Riwayat | `history` | P0 |
 | Detail | `detail` | P1 |
 | Tambah anak | `add-children` | P1 |
-| Ukur anak | `update-children` | P1 |
+| Ukur anak (legacy) | `update-children` | P1 |
 | Profil Parent | `profile-parent/{id}` | P1 |
 | Kesehatan/MPASI | `health`, `detail-mpasi/{id}` | P1 |
 | Notifikasi | `notification` | P2 |
+| Daftar Hadir Posyandu | `attendance_kader` | P0 |
+| Walk-in | `walk_in/{date}` | P0 |
+| Form pengukuran | `measure_attendance/{date}/{childId}` | P0 |
 
-Layar posyandu baru (menyusul setelah DB-06–DB-08 dan DATA selesai): daftar hadir, buka/tutup tanggal, validasi anak, form pengukuran, walk-in.
+`update-children` tetap ada untuk kompatibilitas, tetapi bukan jalur pengukuran Posyandu. Tombol tengah bottom bar Kader sekarang membuka `attendance_kader`.
+
+### 5.4 Pola layar Posyandu
+
+- Urutan layar Kader: banner tanggal → ringkasan (Terdaftar / Belum ukur / Sudah ukur / Validasi) → aksi tanggal → pencarian dan filter → daftar per orang tua.
+- Urutan layar Parent: banner tanggal → pilihan anak → tombol daftar → status per anak.
+- Aksi yang tidak diizinkan aturan bisnis tidak ditampilkan sebagai tombol aktif; jika perlu dijelaskan, tampilkan teks alasan dari `PosyanduRules`.
+- Form pengukuran tidak memiliki field tanggal, pencarian anak, atau opsi alat. Tanggal berasal dari entri daftar hadir.
+- Status memakai chip, bukan warna latar kartu penuh, agar kartu tetap konsisten dengan kartu anak yang sudah ada.
+- Semua tanggal yang ditampilkan memakai `WitaDate`; jangan memformat `LocalDate.now()` perangkat.
 
 ## 6. Temuan audit UI
 
@@ -274,7 +294,7 @@ Temuan lain:
 | 2 | Komponen bersama: button, field, top bar, header, bottom bar, card | Komponen konsisten |
 | 3 | Layar P0: Login, Register, Home Parent, Home Kader, Profil Anak, Riwayat | Layar utama membaik |
 | 4 | Layar P1: tambah/ukur anak, profil, detail, kesehatan | Konsistensi menyeluruh |
-| 5 | Layar posyandu baru | Mengikuti guideline yang sama |
+| 5 | Layar posyandu baru | Banner, daftar hadir Parent/Kader, validasi, form ukur, walk-in sudah memakai guideline ini |
 
 Fase 0–2 boleh berjalan paralel dengan pekerjaan database. Fase 3–4 menunggu komponen bersama selesai. Fase 5 menunggu DATA Android dan DB-08.
 

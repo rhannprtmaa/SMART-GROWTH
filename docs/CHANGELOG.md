@@ -1,0 +1,97 @@
+# Changelog
+
+Semua perubahan penting pada aplikasi Smart Growth dicatat di dokumen ini.
+Format mengikuti [Keep a Changelog](https://keepachangelog.com/id/1.1.0/)
+dan versi mengikuti [Semantic Versioning](https://semver.org/lang/id/).
+Tanggal rilis memakai zona waktu WITA (`Asia/Makassar`).
+
+Bagian `Unreleased` berisi perubahan yang sudah ada di branch pengembangan
+tetapi belum dirilis ke Play Store.
+
+## [Unreleased]
+
+### Ditambahkan
+
+- Modul Posyandu Android untuk Parent: daftar hadir, pilih maksimal tiga
+  anak, daftar ulang tanpa duplikat, pembatalan sebelum diukur, dan tombol
+  Lihat Hasil.
+- Layar kerja Kader: tanggal dan status Posyandu, ringkasan Terdaftar /
+  Belum diukur / Sudah diukur / Perlu validasi, pencarian, filter, dan
+  daftar yang dikelompokkan per orang tua.
+- Aksi Kader untuk membuka, menutup, membuka kembali, dan mengubah tanggal
+  Posyandu sesuai aturan satu tanggal aktif.
+- Dialog validasi identitas anak sebelum pengukuran, termasuk koreksi data,
+  verifikasi, dan penolakan dengan catatan.
+- Form pengukuran manual BB, TB, LK, dan LILA yang hanya dibuka dari entri
+  daftar hadir. Tidak ada input tanggal atau pencarian anak di form.
+- Mode koreksi pengukuran: menyimpan ulang pada tanggal yang sama
+  memperbarui baris yang sama, bukan membuat pengukuran baru.
+- Alur walk-in untuk anak yang datang tanpa terdaftar, dengan pembuatan
+  entri daftar hadir terlebih dahulu.
+- Banner tanggal Posyandu aktif di Home Parent dan Home Kader.
+- Route baru `attendance_parent`, `attendance_kader`, `walk_in/{date}`, dan
+  `measure_attendance/{date}/{childId}` beserta guard role.
+- Util `WitaDate` untuk seluruh keputusan tanggal bisnis agar tidak
+  bergantung pada zona waktu perangkat.
+
+### Diubah
+
+- Aksi tengah bottom bar Kader sekarang membuka Daftar Hadir Posyandu,
+  bukan layar ukur lama `update-children`.
+- Menu Parent dan Kader mendapat item Daftar Hadir Posyandu.
+- Parent yang menambah anak otomatis memakai akun yang sedang masuk dan
+  tidak perlu memilih dirinya sendiri.
+- Anak baru dari Parent tersimpan dengan status `pending`.
+- Identitas anak berstatus `verified` terkunci untuk Parent; perubahan
+  hanya dapat dilakukan Kader.
+- Anak berstatus `rejected` dapat diperbaiki dan dikirim ulang sebagai
+  `pending`.
+- Query anak, statistik, dan riwayat untuk Parent dibatasi ke anak milik
+  akun tersebut.
+- Data lahir pada form tambah anak diberi label terpisah agar tidak
+  dianggap sebagai pengukuran Posyandu.
+
+### Diperbaiki
+
+- Navigasi kembali dari layar hasil pengukuran yang dibuka dari daftar
+  hadir.
+- Navigasi walk-in menuju form pengukuran agar tidak kembali ke layar
+  walk-in.
+- Penanganan nilai opsional saat memperbarui profil anak.
+- Layar riwayat dan detail tidak lagi bergantung pada daftar anak global
+  untuk akun Parent.
+
+### Database
+
+- Migrasi DB-01 sampai DB-10: tabel `posyandu_dates` dan
+  `attendance_items`, kolom validasi anak, metadata pengukuran, index,
+  constraint, zona waktu WITA, RLS, RPC, dan seed data.
+- RPC tanggal dan daftar hadir untuk Kader serta Parent.
+- RPC `verify_child`, `reject_child`, `add_walk_in`, dan `save_measurement`
+  dengan validasi status anak, tanggal, dan transaksi daftar hadir.
+- Grant tulis langsung pada `measurements` dipertahankan untuk kompatibilitas
+  dashboard web lama; Android tetap memakai RPC.
+- Pengukuran lama tetap tersedia sebagai riwayat dengan `source = 'migration'`.
+
+### Dokumen
+
+- `docs/SCHEMA.md` — skema aktual dan catatan migrasi.
+- `docs/WEB-CONTRACT.md` — kontrak data untuk dashboard dan ekspor web.
+- `docs/UI-GUIDELINES.md` — token, komponen, route, dan pola layar Posyandu.
+- `docs/CHANGELOG.md` — catatan perubahan ini.
+
+### Diketahui belum selesai
+
+- Verifikasi dashboard dan ekspor web belum dapat diselesaikan penuh karena
+  source web admin tidak tersedia di repository ini.
+- Perangkat/IoT dan mode offline ditunda ke fase 2.
+- RLS tabel resep masih ditunda sebagai `BL-01`.
+- Uji UI di emulator/perangkat dan pengambilan screenshot before/after belum
+  dilakukan karena belum ada device atau AVD yang terhubung.
+- Migrasi production belum dijalankan; migrasi harus lulus staging terlebih
+  dahulu.
+
+## Riwayat rilis sebelumnya
+
+Rilis `1.2` dan versi sebelumnya belum memiliki catatan changelog terpisah.
+Entri akan ditambahkan saat rilis berikutnya disiapkan.
