@@ -275,7 +275,7 @@ private fun ChildIdentityCard(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = androidx.compose.foundation.shape.RoundedCornerShape(Radius.Medium),
+        shape = RoundedCornerShape(Radius.Medium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceVariant
         )
