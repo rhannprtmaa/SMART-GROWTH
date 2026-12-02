@@ -116,9 +116,25 @@ class PosyanduRulesTest {
         )
     }
 
+    @Test
+    fun `pilihan yang sebagian sudah diukur tetap boleh`() {
+        assertAllowed(
+            PosyanduRules.checkRegistrationSelection(
+                date = date(),
+                selectedCount = 2,
+                alreadyMeasuredCount = 1,
+                today = today
+            )
+        )
+    }
+
     // BR-10 / BR-16: Parent tidak bisa batal setelah diukur atau saat closed.
     @Test
     fun `pembatalan mengikuti status entri dan role`() {
+        assertBlocked(
+            PosyanduRules.canCancel(null, isKader = false, date = date()),
+            "tidak ditemukan"
+        )
         assertBlocked(
             PosyanduRules.canCancel(
                 entry(AttendanceStatus.MEASURED),
@@ -284,7 +300,15 @@ class PosyanduRulesTest {
             "Lingkar kepala"
         )
         assertBlocked(
+            PosyanduRules.validateMeasurement(10.0, 80.0, headCm = Double.NaN),
+            "Lingkar kepala"
+        )
+        assertBlocked(
             PosyanduRules.validateMeasurement(10.0, 80.0, armCm = 4.9),
+            "Lingkar lengan"
+        )
+        assertBlocked(
+            PosyanduRules.validateMeasurement(10.0, 80.0, armCm = Double.NaN),
             "Lingkar lengan"
         )
         assertBlocked(
