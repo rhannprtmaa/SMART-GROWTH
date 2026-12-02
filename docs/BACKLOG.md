@@ -3,7 +3,7 @@
 Dokumen ini hanya untuk item yang **belum masuk sprint aktif**.
 Task yang sudah dijadwalkan tetap berada di [`TASK-BREAKDOWN.md`](TASK-BREAKDOWN.md).
 
-**Terakhir diperbarui:** 30 November 2026
+**Terakhir diperbarui:** 2 Desember 2026
 
 ## Aturan
 
@@ -32,16 +32,12 @@ Catatan BL-01: tabel yang dimaksud adalah `recipes`, `recipe_ingredients`, `reci
 
 | ID | Item | Prioritas | Pemicu | Referensi |
 |---|---|---|---|---|
-| BL-05 | Kebijakan membuka kembali tanggal `closed` | Tinggi | Sebelum implementasi kader | PRD Q-01 |
-| BL-06 | Kebijakan ubah tanggal setelah ada entri | Tinggi | Sebelum implementasi kader | PRD Q-02 |
-| BL-07 | Parent melihat tanggal terakhir yang sudah ditutup | Sedang | Sebelum UI parent | PRD Q-03 |
-| BL-08 | Kebijakan koreksi pengukuran | Tinggi | Sebelum fitur ukur | PRD Q-04 |
-| BL-09 | Kader mengubah identitas anak yang sudah `verified` | Sedang | Sebelum validasi anak | PRD Q-05 |
-| BL-10 | Format NIK dan aturan anak tanpa NIK | Sedang | Sebelum validasi anak | PRD Q-07 |
-| BL-11 | Alur pembuatan akun kader | Tinggi | Sebelum rilis kader | PRD Q-08 |
-| BL-12 | Tampilan anak `rejected` di daftar hadir | Sedang | Sebelum UI validasi | PRD Q-09 |
-| BL-13 | Dukungan beberapa kader pengukur | Rendah | Setelah MVP | PRD Q-10 |
-| BL-14 | Auto-close tanggal posyandu | Rendah | Setelah MVP | PRD Q-11 |
+| BL-10 | Validasi panjang NIK dan aturan anak tanpa NIK di aplikasi | Sedang | Sebelum validasi anak diperluas | PRD Q-07 |
+
+Catatan: keputusan Q-01 sampai Q-05 serta Q-08 sampai Q-11 sudah dijawab di
+PRD dan sudah diimplementasikan, sehingga itemnya dihapus dari backlog. Q-06
+masih perlu disinkronkan dengan keputusan backfill (BL-15), sedangkan Q-07
+baru diterapkan sebagian (BL-10).
 
 ## 4. Teknis
 

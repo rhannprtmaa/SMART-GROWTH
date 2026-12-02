@@ -143,7 +143,7 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 |---|---|---|---|
 | `ButtonCustom` | `ButtonCustom.kt` | Tombol utama | Pertahankan; tambah state loading/disabled dan tinggi konsisten |
 | `TextFieldCustom` | `TextFieldCustom.kt` | Input teks | Pertahankan; ganti warna hardcoded dengan token |
-| `AppTopBar` | `AppTopBar.kt` | Top bar halaman | Rapikan; title 16–18 sp, hapus parameter `showSearch` yang kosong |
+| `AppTopBar` | `AppTopBar.kt` | Top bar halaman | Pertahankan; title 16–18 sp; aksi search dan bookmark sudah berfungsi |
 | `HeaderParent` | `HeaderParent.kt` | Header beranda Parent | Pertahankan layout; ekstrak tombol aksi |
 | `HeaderKader` | `HeaderKader.kt` | Header beranda Kader | Pertahankan layout; ekstrak tombol aksi |
 | `BottomBar` | `BottomBar.kt` | Navigasi Kader | Satukan struktur dengan `BottomBarParent` |
@@ -251,7 +251,7 @@ Temuan lain:
 1. `Theme.kt` hanya mengisi `primary`, `secondary`, dan `tertiary`. `DarkColorScheme` didefinisikan tetapi tidak pernah dipakai.
 2. `Pink2` dan `Pink3` bernilai sama; beberapa nama warna masih nama lama (`statper`, `jalper`, `inkes`, `tpanak`, `bakunparent`, `exanak`).
 3. `Type.kt` memakai `lineHeight = 14.sp` untuk semua style, termasuk `titleLarge` 22 sp.
-4. `AppTopBar` memaksa judul menjadi 12 sp, parameter `showSearch` kosong, dan `showBookmark` memanggil `onSearchClick`.
+4. `AppTopBar` masih memaksa judul menjadi 12 sp; aksi `showSearch` dan `showBookmark` sudah berfungsi.
 5. `BottomBar` dan `BottomBarParent` menduplikasi struktur yang sama.
 6. `HeaderParent` dan `HeaderKader` menduplikasi tombol aksi 32 dp.
 7. Offset header memakai angka berbeda: `-40.dp` di Home Parent dan `-20.dp` di Home Kader.
