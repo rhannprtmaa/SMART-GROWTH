@@ -81,7 +81,7 @@ class ChildViewModel(
                     Log.d("UserViewModel", "Data children Kosong")
                     _allChildState.value = UiState.Empty
                 } else {
-                    Log.d("UserViewModel", "Get all children sukses: $response")
+                    Log.d("UserViewModel", "Get all children sukses: ${response.size} data")
                     _allChildState.value = UiState.Success(response)
                 }
             }.onFailure {
@@ -131,7 +131,7 @@ class ChildViewModel(
                     headCm = child.headCm ?: 0.0,
                     validationStatus = child.validationStatus
                 )
-                Log.d("UserViewModel", "Get child by Id sukses: $setChild")
+                Log.d("UserViewModel", "Get child by Id sukses: $id")
                 _childId.value = UiState.Success(setChild)
             }.onFailure {
                 Log.d("UserViewModel", "Get child by Id GAGAL: $it")
@@ -180,7 +180,7 @@ class ChildViewModel(
                         headCm = latestMeasure.headCm ?: 0.0
                     )
                 )
-                Log.d("UserViewModel", "Get child with measure sukses: $data")
+                Log.d("UserViewModel", "Get child with measure sukses: ${data.id}")
                 _childWithMeasureState.value = UiState.Success(response)
             }.onFailure {
                 Log.d("UserViewModel", "Get child with measure GAGAL: $it")
@@ -213,7 +213,7 @@ class ChildViewModel(
                         )
                     } ?: emptyList()
                 }.sortedByDescending { it.measuredAt }
-                Log.d("UserViewModel", "Get All Children with measure Sukses: $allMeasure")
+                Log.d("UserViewModel", "Get All Children with measure Sukses: ${allMeasure.size} data")
                 if (allMeasure.isEmpty()) {
                     _allChilWithMeasuredState.value = UiState.Empty
                 } else {
@@ -237,12 +237,12 @@ class ChildViewModel(
                 UiState.Error("Data pengukuran tidak lengkap")
             return
         }
-        Log.d("ChildViewModel", "Insert new measure: $measure")
+        Log.d("ChildViewModel", "Menyimpan pengukuran")
         _insertNewMeasureState.value = UiState.Loading
         viewModelScope.launch {
             val response = childService.insertNewMeasureChild(measure)
             response.onSuccess {
-                Log.d("ChildViewModel", "Insert new measure sukses: $it")
+                Log.d("ChildViewModel", "Insert new measure sukses")
                 _insertNewMeasureState.value = UiState.Success("Insert new measure sukses")
             }.onFailure {
                 Log.d("ChildViewModel", "Insert new measure GAGAL: $it")

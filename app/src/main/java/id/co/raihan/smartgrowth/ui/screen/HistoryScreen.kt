@@ -117,7 +117,7 @@ fun HistoryScreen(
 
             is UiState.Success -> {
                 val children = (measureWithChildState as UiState.Success<List<ListMeasure>>).data
-                Log.d("HistoryScreen", "Children: $children")
+                Log.d("HistoryScreen", "Children: ${children.size} data")
 
                 val filteredChildren = if (selectedChild == -1) {
                     children
