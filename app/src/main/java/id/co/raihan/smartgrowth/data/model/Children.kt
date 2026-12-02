@@ -18,7 +18,8 @@ data class ProfileChild(
     val birth: String,
     val heightCm: Double?,
     val weightKg: Double?,
-    val headCm: Double?
+    val headCm: Double?,
+    val validationStatus: String = "pending"
 )
 
 @Serializable
@@ -30,7 +31,8 @@ data class UpdateProfileChild(
     val birth: String,
     val heightCm: Double?,
     val weightKg: Double?,
-    val headCm: Double?
+    val headCm: Double?,
+    val validationStatus: String? = null
 )
 
 

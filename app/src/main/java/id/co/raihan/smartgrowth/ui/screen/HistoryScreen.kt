@@ -54,12 +54,21 @@ fun HistoryScreen(
     val childState by childViewModel.allChildState.collectAsState()
 
     val userRole by authViewModel.userRole.collectAsState()
+    val userId by authViewModel.useId.collectAsState()
 
     var selectedChild by remember { mutableStateOf(-1) }
 
 
-    LaunchedEffect(Unit) {
-        childViewModel.getAllChildMeasure()
+    LaunchedEffect(userRole, userId) {
+        if (userRole != null) {
+            val parentId = if (userRole == "Parent") {
+                userId.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
+            childViewModel.getAllChild(parentId)
+            childViewModel.getAllChildMeasure(parentId)
+        }
     }
 
     val childrenForSelect = when (childState) {

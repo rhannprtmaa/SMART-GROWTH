@@ -44,9 +44,11 @@ import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.CardKader
 import id.co.raihan.smartgrowth.ui.components.HeaderKader
 import id.co.raihan.smartgrowth.ui.components.NavItemCard
+import id.co.raihan.smartgrowth.ui.components.PosyanduDateBanner
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.ChildViewModel
+import id.co.raihan.smartgrowth.ui.viewmodel.PosyanduViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +68,11 @@ fun HomeScreen(
 //    val userViewModel: UserViewModel = viewModel()
     val childState by childViewModel.countChildMeasureState.collectAsState()
 
+    val posyanduViewModel: PosyanduViewModel = viewModel()
+    val activeDateState by posyanduViewModel.activeDateState.collectAsState()
+    val attendanceSummary by posyanduViewModel.attendanceSummary.collectAsState()
+    val activeDate = (activeDateState as? UiState.Success)?.data
+
     val logoutState by authViewModel.logoutState.collectAsState()
 
 //    val sheetState = rememberModalBottomSheetState()
@@ -83,6 +90,12 @@ fun HomeScreen(
 
     LaunchedEffect(Unit) {
         childViewModel.getCountChildMeasure()
+        posyanduViewModel.loadActiveDate()
+        posyanduViewModel.loadLatestDate()
+    }
+
+    LaunchedEffect(activeDate?.id) {
+        activeDate?.let { posyanduViewModel.loadAttendance(it.date) }
     }
 
 
@@ -217,6 +230,15 @@ fun HomeScreen(
                 countChild = countChild.toString(),
                 countMeasure = countMeasure.toString()
             )
+            if (activeDate != null) {
+                PosyanduDateBanner(
+                    date = activeDate.date,
+                    status = activeDate.status,
+                    description = "Terdaftar ${attendanceSummary.active} · " +
+                        "Sudah diukur ${attendanceSummary.measured}",
+                    onClick = { navController.navigate("attendance_kader") }
+                )
+            }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
                 modifier = Modifier.fillMaxWidth(),

@@ -97,6 +97,9 @@ data class ChildDto(
 
     @SerialName("headCm")
     val headCm: Double?,
+
+    @SerialName("validation_status")
+    val validationStatus: String = "pending",
 )
 
 @Serializable

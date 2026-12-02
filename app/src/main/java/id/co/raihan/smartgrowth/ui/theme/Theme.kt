@@ -28,7 +28,9 @@ private val LightColorScheme = lightColorScheme(
     onSurfaceVariant = TextSecondary,
     outline = Outline,
     error = ErrorRed,
-    onError = OnError
+    onError = OnError,
+    errorContainer = ErrorContainer,
+    onErrorContainer = ErrorRed
 )
 
 @Composable

@@ -61,15 +61,14 @@ class ChildViewModel(
 
     private var rawChild: ChildWithMeasureDto? = null
 
-    init {
-        getAllChild()
-    }
-
-
-    fun getAllChild() {
+    /**
+     * @param parentId diisi layar Parent agar query dibatasi ke anak sendiri.
+     * Layar Kader mengirim null dan tetap melihat semua anak.
+     */
+    fun getAllChild(parentId: String? = null) {
         _allChildState.value = UiState.Loading
         viewModelScope.launch {
-            val response = childService.getAllChild()
+            val response = childService.getAllChild(parentId)
             response.onSuccess { list ->
                 val response = list.sortedByDescending { it.id }.map { child ->
                     AllChild(
@@ -93,9 +92,9 @@ class ChildViewModel(
     }
 
 
-    fun getCountChildMeasure() {
+    fun getCountChildMeasure(parentId: String? = null) {
         viewModelScope.launch {
-            val response = childService.getCountChildWithMeasure()
+            val response = childService.getCountChildWithMeasure(parentId)
             response.onSuccess { child ->
                 val countChild = child.size
                 val countMeasure = child.flatMap { it.measurements ?: emptyList() }.size
@@ -129,7 +128,8 @@ class ChildViewModel(
                     birth = child.birth,
                     heightCm = child.heightCm ?: 0.0,
                     weightKg = child.weightKg ?: 0.0,
-                    headCm = child.headCm ?: 0.0
+                    headCm = child.headCm ?: 0.0,
+                    validationStatus = child.validationStatus
                 )
                 Log.d("UserViewModel", "Get child by Id sukses: $setChild")
                 _childId.value = UiState.Success(setChild)
@@ -189,10 +189,10 @@ class ChildViewModel(
         }
     }
 
-    fun getAllChildMeasure() {
+    fun getAllChildMeasure(parentId: String? = null) {
         _allChilWithMeasuredState.value = UiState.Loading
         viewModelScope.launch {
-            val response = childService.getListMeasure()
+            val response = childService.getListMeasure(parentId)
             response.onSuccess {
                 val allMeasure = it.flatMap { children ->
                     children.measurements?.map { measure ->

@@ -48,13 +48,15 @@ import id.co.raihan.smartgrowth.ui.components.SearchField
 import id.co.raihan.smartgrowth.ui.components.TextFieldCustom
 import id.co.raihan.smartgrowth.ui.components.TextFieldDateCustom
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.ChildViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.UserViewModel
 
 @Composable
 fun AddChildrenScreen(
     navController: NavController,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    authViewModel: AuthViewModel,
 ) {
     val context = LocalContext.current
 
@@ -65,6 +67,10 @@ fun AddChildrenScreen(
     val userByIdState by userViewModel.userId.collectAsState()
 
     val insertNewChildState by childViewModel.insertNewChildState.collectAsState()
+
+    val userRole by authViewModel.userRole.collectAsState()
+    val authUserId by authViewModel.useId.collectAsState()
+    val isParent = userRole == "Parent"
 
     var isSearchMode by remember { mutableStateOf(false) }
     var searchQuery by remember { mutableStateOf("") }
@@ -85,6 +91,12 @@ fun AddChildrenScreen(
 
     LaunchedEffect(Unit) {
         userViewModel.selectUser()
+    }
+
+    LaunchedEffect(isParent, authUserId) {
+        if (isParent && authUserId.isNotBlank()) {
+            selectUserId = authUserId
+        }
     }
 
     LaunchedEffect(insertNewChildState) {
@@ -175,7 +187,7 @@ fun AddChildrenScreen(
                         navController.popBackStack()
                     }
                 },
-                showSearch = true,
+                showSearch = !isParent,
                 onSearchClick = {
                     isSearchMode = true
                 }
@@ -192,6 +204,14 @@ fun AddChildrenScreen(
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.Black
                         )
+                        if (isParent) {
+                            Text(
+                                text = "Data orang tua diambil otomatis dari akun " +
+                                    "yang sedang masuk.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Color.Gray
+                            )
+                        }
                         TextFieldCustom(
                             modifier = Modifier.fillMaxWidth(),
                             values = user?.name ?: "",
@@ -269,9 +289,16 @@ fun AddChildrenScreen(
                 }
                 item {
                     Text(
-                        text = "Data kelahiran",
+                        text = "Data Lahir (opsional)",
                         style = MaterialTheme.typography.titleMedium,
                         color = Color.Black
+                    )
+                    Text(
+                        text = "Data saat lahir bukan pengukuran Posyandu. " +
+                            "Pengukuran BB/TB/LK/LILA dilakukan kader saat " +
+                            "anak terdaftar di daftar hadir.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.Gray
                     )
                     Spacer(Modifier.height(12.dp))
                     Column(
@@ -283,7 +310,7 @@ fun AddChildrenScreen(
                             TextFieldCustom(
                                 modifier = Modifier.weight(1f),
                                 values = tb,
-                                label = "TB",
+                                label = "TB Lahir (cm)",
                                 onValueChange = {
                                     tb = it
                                 },
@@ -293,7 +320,7 @@ fun AddChildrenScreen(
                             TextFieldCustom(
                                 modifier = Modifier.weight(1f),
                                 values = bb,
-                                label = "BB",
+                                label = "BB Lahir (kg)",
                                 onValueChange = {
                                     bb = it
                                 },
@@ -308,7 +335,7 @@ fun AddChildrenScreen(
                             TextFieldCustom(
                                 modifier = Modifier.weight(1f),
                                 values = lk,
-                                label = "LK",
+                                label = "LK Lahir (cm)",
                                 onValueChange = {
                                     lk = it
                                 },
@@ -324,11 +351,28 @@ fun AddChildrenScreen(
                         modifier = Modifier.fillMaxWidth(),
                         label = "Simpan",
                         onClick = {
+                            if (name.isBlank() || birthDate.isBlank() || gender.isBlank()) {
+                                Toast.makeText(
+                                    context,
+                                    "Nama, tanggal lahir, dan jenis kelamin wajib diisi.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                return@ButtonCustom
+                            }
+                            val childNumber = childNo.toIntOrNull()
+                            if (childNumber == null || childNumber < 1) {
+                                Toast.makeText(
+                                    context,
+                                    "Isi urutan anak dengan angka yang benar.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                return@ButtonCustom
+                            }
                             val nikValue = nik.trim().ifEmpty { null }
                             val child = InsertNewChildren(
                                 userId = selectUserId,
-                                name = name,
-                                childNo = childNo.toInt(),
+                                name = name.trim(),
+                                childNo = childNumber,
                                 nik = nikValue,
                                 gender = gender,
                                 birth = birthDate,
@@ -430,7 +474,8 @@ fun PreviewAddChildrenScreen() {
     Innovillage6thTheme {
         AddChildrenScreen(
             navController = rememberNavController(),
-            contentPadding = PaddingValues()
+            contentPadding = PaddingValues(),
+            authViewModel = viewModel()
         )
     }
 }

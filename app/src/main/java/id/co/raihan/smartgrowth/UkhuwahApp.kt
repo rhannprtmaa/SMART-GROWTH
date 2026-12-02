@@ -19,6 +19,10 @@ import id.co.raihan.smartgrowth.ui.screen.HomeParentScreen
 import id.co.raihan.smartgrowth.ui.screen.HomeScreen
 import id.co.raihan.smartgrowth.ui.screen.NotificationScreen
 import id.co.raihan.smartgrowth.ui.screen.ProfileScreen
+import id.co.raihan.smartgrowth.ui.screen.attendance.KaderAttendanceScreen
+import id.co.raihan.smartgrowth.ui.screen.attendance.MeasurementFormScreen
+import id.co.raihan.smartgrowth.ui.screen.attendance.ParentAttendanceScreen
+import id.co.raihan.smartgrowth.ui.screen.attendance.WalkInScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.ForgotPasswordScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.LoginScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.RegisterScreen
@@ -141,6 +145,20 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
                     authViewModel = authViewModel
                 )
             }
+            composable(
+                route = "detail_child/{childId}",
+                arguments = listOf(
+                    navArgument("childId") { type = NavType.IntType }
+                )
+            ) {
+                val childId = it.arguments?.getInt("childId")
+                DetailScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    contentPadding = innerPadding,
+                    childIdFromNav = childId
+                )
+            }
             composable("health") {
                 HealthScreen(
                     navController = navController,
@@ -179,6 +197,57 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
                     contentPadding = innerPadding
                 )
             }
+            composable("attendance_parent") {
+                ParentAttendanceScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    contentPadding = innerPadding
+                )
+            }
+            composable("attendance_kader") {
+                if (userRole == "Parent") {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                } else {
+                    KaderAttendanceScreen(
+                        navController = navController,
+                        contentPadding = innerPadding
+                    )
+                }
+            }
+            composable(
+                route = "walk_in/{date}",
+                arguments = listOf(
+                    navArgument("date") { type = NavType.StringType }
+                )
+            ) {
+                if (userRole == "Parent") {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                } else {
+                    WalkInScreen(
+                        navController = navController,
+                        dateIso = it.arguments?.getString("date").orEmpty(),
+                        contentPadding = innerPadding
+                    )
+                }
+            }
+            composable(
+                route = "measure_attendance/{date}/{childId}",
+                arguments = listOf(
+                    navArgument("date") { type = NavType.StringType },
+                    navArgument("childId") { type = NavType.IntType }
+                )
+            ) {
+                if (userRole == "Parent") {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                } else {
+                    MeasurementFormScreen(
+                        navController = navController,
+                        dateIso = it.arguments?.getString("date").orEmpty(),
+                        childId = it.arguments?.getInt("childId") ?: 0,
+                        contentPadding = innerPadding
+                    )
+                }
+            }
             composable("profile") {
                 ProfileScreen(
                     navController = navController,
@@ -194,7 +263,8 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
             composable("add-children") {
                 AddChildrenScreen(
                     navController = navController,
-                    contentPadding = innerPadding
+                    contentPadding = innerPadding,
+                    authViewModel = authViewModel
                 )
             }
             composable("parent") {
@@ -230,7 +300,8 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
                 ProfileChildrenScreen(
                     navController = navController,
                     contentPadding = innerPadding,
-                    id = id ?: 0
+                    id = id ?: 0,
+                    authViewModel = authViewModel
                 )
             }
 

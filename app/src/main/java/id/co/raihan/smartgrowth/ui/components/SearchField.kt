@@ -23,7 +23,8 @@ import androidx.compose.ui.unit.sp
 fun SearchField(
     query: String,
     onQueryChange: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    placeholder: String = "Cari orang tua"
 ) {
     OutlinedTextField(
         value = query,
@@ -34,7 +35,7 @@ fun SearchField(
         singleLine = true,
         placeholder = {
             Text(
-                text = "Cari orang tua",
+                text = placeholder,
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontSize = 10.sp
                 )

@@ -1,0 +1,189 @@
+package id.co.raihan.smartgrowth.ui.screen.attendance
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import id.co.raihan.smartgrowth.data.model.AttendanceChild
+import id.co.raihan.smartgrowth.data.model.ValidationStatus
+import id.co.raihan.smartgrowth.data.utils.WitaDate
+import id.co.raihan.smartgrowth.ui.components.ButtonCustom
+import id.co.raihan.smartgrowth.ui.components.GenderField
+import id.co.raihan.smartgrowth.ui.components.TextFieldCustom
+import id.co.raihan.smartgrowth.ui.components.TextFieldDateCustom
+import id.co.raihan.smartgrowth.ui.theme.Spacing
+import id.co.raihan.smartgrowth.ui.theme.Warning
+
+/**
+ * KDR-05: kader memeriksa dan boleh mengoreksi identitas anak sebelum ukur.
+ *
+ * Verifikasi dan penolakan memakai RPC. Dialog tidak menutup sendiri saat
+ * gagal; pesan error dari ViewModel ditampilkan sebagai toast oleh layar.
+ */
+@Composable
+fun ValidateChildDialog(
+    child: AttendanceChild,
+    isSubmitting: Boolean,
+    onDismiss: () -> Unit,
+    onVerify: (
+        name: String,
+        nik: String?,
+        gender: String?,
+        birth: java.time.LocalDate?,
+    ) -> Unit,
+    onReject: (note: String) -> Unit,
+) {
+    var name by remember(child.id) { mutableStateOf(child.name) }
+    var nik by remember(child.id) { mutableStateOf(child.nik.orEmpty()) }
+    var gender by remember(child.id) { mutableStateOf(child.gender.orEmpty()) }
+    var birth by remember(child.id) {
+        mutableStateOf(child.birth?.let(WitaDate::toIso).orEmpty())
+    }
+    var note by remember(child.id) { mutableStateOf("") }
+    var localError by remember(child.id) { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
+        title = {
+            Text(
+                text = "Validasi Data Anak",
+                style = MaterialTheme.typography.titleMedium
+            )
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 480.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(Spacing.M)
+            ) {
+                Text(
+                    text = "Periksa identitas anak sebelum pengukuran. " +
+                        "Setelah terverifikasi, orang tua tidak dapat " +
+                        "mengubah identitas tanpa kader.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
+                if (child.validationStatus == ValidationStatus.REJECTED) {
+                    Text(
+                        text = "Data sebelumnya ditolak. Perbaiki data lalu " +
+                            "verifikasi kembali.",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Warning
+                    )
+                }
+
+                TextFieldCustom(
+                    modifier = Modifier.fillMaxWidth(),
+                    values = name,
+                    label = "Nama Anak",
+                    onValueChange = {
+                        name = it
+                        localError = null
+                    },
+                    keyboardType = KeyboardType.Text,
+                    singleLine = true
+                )
+                TextFieldCustom(
+                    modifier = Modifier.fillMaxWidth(),
+                    values = nik,
+                    label = "NIK (opsional)",
+                    onValueChange = { nik = it },
+                    keyboardType = KeyboardType.Number,
+                    singleLine = true
+                )
+                GenderField(
+                    selectedGender = gender,
+                    onGenderSelected = { gender = it }
+                )
+                TextFieldDateCustom(
+                    modifier = Modifier.fillMaxWidth(),
+                    value = birth,
+                    label = "Tanggal Lahir",
+                    onDateSelected = { birth = it }
+                )
+                TextFieldCustom(
+                    modifier = Modifier.fillMaxWidth(),
+                    values = note,
+                    label = "Catatan (wajib untuk menolak)",
+                    onValueChange = {
+                        note = it
+                        localError = null
+                    },
+                    keyboardType = KeyboardType.Text,
+                    singleLine = false,
+                    minLines = 2,
+                    maxLines = 4
+                )
+
+                localError?.let { message ->
+                    Text(
+                        text = message,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+
+                TextButton(
+                    onClick = {
+                        if (note.isBlank()) {
+                            localError = "Alasan penolakan wajib diisi."
+                        } else {
+                            onReject(note.trim())
+                        }
+                    },
+                    enabled = !isSubmitting
+                ) {
+                    Text(
+                        text = "Tolak Data",
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            ButtonCustom(
+                label = if (isSubmitting) "Menyimpan..." else "Validasi & Lanjut",
+                modifier = Modifier.padding(horizontal = Spacing.S),
+                onClick = {
+                    if (name.isBlank()) {
+                        localError = "Nama anak wajib diisi."
+                    } else {
+                        onVerify(
+                            name.trim(),
+                            nik.trim().ifEmpty { null },
+                            gender.trim().ifEmpty { null },
+                            WitaDate.parse(birth)
+                        )
+                    }
+                },
+                enabled = !isSubmitting
+            )
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !isSubmitting
+            ) {
+                Text("Batal")
+            }
+        }
+    )
+}

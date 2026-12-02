@@ -18,6 +18,12 @@ data class MenuItem(
 
 val menuItemsKader = listOf(
     MenuItem(
+        title = "Daftar Hadir Posyandu",
+        icon = R.drawable.calendar,
+        color = tpanak,
+        routes = "attendance_kader"
+    ),
+    MenuItem(
         title = "Statistik Pertumbuhan",
         icon = R.drawable.statistik,
         color = statper,
@@ -47,6 +53,12 @@ val menuItemsKader = listOf(
 )
 
 val menuItemsParent = listOf(
+    MenuItem(
+        title = "Daftar Hadir Posyandu",
+        icon = R.drawable.calendar,
+        color = tpanak,
+        routes = "attendance_parent"
+    ),
     MenuItem(
         title = "Statistik Pertumbuhan",
         icon = R.drawable.statistik,

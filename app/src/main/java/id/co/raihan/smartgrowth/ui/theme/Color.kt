@@ -38,3 +38,13 @@ val TextPrimary = Color.Black
 val TextSecondary = Color(0xFF6B6B6B)
 val ErrorRed = Color(0xFFB3261E)
 val OnError = Color.White
+
+// Status Posyandu. Container dipakai sebagai latar chip, teks memakai warna
+// solid agar kontras tetap aman di atas latar putih.
+val Success = Color(0xFF1F6E46)
+val SuccessContainer = Color(0xFFD9F5E5)
+val Warning = Color(0xFF7A5300)
+val WarningContainer = Color(0xFFFFEFC2)
+val ErrorContainer = Color(0xFFF9DEDC)
+val NeutralContainer = Color(0xFFF1F1F1)
+val NeutralText = Color(0xFF5F5F5F)

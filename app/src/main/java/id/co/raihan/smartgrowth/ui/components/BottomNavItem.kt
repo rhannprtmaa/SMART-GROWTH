@@ -15,7 +15,7 @@ enum class BottomNavItem(
         icon = R.drawable.detail
     ),
     ADD(
-        route = "update-children",
+        route = "attendance_kader",
         icon = R.drawable.add
     ),
     HISTORY(

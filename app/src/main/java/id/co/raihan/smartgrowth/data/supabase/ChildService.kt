@@ -20,7 +20,11 @@ class ChildService {
     private val supabase = SupabaseConfig.client
     private val AiApiService = ApiConfig.getAiApiService()
 
-    suspend fun getAllChild(): Result<List<AllChildDto>> {
+    /**
+     * @param parentId diisi untuk Parent agar query dibatasi ke anak sendiri.
+     * Kader mengirim null dan tetap melihat semua anak.
+     */
+    suspend fun getAllChild(parentId: String? = null): Result<List<AllChildDto>> {
         return try {
             val selector = Columns.raw(
                 """
@@ -31,7 +35,11 @@ class ChildService {
             )
             val result = supabase
                 .from("children")
-                .select(selector)
+                .select(selector) {
+                    if (parentId != null) {
+                        filter { eq("users_id", parentId) }
+                    }
+                }
                 .decodeList<AllChildDto>()
             Log.d("ChildService", "Get all child success: $result")
             Result.success(result)
@@ -76,7 +84,9 @@ class ChildService {
 
     }
 
-    suspend fun getCountChildWithMeasure(): Result<List<CountChildWithMeasureDto>>{
+    suspend fun getCountChildWithMeasure(
+        parentId: String? = null
+    ): Result<List<CountChildWithMeasureDto>> {
         return try {
             val select = Columns.raw(
                 """
@@ -90,7 +100,11 @@ class ChildService {
             )
             val child = supabase
                 .from("children")
-                .select(select)
+                .select(select) {
+                    if (parentId != null) {
+                        filter { eq("users_id", parentId) }
+                    }
+                }
                 .decodeList<CountChildWithMeasureDto>()
             Result.success(child)
         }catch (e: Exception){
@@ -112,6 +126,7 @@ class ChildService {
                 heightCm,
                 weightKg,
                 headCm,
+                validation_status,
                 created_at
                 """.trimIndent()
             )
@@ -132,7 +147,11 @@ class ChildService {
 
     }
 
-    suspend fun getListMeasure(): Result<List<ChildWithMeasureDto>> {
+    /**
+     * @param parentId diisi untuk Parent agar riwayat hanya berisi anak sendiri.
+     * RLS tetap menjadi pengaman terakhir bila parameter ini terlewat.
+     */
+    suspend fun getListMeasure(parentId: String? = null): Result<List<ChildWithMeasureDto>> {
         return try {
             val select = Columns.raw(
                 """
@@ -152,7 +171,11 @@ class ChildService {
             )
             val child = supabase
                 .from("children")
-                .select(select)
+                .select(select) {
+                    if (parentId != null) {
+                        filter { eq("users_id", parentId) }
+                    }
+                }
                 .decodeList<ChildWithMeasureDto>()
             Log.d("UserService", "Get all children & Measure sukses: $child")
             Result.success(child)
@@ -195,13 +218,14 @@ class ChildService {
                 .from("children")
                 .update(
                     {
-                        child.name?.let { set("name", it) }
+                        set("name", child.name)
                         child.nik?.let { set("nik", it) }
-                        child.gender?.let { set("gender", it) }
-                        child.birth?.let { set("birth", it) }
+                        set("gender", child.gender)
+                        set("birth", child.birth)
                         child.heightCm?.let { set("heightCm", it) }
                         child.weightKg?.let { set("weightKg", it) }
                         child.headCm?.let { set("headCm", it) }
+                        child.validationStatus?.let { set("validation_status", it) }
                     }
                 ) {
                     select(Columns.raw("id, name"))

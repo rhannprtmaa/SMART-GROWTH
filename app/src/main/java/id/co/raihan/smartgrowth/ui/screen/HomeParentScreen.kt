@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -48,11 +50,13 @@ import id.co.raihan.smartgrowth.ui.components.CardMpasiGuide
 import id.co.raihan.smartgrowth.ui.components.EmptyChildCard
 import id.co.raihan.smartgrowth.ui.components.HeaderParent
 import id.co.raihan.smartgrowth.ui.components.NavItemCard
+import id.co.raihan.smartgrowth.ui.components.PosyanduDateBanner
 import id.co.raihan.smartgrowth.ui.screen.health.MpasGuideDetailDialog
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.viewmodel.PosyanduViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.UserViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun HomeParentScreen(
     navController: NavController,
@@ -64,6 +68,10 @@ fun HomeParentScreen(
     val viewmodel: UserViewModel = viewModel()
     val state by viewmodel.userProfileState.collectAsState()
 
+    val posyanduViewModel: PosyanduViewModel = viewModel()
+    val activeDateState by posyanduViewModel.activeDateState.collectAsState()
+    val activeDate = (activeDateState as? UiState.Success)?.data
+
     var showDialog by remember { mutableStateOf(false) }
     var selectedMpasiGuide by remember { mutableIntStateOf(0) }
 
@@ -72,6 +80,7 @@ fun HomeParentScreen(
 
     LaunchedEffect(Unit) {
         viewmodel.getProfileUser()
+        posyanduViewModel.loadActiveDate()
     }
 
     if (state is UiState.Loading) {
@@ -181,7 +190,17 @@ fun HomeParentScreen(
                         }
                     }
                 }
-                Row(
+                if (activeDate != null) {
+                    Box(modifier = Modifier.padding(horizontal = 20.dp)) {
+                        PosyanduDateBanner(
+                            date = activeDate.date,
+                            status = activeDate.status,
+                            description = "Ketuk untuk melihat daftar hadir.",
+                            onClick = { navController.navigate("attendance_parent") }
+                        )
+                    }
+                }
+                FlowRow(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp),
@@ -189,7 +208,8 @@ fun HomeParentScreen(
                         space = 24.dp,
                         alignment = Alignment.CenterHorizontally
                     ),
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    maxItemsInEachRow = 3
                 ) {
                     menuItemsParent.forEach { item ->
                         NavItemCard(

@@ -35,19 +35,23 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.ProfileChild
 import id.co.raihan.smartgrowth.data.model.UpdateProfileChild
+import id.co.raihan.smartgrowth.data.model.ValidationStatus
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.GenderField
 import id.co.raihan.smartgrowth.ui.components.TextFieldCustom
 import id.co.raihan.smartgrowth.ui.components.TextFieldDateCustom
+import id.co.raihan.smartgrowth.ui.components.ValidationStatusChip
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.ChildViewModel
 
 @Composable
 fun ProfileChildrenScreen(
     navController: NavController,
     id: Int,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    authViewModel: AuthViewModel,
 ) {
 
     val context = LocalContext.current
@@ -55,6 +59,8 @@ fun ProfileChildrenScreen(
     val childViewModel: ChildViewModel = viewModel()
     val state by childViewModel.childId.collectAsState()
     val updateState by childViewModel.updateChildId.collectAsState()
+    val userRole by authViewModel.userRole.collectAsState()
+    val isParent = userRole == "Parent"
 
 
     var name by remember { mutableStateOf("") }
@@ -68,6 +74,9 @@ fun ProfileChildrenScreen(
     var isEditMode by remember { mutableStateOf(false) }
     var enabled by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
+    var validationStatus by remember { mutableStateOf("pending") }
+
+    val canEditIdentity = !isParent || validationStatus != "verified"
 
     LaunchedEffect(id) {
         childViewModel.getChildById(id)
@@ -82,9 +91,10 @@ fun ProfileChildrenScreen(
                 nik = child.nik.orEmpty()
                 gender = child.gender
                 birthDate = child.birth
-                tb = child.heightCm.toString()
-                bb = child.weightKg.toString()
-                lk = child.headCm.toString()
+                tb = child.heightCm?.toString().orEmpty()
+                bb = child.weightKg?.toString().orEmpty()
+                lk = child.headCm?.toString().orEmpty()
+                validationStatus = child.validationStatus
             }
 
             is UiState.Error -> {
@@ -139,6 +149,7 @@ fun ProfileChildrenScreen(
                 Button(
                     onClick = {
                         val nikValue = nik.ifBlank { null }
+                        val resubmit = isParent && validationStatus == "rejected"
                         childViewModel.updateChild(
                             UpdateProfileChild(
                                 id = id,
@@ -146,11 +157,13 @@ fun ProfileChildrenScreen(
                                 nik = nikValue,
                                 gender = gender,
                                 birth = birthDate,
-                                heightCm = tb.toDouble(),
-                                weightKg = bb.toDouble(),
-                                headCm = lk.toDouble()
+                                heightCm = tb.toDoubleOrNull(),
+                                weightKg = bb.toDoubleOrNull(),
+                                headCm = lk.toDoubleOrNull(),
+                                validationStatus = if (resubmit) "pending" else null
                             )
                         )
+                        if (resubmit) validationStatus = "pending"
                         enabled = false
                         isEditMode = false
                         showDialog = false
@@ -198,7 +211,7 @@ fun ProfileChildrenScreen(
             onBackClick = {
                 navController.popBackStack()
             },
-            showEdit = true,
+            showEdit = canEditIdentity,
             isEditMode = isEditMode,
             onSaveClick = {
                 if (isEditMode) {
@@ -215,6 +228,24 @@ fun ProfileChildrenScreen(
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            ValidationStatusChip(status = ValidationStatus.fromWire(validationStatus))
+            if (isParent && !canEditIdentity) {
+                Text(
+                    text = "Identitas anak sudah terverifikasi dan tidak dapat " +
+                        "diubah dari akun orang tua. Hubungi kader bila ada " +
+                        "data yang perlu diperbaiki.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray
+                )
+            }
+            if (isParent && validationStatus == "rejected") {
+                Text(
+                    text = "Data anak ditolak. Perbaiki data lalu simpan untuk " +
+                        "mengirim ulang ke kader.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
             TextFieldCustom(
                 modifier = Modifier.fillMaxWidth(),
                 values = name,
@@ -250,9 +281,15 @@ fun ProfileChildrenScreen(
                 enabled = enabled
             )
             Text(
-                text = "Data kelahiran",
+                text = "Data Lahir (opsional)",
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.Black
+            )
+            Text(
+                text = "Data ini bukan pengukuran Posyandu. Pengukuran " +
+                    "dilakukan kader dari daftar hadir.",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color.Gray
             )
             Column(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -309,7 +346,8 @@ fun PreviewProfileChildrenScreen() {
         ProfileChildrenScreen(
             navController = rememberNavController(),
             contentPadding = PaddingValues(),
-            id = 1
+            id = 1,
+            authViewModel = viewModel()
         )
     }
 }

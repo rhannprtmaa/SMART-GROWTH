@@ -12,6 +12,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -37,8 +38,7 @@ fun DetailScreen(
     navController: NavController,
     authViewModel: AuthViewModel,
     contentPadding: PaddingValues,
-
-//    childIdFromNav: Int
+    childIdFromNav: Int? = null,
 ) {
     val context = LocalContext.current
 
@@ -47,12 +47,30 @@ fun DetailScreen(
 
     val childState by childViewModel.allChildState.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
+    val userId by authViewModel.useId.collectAsState()
 
+    LaunchedEffect(userRole, userId) {
+        if (userRole != null) {
+            val parentId = if (userRole == "Parent") {
+                userId.takeIf { it.isNotBlank() }
+            } else {
+                null
+            }
+            childViewModel.getAllChild(parentId)
+        }
+    }
 
     val tabs = listOf("Statistik", "Perjalanan")
     var selectedTabIndex by remember { mutableStateOf(0) }
 
     var selectedChild by remember { mutableStateOf(-1) }
+
+    LaunchedEffect(childIdFromNav) {
+        if (childIdFromNav != null) {
+            selectedChild = childIdFromNav
+            childViewModel.getChildWithMeasure(childIdFromNav)
+        }
+    }
 
     val childrenForSelect = when (childState) {
         is UiState.Success -> (childState as UiState.Success).data
@@ -71,7 +89,8 @@ fun DetailScreen(
     ) {
         AppTopBar(
             title = "Statistik Pertumbuhan",
-            showBack = false
+            showBack = childIdFromNav != null,
+            onBackClick = { navController.popBackStack() }
         )
         SelectChildren(
             selectedChild = child,
