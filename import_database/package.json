@@ -1,14 +1,19 @@
 {
   "name": "import_database",
   "version": "1.0.0",
-  "description": "",
+  "description": "Import data lama Smart Growth ke Supabase",
   "main": "import.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "import": "node import.js",
+    "import:dry": "node import.js --dry-run",
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.94.0",
     "csv-parser": "^3.2.0",

@@ -75,6 +75,31 @@ tetapi belum dirilis ke Play Store.
 - Form ukur menonaktifkan input dan tombol simpan sampai pemeriksaan
   pengukuran lama selesai, agar koreksi tidak menimpa data sebelum terlihat.
 
+### Import data lama
+
+- Script `import_database/import.js` ditulis ulang menjadi CLI dengan modul
+  `lib/`: pembacaan CSV, validasi, laporan, dan store Supabase/in-memory.
+- Import mencakup akun auth, `users`, `children`, dan `measurements` dengan
+  kunci idempotensi email/NIK orang tua, NIK atau orang tua + nama + tanggal
+  lahir anak, serta anak + `measure_date` untuk pengukuran.
+- Anak hasil import disimpan `verified` dengan catatan `import`; pengukuran
+  lama memakai `source = 'migration'`, `measured_by = null`, dan tanggal WITA.
+- `measure_date` diambil dari kolom tanggal pengukuran atau `created_at` bila
+  kolom tanggal tidak tersedia.
+- Duplikat pengukuran pada tanggal yang sama memilih baris terbaru dan
+  mencatat baris yang dilewati.
+- Baris invalid, anak tanpa orang tua, pengukuran tanpa anak, NIK duplikat,
+  dan nilai antropometri ekstrem masuk laporan review tanpa menghentikan batch.
+- Akun baru memakai password acak dari Supabase Auth Admin API atau mode
+  undangan; tidak ada password default dan password tidak ditulis ke log.
+- Laporan JSON/Markdown menyamarkan NIK, email, nama, dan telepon.
+- Import production diblokir tanpa `CONFIRM_PRODUCTION_IMPORT=YES`; dry-run
+  production tetap diizinkan.
+- `import_database/README.md` memuat mapping CSV, perintah dry-run/live,
+  query verifikasi, runbook staging/production, dan rollback.
+- 17 test Node lokal mencakup dry-run, idempotensi, dedupe pengukuran,
+  fallback tanggal, isolasi baris invalid, masking laporan, dan exit code.
+
 ### Database
 
 - Migrasi DB-01 sampai DB-09: tabel `posyandu_dates` dan
@@ -97,6 +122,8 @@ tetapi belum dirilis ke Play Store.
 
 ### Diketahui belum selesai
 
+- Import data asli di staging belum dijalankan karena CSV sumber dan project
+  Supabase staging belum tersedia. Acceptance IMP-01/IMP-04 menunggu keduanya.
 - Verifikasi dashboard dan ekspor web belum dapat diselesaikan penuh karena
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.

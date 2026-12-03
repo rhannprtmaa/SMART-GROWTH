@@ -937,10 +937,12 @@ Sebuah task dianggap selesai jika:
   - Batch dan error collection.
 - **Acceptance:**
   - [ ] Import berjalan di staging.
-  - [ ] Tidak ada password di log.
-  - [ ] Anak verified.
-  - [ ] Pengukuran punya `measure_date`.
-  - [ ] Script berhenti dengan kode error jika ada kegagalan kritis.
+  - [x] Tidak ada password di log.
+  - [x] Anak verified.
+  - [x] Pengukuran punya `measure_date`.
+  - [x] Script berhenti dengan kode error jika ada kegagalan kritis.
+- **Status implementasi:** kode, CLI dry-run, laporan, dan test lokal selesai.
+  Acceptance staging menunggu CSV asli dan project Supabase staging.
 
 ### IMP-02 — Mapping CSV dan laporan dry-run
 
@@ -954,9 +956,11 @@ Sebuah task dianggap selesai jika:
   - Laporan: dibuat, dilewati, perlu review.
   - Validasi tanggal, gender, NIK, nilai BB/TB/LK/LILA.
 - **Acceptance:**
-  - [ ] Dry-run tidak menulis data.
-  - [ ] Laporan bisa dibaca non-teknis.
-  - [ ] Data invalid tidak menggagalkan seluruh batch.
+  - [x] Dry-run tidak menulis data.
+  - [x] Laporan bisa dibaca non-teknis.
+  - [x] Data invalid tidak menggagalkan seluruh batch.
+- **Status implementasi:** selesai dan diuji lokal; menunggu review laporan
+  dengan CSV asli di staging.
 
 ### IMP-03 — Idempotensi dan uji import ulang
 
@@ -970,9 +974,11 @@ Sebuah task dianggap selesai jika:
   - Upsert measurements by child + measure_date.
   - Jalankan dua kali di staging.
 - **Acceptance:**
-  - [ ] Run kedua tidak menambah data.
-  - [ ] Laporan menunjukkan jumlah dilewati.
-  - [ ] Tidak ada duplikat.
+  - [x] Run kedua tidak menambah data.
+  - [x] Laporan menunjukkan jumlah dilewati.
+  - [x] Tidak ada duplikat.
+- **Status implementasi:** diuji dengan store in-memory; run dua kali di
+  staging belum dilakukan.
 
 ### IMP-04 — Import staging dan perbaikan anomali
 
