@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -56,7 +57,7 @@ import id.co.raihan.smartgrowth.ui.theme.Radius
 import id.co.raihan.smartgrowth.ui.theme.Spacing
 import id.co.raihan.smartgrowth.ui.viewmodel.PosyanduViewModel
 
-private enum class AttendanceFilter(val label: String) {
+internal enum class AttendanceFilter(val label: String) {
     ALL("Semua"),
     REGISTERED("Belum diukur"),
     MEASURED("Selesai"),
@@ -185,7 +186,7 @@ fun KaderAttendanceScreen(
                 onOpenDate = { showOpenDialog = true },
                 onUpdateDate = { showUpdateDialog = true },
                 onCloseDate = { showCloseDialog = true },
-                onReopenDate = { activeDate?.let { viewModel.reopenDate(it.id) } },
+                onReopenDate = { displayDate?.let { viewModel.reopenDate(it.id) } },
                 onAddWalkIn = {
                     displayDate?.let {
                         navController.navigate("walk_in/${WitaDate.toIso(it.date)}")
@@ -308,7 +309,7 @@ fun KaderAttendanceScreen(
 }
 
 @Composable
-private fun KaderAttendanceContent(
+internal fun KaderAttendanceContent(
     date: PosyanduDate?,
     hasActiveDate: Boolean,
     summary: AttendanceSummary,
@@ -357,7 +358,9 @@ private fun KaderAttendanceContent(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("kader_list"),
         contentPadding = PaddingValues(
             start = Spacing.XL,
             end = Spacing.XL,
@@ -388,7 +391,9 @@ private fun KaderAttendanceContent(
             item {
                 ButtonCustom(
                     label = "Buka Pendaftaran",
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("kader_open_date"),
                     onClick = onOpenDate
                 )
             }
@@ -408,17 +413,24 @@ private fun KaderAttendanceContent(
                     if (date.status == PosyanduStatus.OPEN) {
                         ButtonCustom(
                             label = "Tutup Pendaftaran",
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("kader_close_date"),
                             onClick = onCloseDate
                         )
                     } else {
                         ButtonCustom(
                             label = "Buka Kembali",
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("kader_reopen_date"),
                             onClick = onReopenDate
                         )
                         if (!hasActiveDate) {
-                            TextButton(onClick = onOpenDate) {
+                            TextButton(
+                                onClick = onOpenDate,
+                                modifier = Modifier.testTag("kader_new_date")
+                            ) {
                                 Text("Tanggal Baru")
                             }
                         }
@@ -431,13 +443,15 @@ private fun KaderAttendanceContent(
                 ) {
                     TextButton(
                         onClick = onUpdateDate,
-                        enabled = entries.isEmpty()
+                        enabled = entries.isEmpty(),
+                        modifier = Modifier.testTag("kader_update_date")
                     ) {
                         Text("Ubah Tanggal")
                     }
                     TextButton(
                         onClick = onAddWalkIn,
-                        enabled = canAddWalkIn
+                        enabled = canAddWalkIn,
+                        modifier = Modifier.testTag("kader_add_walkin")
                     ) {
                         Text("Tambah Walk-in")
                     }
@@ -477,6 +491,7 @@ private fun KaderAttendanceContent(
             SearchField(
                 query = query,
                 onQueryChange = onQueryChange,
+                modifier = Modifier.testTag("kader_search"),
                 placeholder = "Cari nama orang tua atau anak"
             )
         }
@@ -487,7 +502,8 @@ private fun KaderAttendanceContent(
                     FilterChip(
                         selected = filter == item,
                         onClick = { onFilterChange(item) },
-                        label = { Text(item.label) }
+                        label = { Text(item.label) },
+                        modifier = Modifier.testTag("kader_filter_${item.name.lowercase()}")
                     )
                 }
             }
@@ -564,16 +580,32 @@ private fun AttendanceSummaryStrip(summary: AttendanceSummary) {
                 .padding(vertical = Spacing.M),
             horizontalArrangement = Arrangement.SpaceEvenly
         ) {
-            SummaryItem(label = "Terdaftar", value = summary.active)
-            SummaryItem(label = "Belum ukur", value = summary.registered)
-            SummaryItem(label = "Sudah ukur", value = summary.measured)
-            SummaryItem(label = "Validasi", value = summary.needValidation)
+            SummaryItem(
+                label = "Terdaftar",
+                value = summary.active,
+                testTag = "kader_summary_active"
+            )
+            SummaryItem(
+                label = "Belum ukur",
+                value = summary.registered,
+                testTag = "kader_summary_registered"
+            )
+            SummaryItem(
+                label = "Sudah ukur",
+                value = summary.measured,
+                testTag = "kader_summary_measured"
+            )
+            SummaryItem(
+                label = "Validasi",
+                value = summary.needValidation,
+                testTag = "kader_summary_validation"
+            )
         }
     }
 }
 
 @Composable
-private fun SummaryItem(label: String, value: Int) {
+private fun SummaryItem(label: String, value: Int, testTag: String) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -581,7 +613,8 @@ private fun SummaryItem(label: String, value: Int) {
         Text(
             text = value.toString(),
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.testTag(testTag)
         )
         Text(
             text = label,
@@ -612,7 +645,9 @@ private fun KaderAttendanceCard(
     ).isAllowed
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("kader_entry_${entry.id}"),
         shape = RoundedCornerShape(Radius.Medium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -661,7 +696,10 @@ private fun KaderAttendanceCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (canCancel) {
-                    TextButton(onClick = onCancel) {
+                    TextButton(
+                        onClick = onCancel,
+                        modifier = Modifier.testTag("kader_cancel_${entry.id}")
+                    ) {
                         Text("Batalkan")
                     }
                 }
@@ -672,7 +710,8 @@ private fun KaderAttendanceCard(
                     entry.status == AttendanceStatus.CANCELED -> {
                         TextButton(
                             onClick = onReregister,
-                            enabled = canMeasureNow
+                            enabled = canMeasureNow,
+                            modifier = Modifier.testTag("kader_reregister_${entry.id}")
                         ) {
                             Text("Daftarkan Ulang")
                         }
@@ -682,16 +721,19 @@ private fun KaderAttendanceCard(
                         if (canMeasureNow) {
                             ButtonCustom(
                                 label = "Koreksi",
-                                modifier = Modifier,
+                                modifier = Modifier.testTag("kader_correct_${entry.id}"),
                                 onClick = onMeasure
                             )
-                            TextButton(onClick = onViewResult) {
+                            TextButton(
+                                onClick = onViewResult,
+                                modifier = Modifier.testTag("kader_result_${entry.id}")
+                            ) {
                                 Text("Lihat Hasil")
                             }
                         } else {
                             ButtonCustom(
                                 label = "Lihat Hasil",
-                                modifier = Modifier,
+                                modifier = Modifier.testTag("kader_result_${entry.id}"),
                                 onClick = onViewResult
                             )
                         }
@@ -704,7 +746,7 @@ private fun KaderAttendanceCard(
                             } else {
                                 "Validasi"
                             },
-                            modifier = Modifier,
+                            modifier = Modifier.testTag("kader_validate_${entry.id}"),
                             onClick = onValidate,
                             enabled = child != null
                         )
@@ -713,7 +755,7 @@ private fun KaderAttendanceCard(
                     canMeasureNow -> {
                         ButtonCustom(
                             label = "Ukur",
-                            modifier = Modifier,
+                            modifier = Modifier.testTag("kader_measure_${entry.id}"),
                             onClick = onMeasure
                         )
                     }

@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -175,7 +176,7 @@ fun ParentAttendanceScreen(
 }
 
 @Composable
-private fun ParentAttendanceContent(
+internal fun ParentAttendanceContent(
     date: PosyanduDate?,
     registrationDate: PosyanduDate?,
     isReadOnly: Boolean,
@@ -204,7 +205,8 @@ private fun ParentAttendanceContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = Spacing.XL),
+            .padding(horizontal = Spacing.XL)
+            .testTag("parent_list"),
         contentPadding = PaddingValues(top = Spacing.L, bottom = Spacing.XXL),
         verticalArrangement = Arrangement.spacedBy(Spacing.M)
     ) {
@@ -303,7 +305,9 @@ private fun ParentAttendanceContent(
                     )
                     ButtonCustom(
                         label = "Daftarkan Anak",
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("parent_register"),
                         onClick = onRegister,
                         enabled = canRegister
                     )
@@ -332,7 +336,9 @@ private fun ParentChildAttendanceCard(
     canCancel: Boolean,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("parent_child_${child.id}"),
         shape = RoundedCornerShape(Radius.Medium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -349,7 +355,8 @@ private fun ParentChildAttendanceCard(
             Checkbox(
                 checked = checked,
                 onCheckedChange = { onToggle() },
-                enabled = enabled
+                enabled = enabled,
+                modifier = Modifier.testTag("parent_check_${child.id}")
             )
 
             Column(
@@ -375,13 +382,17 @@ private fun ParentChildAttendanceCard(
                 if (entry?.status == AttendanceStatus.REGISTERED) {
                     TextButton(
                         onClick = onCancel,
-                        enabled = canCancel
+                        enabled = canCancel,
+                        modifier = Modifier.testTag("parent_cancel_${child.id}")
                     ) {
                         Text("Batalkan")
                     }
                 }
                 if (entry?.status == AttendanceStatus.MEASURED) {
-                    TextButton(onClick = onViewResult) {
+                    TextButton(
+                        onClick = onViewResult,
+                        modifier = Modifier.testTag("parent_result_${child.id}")
+                    ) {
                         Text("Lihat Hasil")
                     }
                 }

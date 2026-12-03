@@ -74,8 +74,13 @@ class MeasurementViewModel(
                     _formState.update { state ->
                         if (record == null) {
                             state.copy(
+                                weightKg = "",
+                                heightCm = "",
+                                headCm = "",
+                                armCm = "",
                                 isCorrection = false,
-                                isLoadingExisting = false
+                                isLoadingExisting = false,
+                                error = null
                             )
                         } else {
                             state.copy(
@@ -118,6 +123,8 @@ class MeasurementViewModel(
 
     fun save(date: LocalDate, childId: Int) {
         if (_saveState.value is UiState.Loading) return
+        // Jangan menimpa pengukuran lama sebelum mode koreksi selesai dimuat.
+        if (_formState.value.isLoadingExisting) return
 
         val state = _formState.value
         val weight = parseDecimal(state.weightKg)

@@ -272,10 +272,6 @@ class PosyanduService {
     // ---------------------------------------------------------------
 
     /**
-     * Simpan atau koreksi pengukuran. `headCm`/`armCm` opsional.
-     * Sumber `device` disiapkan untuk fase 2 dan wajib menyertakan deviceId.
-     */
-    /**
      * Pengukuran yang sudah ada pada tanggal tersebut, dipakai untuk mode
      * koreksi. Mengembalikan null bila anak belum diukur.
      */
@@ -297,6 +293,10 @@ class PosyanduService {
             ?.toDomain()
     }
 
+    /**
+     * Simpan atau koreksi pengukuran. `headCm`/`armCm` opsional.
+     * Sumber `device` disiapkan untuk fase 2 dan wajib menyertakan deviceId.
+     */
     suspend fun saveMeasurement(
         date: LocalDate,
         childId: Int,

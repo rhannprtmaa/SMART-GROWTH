@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -127,7 +128,7 @@ fun MeasurementFormScreen(
 }
 
 @Composable
-private fun MeasurementContent(
+internal fun MeasurementContent(
     child: ChildSummary,
     date: LocalDate,
     form: MeasurementFormState,
@@ -138,8 +139,12 @@ private fun MeasurementContent(
     onArmChange: (String) -> Unit,
     onSave: () -> Unit,
 ) {
+    val isFormEnabled = !isSaving && !form.isLoadingExisting
+
     LazyColumn(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier
+            .fillMaxSize()
+            .testTag("measurement_list"),
         contentPadding = PaddingValues(
             start = Spacing.XL,
             end = Spacing.XL,
@@ -180,39 +185,54 @@ private fun MeasurementContent(
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (form.isLoadingExisting) {
+                        Text(
+                            text = "Memuat pengukuran sebelumnya...",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
 
                     TextFieldCustom(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("measurement_weight"),
                         values = form.weightKg,
                         label = "Berat Badan (kg) *",
                         onValueChange = onWeightChange,
                         keyboardType = KeyboardType.Decimal,
-                        enabled = !isSaving
+                        enabled = isFormEnabled
                     )
                     TextFieldCustom(
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("measurement_height"),
                         values = form.heightCm,
                         label = "Tinggi Badan (cm) *",
                         onValueChange = onHeightChange,
                         keyboardType = KeyboardType.Decimal,
-                        enabled = !isSaving
+                        enabled = isFormEnabled
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
                         TextFieldCustom(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("measurement_head"),
                             values = form.headCm,
                             label = "Lingkar Kepala",
                             onValueChange = onHeadChange,
                             keyboardType = KeyboardType.Decimal,
-                            enabled = !isSaving
+                            enabled = isFormEnabled
                         )
                         TextFieldCustom(
-                            modifier = Modifier.weight(1f),
+                            modifier = Modifier
+                                .weight(1f)
+                                .testTag("measurement_arm"),
                             values = form.armCm,
                             label = "LILA (cm)",
                             onValueChange = onArmChange,
                             keyboardType = KeyboardType.Decimal,
-                            enabled = !isSaving
+                            enabled = isFormEnabled
                         )
                     }
 
@@ -232,9 +252,11 @@ private fun MeasurementContent(
                         } else {
                             "Simpan Pengukuran"
                         },
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("measurement_save"),
                         onClick = onSave,
-                        enabled = !isSaving
+                        enabled = isFormEnabled
                     )
                 }
             }

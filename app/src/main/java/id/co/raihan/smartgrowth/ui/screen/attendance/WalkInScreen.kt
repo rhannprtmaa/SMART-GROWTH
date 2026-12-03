@@ -26,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
@@ -235,7 +236,7 @@ fun WalkInScreen(
 }
 
 @Composable
-private fun WalkInChildCard(
+internal fun WalkInChildCard(
     child: ChildSummary,
     entryStatus: AttendanceStatus?,
     isSubmitting: Boolean,
@@ -243,7 +244,9 @@ private fun WalkInChildCard(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("walkin_child_${child.id}"),
         shape = RoundedCornerShape(Radius.Medium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface
@@ -291,7 +294,7 @@ private fun WalkInChildCard(
             ) {
                 ButtonCustom(
                     label = if (isSubmitting) "Menambahkan..." else "Tambahkan",
-                    modifier = Modifier,
+                    modifier = Modifier.testTag("walkin_add_${child.id}"),
                     onClick = onClick,
                     enabled = enabled
                 )
