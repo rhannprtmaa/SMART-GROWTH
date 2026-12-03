@@ -234,7 +234,7 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (sudah dibuat pada fase 5):
 - Status memakai chip, bukan warna latar kartu penuh, agar kartu tetap konsisten dengan kartu anak yang sudah ada.
 - Semua tanggal yang ditampilkan memakai `WitaDate`; jangan memformat `LocalDate.now()` perangkat.
 - Saat pengukuran lama sedang dimuat, input dan tombol simpan dinonaktifkan serta tampil teks "Memuat pengukuran sebelumnya...". Ini mencegah koreksi menimpa data sebelum nilainya terlihat.
-- Elemen yang diuji UI memakai `testTag` stabil: `parent_*`, `kader_*`, `measurement_*`, dan `walkin_*`. Jangan mengganti nama tag tanpa memperbarui test di `app/src/androidTest`.
+- Elemen yang diuji UI memakai `testTag` stabil: `parent_*`, `kader_*`, `measurement_*`, `walkin_*`, dan `validate_*`. Jangan mengganti nama tag tanpa memperbarui test di `app/src/androidTest`.
 
 ## 6. Temuan audit UI
 

@@ -42,6 +42,8 @@ tetapi belum dirilis ke Play Store.
   NIK anak tetap boleh kosong untuk anak yang belum memiliki NIK.
 - Test unit `NikRulesTest` untuk NIK kosong, tepat 16 digit, panjang salah,
   dan karakter non-angka.
+- Test Compose `ValidateChildDialogTest` untuk NIK kosong, NIK valid, dan
+  NIK tidak valid yang menampilkan error tanpa memanggil verifikasi.
 
 ### Diubah
 
@@ -137,8 +139,8 @@ tetapi belum dirilis ke Play Store.
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.
 - RLS tabel resep masih ditunda sebagai `BL-01`.
-- Uji UI Compose sudah berjalan di emulator API 36 (34 test alur dan 1 smoke
-  test); baseline screenshot before/after belum dibuat.
+- Uji UI Compose sudah berjalan di emulator API 36 (38 test); baseline
+  screenshot before/after belum dibuat.
 - Migrasi production belum dijalankan; migrasi harus lulus staging terlebih
   dahulu.
 

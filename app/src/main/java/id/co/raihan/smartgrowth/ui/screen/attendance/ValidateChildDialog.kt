@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import id.co.raihan.smartgrowth.data.model.AttendanceChild
@@ -105,7 +106,9 @@ fun ValidateChildDialog(
                     singleLine = true
                 )
                 TextFieldCustom(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("validate_child_nik"),
                     values = nik,
                     label = "NIK (opsional)",
                     onValueChange = {
