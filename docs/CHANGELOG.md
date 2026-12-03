@@ -37,6 +37,11 @@ tetapi belum dirilis ke Play Store.
   ulang, batal, lihat hasil), Kader (buka/tutup tanggal, validasi, ukur,
   walk-in, koreksi), form ukur, dan kartu walk-in. Seluruh test berjalan di
   emulator API 36 tanpa memanggil Supabase live.
+- Validasi NIK 16 digit angka bila diisi, dengan pesan error yang konsisten
+  pada registrasi, profil orang tua, tambah/ubah anak, dan validasi kader.
+  NIK anak tetap boleh kosong untuk anak yang belum memiliki NIK.
+- Test unit `NikRulesTest` untuk NIK kosong, tepat 16 digit, panjang salah,
+  dan karakter non-angka.
 
 ### Diubah
 
@@ -118,6 +123,10 @@ tetapi belum dirilis ke Play Store.
 - `docs/SCHEMA.md` — skema aktual dan catatan migrasi.
 - `docs/WEB-CONTRACT.md` — kontrak data untuk dashboard dan ekspor web.
 - `docs/UI-GUIDELINES.md` — token, komponen, route, dan pola layar Posyandu.
+- `docs/PRD.md` — Q-06 disinkronkan dengan keputusan histori + backfill
+  baseline: baseline `children` diisi dari pengukuran terbaru bila kosong,
+  tetapi baseline anak tidak dibuat menjadi pengukuran baru. Q-07 diperjelas
+  menjadi NIK 16 digit bila diisi dan NIK anak boleh kosong.
 - `docs/CHANGELOG.md` — catatan perubahan ini.
 
 ### Diketahui belum selesai

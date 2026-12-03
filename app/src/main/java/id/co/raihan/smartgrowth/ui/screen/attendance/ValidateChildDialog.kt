@@ -21,6 +21,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import id.co.raihan.smartgrowth.data.model.AttendanceChild
 import id.co.raihan.smartgrowth.data.model.ValidationStatus
+import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.data.utils.WitaDate
 import id.co.raihan.smartgrowth.ui.components.ButtonCustom
 import id.co.raihan.smartgrowth.ui.components.GenderField
@@ -56,6 +57,8 @@ fun ValidateChildDialog(
     }
     var note by remember(child.id) { mutableStateOf("") }
     var localError by remember(child.id) { mutableStateOf<String?>(null) }
+
+    val showNikError = nik.isNotEmpty() && !NikRules.isValid(nik)
 
     AlertDialog(
         onDismissRequest = { if (!isSubmitting) onDismiss() },
@@ -105,9 +108,21 @@ fun ValidateChildDialog(
                     modifier = Modifier.fillMaxWidth(),
                     values = nik,
                     label = "NIK (opsional)",
-                    onValueChange = { nik = it },
+                    onValueChange = {
+                        nik = it
+                        localError = null
+                    },
                     keyboardType = KeyboardType.Number,
-                    singleLine = true
+                    singleLine = true,
+                    isError = showNikError,
+                    supportingText = if (showNikError) {
+                        {
+                            Text(
+                                text = NikRules.ERROR_MESSAGE,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    } else null
                 )
                 GenderField(
                     selectedGender = gender,
@@ -165,6 +180,8 @@ fun ValidateChildDialog(
                 onClick = {
                     if (name.isBlank()) {
                         localError = "Nama anak wajib diisi."
+                    } else if (nik.isNotBlank() && !NikRules.isValid(nik)) {
+                        localError = NikRules.ERROR_MESSAGE
                     } else {
                         onVerify(
                             name.trim(),

@@ -38,6 +38,7 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.InsertUpdateUser
 import id.co.raihan.smartgrowth.data.model.User
+import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.CardListCard
@@ -73,6 +74,8 @@ fun ProfileParentScreen(
     var isEditMode by remember { mutableStateOf(false) }
     var enabled by remember { mutableStateOf(false) }
     var showDialog by remember { mutableStateOf(false) }
+
+    val showNikError = enabled && nik.isNotEmpty() && !NikRules.isValid(nik)
 
     LaunchedEffect(idUser) {
         userViewModel.getUserById(idUser)
@@ -145,6 +148,15 @@ fun ProfileParentScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        if (nik.isNotBlank() && !NikRules.isValid(nik)) {
+                            Toast.makeText(
+                                context,
+                                NikRules.ERROR_MESSAGE,
+                                Toast.LENGTH_LONG
+                            ).show()
+                            showDialog = false
+                            return@Button
+                        }
                         userViewModel.updateUser(
                             InsertUpdateUser(
                                 id = idUser,
@@ -289,7 +301,16 @@ fun ProfileParentScreen(
                                     nik = it
                                 },
                                 keyboardType = KeyboardType.Number,
-                                enabled = enabled
+                                enabled = enabled,
+                                isError = showNikError,
+                                supportingText = if (showNikError) {
+                                    {
+                                        Text(
+                                            text = NikRules.ERROR_MESSAGE,
+                                            style = MaterialTheme.typography.bodySmall
+                                        )
+                                    }
+                                } else null
                             )
                             TextFieldCustom(
                                 modifier = Modifier.fillMaxWidth(),

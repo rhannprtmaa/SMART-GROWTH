@@ -269,6 +269,8 @@ Temuan lain:
 - Gunakan spacing 4/8/12/16/20/24/32 dan radius yang ada di tabel.
 - Pertahankan route, navigasi, dan logika bisnis.
 - Sediakan state loading, empty, dan error yang terlihat di layar.
+- Validasi input berformat (misalnya NIK 16 digit) memakai `isError` dan
+  `supportingText` pada `TextFieldCustom`, bukan hanya `Toast`.
 - Beri `contentDescription` untuk ikon yang bermakna.
 - Ambil screenshot before/after untuk layar yang diubah.
 - Jalankan build sebelum menandai task selesai.

@@ -36,6 +36,7 @@ import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.ProfileChild
 import id.co.raihan.smartgrowth.data.model.UpdateProfileChild
 import id.co.raihan.smartgrowth.data.model.ValidationStatus
+import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.GenderField
@@ -77,6 +78,7 @@ fun ProfileChildrenScreen(
     var validationStatus by remember { mutableStateOf("pending") }
 
     val canEditIdentity = !isParent || validationStatus != "verified"
+    val showNikError = enabled && nik.isNotEmpty() && !NikRules.isValid(nik)
 
     LaunchedEffect(id) {
         childViewModel.getChildById(id)
@@ -148,6 +150,15 @@ fun ProfileChildrenScreen(
             confirmButton = {
                 Button(
                     onClick = {
+                        if (nik.isNotBlank() && !NikRules.isValid(nik)) {
+                            Toast.makeText(
+                                context,
+                                NikRules.ERROR_MESSAGE,
+                                Toast.LENGTH_LONG
+                            ).show()
+                            showDialog = false
+                            return@Button
+                        }
                         val nikValue = nik.ifBlank { null }
                         val resubmit = isParent && validationStatus == "rejected"
                         childViewModel.updateChild(
@@ -264,7 +275,16 @@ fun ProfileChildrenScreen(
                     nik = it
                 },
                 keyboardType = KeyboardType.Number,
-                enabled = enabled
+                enabled = enabled,
+                isError = showNikError,
+                supportingText = if (showNikError) {
+                    {
+                        Text(
+                            text = NikRules.ERROR_MESSAGE,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                } else null
             )
             GenderField(
                 selectedGender = gender,

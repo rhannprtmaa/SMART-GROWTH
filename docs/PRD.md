@@ -686,7 +686,7 @@ Bagian ini wajib karena proyek baru akan menerima data yang sudah ada sebelumnya
 ### 11.6 Catatan penting
 
 - Import **tidak** membuat data kehadiran historis. Riwayat kehadiran dimulai dari tanggal posyandu pertama setelah aplikasi berjalan.
-- Data antropometri awal di `children` tidak otomatis disalin ke `measurements`. Jika ingin dijadikan titik awal grafik, keputusan dan aturannya dibahas di fase 2.
+- Data antropometri awal di `children` tidak otomatis disalin ke `measurements`. Migrasi DB-04 mengisi baseline `children` dari pengukuran terbaru bila kolom masih kosong; arah sebaliknya tidak dilakukan.
 - Setelah import, semua anak lama sudah `verified`; kader tidak perlu memvalidasi ulang satu per satu.
 - Anak baru yang didaftarkan orang tua setelah aplikasi berjalan tetap `pending` dan wajib divalidasi kader.
 
@@ -946,8 +946,8 @@ Perbaikan BUG-01 sampai BUG-06, BUG-09, dan BUG-10 wajib masuk sprint MVP. BUG-0
 | Q-03 | Apakah Parent boleh melihat tanggal terakhir yang sudah ditutup? | Ya, read-only, hanya tanggal yang diikuti. |
 | Q-04 | Apakah koreksi pengukuran boleh mengubah baris yang ada? | Ya, update baris yang sama + catat `updated_by`/`updated_at`. |
 | Q-05 | Apakah kader boleh mengubah identitas anak yang sudah `verified`? | Boleh, dengan catatan alasan; audit lengkap fase 2. |
-| Q-06 | Apakah data antropometri awal perlu di-backfill sebagai baseline? | Tunda ke fase 2 setelah verifikasi sumber data. |
-| Q-07 | Format NIK: wajib 16 digit atau boleh kosong? | Ikuti aturan yang sudah ada; validasi panjang jika diisi. |
+| Q-06 | Apakah data antropometri awal perlu di-backfill sebagai baseline? | Ya. Riwayat pengukuran tetap diimpor; baseline antropometri anak diisi dari pengukuran terbaru bila kolom masih kosong. Baseline anak tidak dibuat menjadi baris pengukuran baru. |
+| Q-07 | Format NIK: wajib 16 digit atau boleh kosong? | NIK orang tua wajib 16 digit saat registrasi. NIK anak boleh kosong, tetapi bila diisi harus tepat 16 digit angka. Data lama yang NIK-nya kosong tetap dapat disimpan; NIK yang diisi tetap divalidasi. |
 | Q-08 | Apakah akun kader dibuat dari Android atau hanya web? | Hanya web/Super Admin; Android tidak membuat akun kader. |
 | Q-09 | Apakah anak `rejected` boleh tetap tampil di daftar hadir? | Ya, dengan label jelas; tidak dapat diukur sampai diperbaiki. |
 | Q-10 | Apakah satu tanggal boleh memiliki beberapa kader pengukur? | Ya; `measured_by` mencatat kader yang menyimpan. |

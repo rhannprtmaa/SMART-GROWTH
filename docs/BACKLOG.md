@@ -3,7 +3,7 @@
 Dokumen ini hanya untuk item yang **belum masuk sprint aktif**.
 Task yang sudah dijadwalkan tetap berada di [`TASK-BREAKDOWN.md`](TASK-BREAKDOWN.md).
 
-**Terakhir diperbarui:** 2 Desember 2026
+**Terakhir diperbarui:** 3 Desember 2026
 
 ## Aturan
 
@@ -28,24 +28,14 @@ Catatan BL-01: tabel yang dimaksud adalah `recipes`, `recipe_ingredients`, `reci
 | BL-03 | Dukungan device/IoT | Fase 2 | MVP stabil | PRD |
 | BL-04 | Mode offline | Fase 2 | MVP stabil | PRD |
 
-## 3. Keputusan produk tertunda
+Catatan: keputusan Q-01 sampai Q-11 sudah dijawab di PRD dan sudah
+diimplementasikan, sehingga item keputusan produk tertunda dihapus dari
+backlog.
+
+## 3. Teknis
 
 | ID | Item | Prioritas | Pemicu | Referensi |
 |---|---|---|---|---|
-| BL-10 | Validasi panjang NIK dan aturan anak tanpa NIK di aplikasi | Sedang | Sebelum validasi anak diperluas | PRD Q-07 |
-
-Catatan: keputusan Q-01 sampai Q-05 serta Q-08 sampai Q-11 sudah dijawab di
-PRD dan sudah diimplementasikan, sehingga itemnya dihapus dari backlog. Q-06
-masih perlu disinkronkan dengan keputusan backfill (BL-15), sedangkan Q-07
-baru diterapkan sebagian (BL-10).
-
-## 4. Teknis
-
-| ID | Item | Prioritas | Pemicu | Referensi |
-|---|---|---|---|---|
-| BL-15 | Sinkronkan PRD Q-06 dengan keputusan backfill baseline | Sedang | Sebelum migrasi `posyandu_core` | Keputusan audit 2026-11-30 |
-
-Catatan BL-15: keputusan yang diambil adalah **histori + backfill baseline**, bukan menunda backfill ke fase 2 seperti rekomendasi awal PRD Q-06.
 
 ## Tidak termasuk backlog
 

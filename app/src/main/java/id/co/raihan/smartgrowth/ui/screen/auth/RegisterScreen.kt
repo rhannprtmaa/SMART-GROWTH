@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.InsertUser
+import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.ButtonCustom
@@ -63,10 +64,12 @@ fun RegisterScreen(
             !Patterns.EMAIL_ADDRESS.matcher(email).matches()
     val showPasswordError = password.isNotEmpty() && password.length < 6
     val showConfirmPasswordError = confirmPassword.isNotEmpty() && confirmPassword != password
+    val showNikError = nik.isNotEmpty() && !NikRules.isValid(nik)
 
     val isFormValid = !showEmailNotInvalid &&
             !showPasswordError &&
             !showConfirmPasswordError &&
+            !showNikError &&
             name.isNotEmpty() &&
             nik.isNotEmpty() &&
             phone.isNotEmpty() &&
@@ -188,6 +191,17 @@ fun RegisterScreen(
                         },
                         keyboardType = KeyboardType.Number,
                         singleLine = true,
+                        isError = showNikError,
+                        supportingText = if (showNikError) {
+                            {
+                                Text(
+                                    text = NikRules.ERROR_MESSAGE,
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontSize = 10.sp
+                                    )
+                                )
+                            }
+                        } else null
                     )
                     TextFieldCustom(
                         modifier = Modifier.fillMaxWidth(),

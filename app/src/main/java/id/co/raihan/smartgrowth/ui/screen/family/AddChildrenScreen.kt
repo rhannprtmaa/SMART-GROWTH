@@ -40,6 +40,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.InsertNewChildren
+import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.ButtonCustom
@@ -87,6 +88,8 @@ fun AddChildrenScreen(
     var tb by remember { mutableStateOf("") }
     var bb by remember { mutableStateOf("") }
     var lk by remember { mutableStateOf("") }
+
+    val showNikError = nik.isNotEmpty() && !NikRules.isValid(nik)
 
 
     LaunchedEffect(Unit) {
@@ -269,7 +272,16 @@ fun AddChildrenScreen(
                                 nik = it
                             },
                             keyboardType = KeyboardType.Number,
-                            enabled = enabled
+                            enabled = enabled,
+                            isError = showNikError,
+                            supportingText = if (showNikError) {
+                                {
+                                    Text(
+                                        text = NikRules.ERROR_MESSAGE,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
+                            } else null
                         )
                         GenderField(
                             selectedGender = gender,
@@ -364,6 +376,14 @@ fun AddChildrenScreen(
                                 Toast.makeText(
                                     context,
                                     "Isi urutan anak dengan angka yang benar.",
+                                    Toast.LENGTH_LONG
+                                ).show()
+                                return@ButtonCustom
+                            }
+                            if (nik.isNotBlank() && !NikRules.isValid(nik)) {
+                                Toast.makeText(
+                                    context,
+                                    NikRules.ERROR_MESSAGE,
                                     Toast.LENGTH_LONG
                                 ).show()
                                 return@ButtonCustom
