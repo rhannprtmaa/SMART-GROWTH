@@ -726,8 +726,8 @@ Sebuah task dianggap selesai jika:
   - Batal.
   - Lihat hasil.
 - **Acceptance:**
-  - [ ] Test berjalan di emulator.
-  - [ ] Tidak flaky.
+  - [x] Test berjalan di emulator.
+  - [x] Tidak flaky.
 
 ---
 
@@ -915,8 +915,8 @@ Sebuah task dianggap selesai jika:
   - Walk-in.
   - Koreksi.
 - **Acceptance:**
-  - [ ] Test berjalan di emulator.
-  - [ ] Tidak flaky.
+  - [x] Test berjalan di emulator.
+  - [x] Tidak flaky.
 
 ---
 

@@ -233,6 +233,8 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (sudah dibuat pada fase 5):
 - Form pengukuran tidak memiliki field tanggal, pencarian anak, atau opsi alat. Tanggal berasal dari entri daftar hadir.
 - Status memakai chip, bukan warna latar kartu penuh, agar kartu tetap konsisten dengan kartu anak yang sudah ada.
 - Semua tanggal yang ditampilkan memakai `WitaDate`; jangan memformat `LocalDate.now()` perangkat.
+- Saat pengukuran lama sedang dimuat, input dan tombol simpan dinonaktifkan serta tampil teks "Memuat pengukuran sebelumnya...". Ini mencegah koreksi menimpa data sebelum nilainya terlihat.
+- Elemen yang diuji UI memakai `testTag` stabil: `parent_*`, `kader_*`, `measurement_*`, dan `walkin_*`. Jangan mengganti nama tag tanpa memperbarui test di `app/src/androidTest`.
 
 ## 6. Temuan audit UI
 
@@ -289,7 +291,7 @@ Temuan lain:
 
 | Fase | Isi | Output |
 |---|---|---|
-| 0 | Build baseline + screenshot layar utama | Build debug lolos 1 Des 2026; screenshot menunggu perangkat/emulator |
+| 0 | Build baseline + screenshot layar utama | Build debug lolos 1 Des 2026; UI test emulator API 36 lolos 2 Des 2026; baseline screenshot belum dibuat |
 | 1 | Token warna, tipografi, spacing, radius, elevation | `ui/theme` rapi |
 | 2 | Komponen bersama: button, field, top bar, header, bottom bar, card | Komponen konsisten |
 | 3 | Layar P0: Login, Register, Home Parent, Home Kader, Profil Anak, Riwayat | Layar utama membaik |

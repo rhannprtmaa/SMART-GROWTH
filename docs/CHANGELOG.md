@@ -33,6 +33,10 @@ tetapi belum dirilis ke Play Store.
   `measure_attendance/{date}/{childId}` beserta guard role.
 - Util `WitaDate` untuk seluruh keputusan tanggal bisnis agar tidak
   bergantung pada zona waktu perangkat.
+- Test Compose instrumented untuk alur Parent (empty state, dua anak, submit
+  ulang, batal, lihat hasil), Kader (buka/tutup tanggal, validasi, ukur,
+  walk-in, koreksi), form ukur, dan kartu walk-in. Seluruh test berjalan di
+  emulator API 36 tanpa memanggil Supabase live.
 
 ### Diubah
 
@@ -66,6 +70,10 @@ tetapi belum dirilis ke Play Store.
 - Penanganan nilai opsional saat memperbarui profil anak.
 - Layar riwayat dan detail tidak lagi bergantung pada daftar anak global
   untuk akun Parent.
+- Tombol "Buka Kembali" memakai tanggal yang sedang ditampilkan sehingga
+  tetap berfungsi saat tanggal terakhir sudah ditutup.
+- Form ukur menonaktifkan input dan tombol simpan sampai pemeriksaan
+  pengukuran lama selesai, agar koreksi tidak menimpa data sebelum terlihat.
 
 ### Database
 
@@ -93,8 +101,8 @@ tetapi belum dirilis ke Play Store.
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.
 - RLS tabel resep masih ditunda sebagai `BL-01`.
-- Uji UI di emulator/perangkat dan pengambilan screenshot before/after belum
-  dilakukan karena belum ada device atau AVD yang terhubung.
+- Uji UI Compose sudah berjalan di emulator API 36 (34 test alur dan 1 smoke
+  test); baseline screenshot before/after belum dibuat.
 - Migrasi production belum dijalankan; migrasi harus lulus staging terlebih
   dahulu.
 
