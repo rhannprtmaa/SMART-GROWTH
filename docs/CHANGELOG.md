@@ -191,6 +191,11 @@ tetapi belum dirilis ke Play Store.
 - `docs/SCHEMA.md` — skema aktual dan catatan migrasi.
 - `docs/WEB-CONTRACT.md` — kontrak data untuk dashboard dan ekspor web.
 - `docs/UI-GUIDELINES.md` — token, komponen, route, dan pola layar Posyandu.
+- `docs/HANDOFF-UIUX.md` — pintu masuk pekerjaan UI/UX untuk agent berikutnya:
+  kondisi production, riwayat pekerjaan, batasan keras, peta kode UI, utang UI
+  terukur, prioritas fase, dan definition of done.
+- `docs/ui-baseline/README.md` — struktur, aturan, dan perintah pengambilan
+  screenshot before/after.
 - `docs/PRD.md` — Q-06 disinkronkan dengan keputusan histori + backfill
   baseline: baseline `children` diisi dari pengukuran terbaru bila kosong,
   tetapi baseline anak tidak dibuat menjadi pengukuran baru. Q-07 diperjelas
@@ -202,9 +207,9 @@ tetapi belum dirilis ke Play Store.
 - Import data asli sudah lulus di staging remote dan production. Import
   production selesai 7 Desember 2026; lihat ringkasan di bagian Import data
   lama.
-- Password database production perlu direset melalui Supabase Dashboard.
-  `ALTER ROLE postgres` lewat SQL ditolak (`permission denied to alter role`),
-  jadi rotasi tidak dapat dilakukan dari script lokal.
+- Password database production sudah dirotasi dan diverifikasi pada
+  7 Desember 2026; nilai baru hanya tersimpan di `.env.production` dan
+  `.env.local` yang gitignored.
 - Verifikasi dashboard dan ekspor web belum dapat diselesaikan penuh karena
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.

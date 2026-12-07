@@ -1,7 +1,7 @@
 # UI Guidelines — Smart Growth
 
-Status: baseline awal + layar Posyandu
-Terakhir diperbarui: 2 Desember 2026
+Status: baseline awal + layar Posyandu + aktivasi akun
+Terakhir diperbarui: 7 Desember 2026
 Cakupan: aplikasi Android Parent dan Kader
 
 Dokumen ini adalah patokan visual untuk perbaikan UI. **UI aplikasi yang sekarang menjadi referensi**, bukan diganti dengan desain baru. Perbaikan dilakukan bertahap: evolution, bukan redesign.
@@ -26,11 +26,14 @@ Dokumen ini adalah patokan visual untuk perbaikan UI. **UI aplikasi yang sekaran
 | Komponen bersama | `ui/components/` |
 | Layar | `ui/screen/` |
 
-Status baseline 1 Desember 2026:
+Status baseline 7 Desember 2026:
 
-- `.\gradlew.bat assembleDebug` **berhasil** (`BUILD SUCCESSFUL in 47s`).
+- `.\gradlew.bat testDebugUnitTest` dan `.\gradlew.bat assembleDebug` **berhasil**.
 - APK debug: `app/build/outputs/apk/debug/app-debug.apk`.
-- Screenshot belum diambil: `adb` tersedia, tetapi tidak ada perangkat terpasang dan belum ada AVD. Screenshot akan disimpan di `docs/ui-baseline/` saat perangkat/emulator tersedia.
+- UI test terakhir lulus di emulator API 36 (2 Desember 2026).
+- Screenshot belum diambil: `adb` tersedia, tetapi tidak ada perangkat terpasang
+  dan belum ada AVD. Screenshot akan disimpan di `docs/ui-baseline/` saat
+  perangkat/emulator tersedia.
 
 ## 3. Design token
 
@@ -85,7 +88,7 @@ Kondisi saat ini:
 | `bodyMedium` | 16 sp | 14 sp | semi-bold |
 | `bodySmall` | 14 sp | 14 sp | — |
 
-Masalah utama: **line height 14 sp untuk semua style** membuat teks panjang terasa sesak, dan hierarki `body`/`title` tidak konsisten. Ada 66 override `fontSize` langsung di layar.
+Masalah utama: **line height 14 sp untuk semua style** membuat teks panjang terasa sesak, dan hierarki `body`/`title` tidak konsisten. Ada 73 override `fontSize` langsung di layar.
 
 Target perbaikan (tetap memakai Poppins dan ukuran yang sudah ada):
 
@@ -186,7 +189,9 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (sudah dibuat pada fase 5):
 |---|---|---|
 | Login | `login` | P0 |
 | Register | `register` | P0 |
-| Lupa password | `forgot-password` | P2 (saat ini placeholder) |
+| Lupa password | `forgot-password` | P2 — layar ada, tautan di Login belum aktif |
+| Ubah Password | `change-password` | P0 — sudah berfungsi |
+| Wajib ganti password | `force-change-password` | P0 — login pertama tanpa tombol back |
 
 ### 5.2 Parent
 
@@ -238,27 +243,29 @@ Komponen baru yang dibutuhkan untuk fitur posyandu (sudah dibuat pada fase 5):
 
 ## 6. Temuan audit UI
 
-Angka di bawah dihitung dari 65 file Kotlin di `ui/` pada 1 Desember 2026.
+Angka di bawah dihitung dari 78 file Kotlin di `ui/` pada 7 Desember 2026.
 
 | Temuan | Jumlah | Dampak |
 |---|---:|---|
-| Warna hardcoded (`Color.White/Black/Gray/LightGray/Red/Transparent`) | 165 | Sulit konsisten dan sulit diubah |
-| Override `fontSize` langsung | 66 | Hierarki tipografi tidak terkontrol |
-| `RoundedCornerShape` dengan angka langsung | 34 | Radius tidak seragam |
-| `padding(...dp)` angka langsung | 22 | Spacing tidak seragam |
-| `Toast.makeText` | 20 | Error/feedback tidak selalu terlihat di UI |
+| Warna hardcoded (`Color.White/Black/Gray/LightGray/Red/Transparent`) | 168 | Sulit konsisten dan sulit diubah |
+| Override `fontSize` langsung | 73 | Hierarki tipografi tidak terkontrol |
+| `RoundedCornerShape` dengan angka langsung | 32 | Radius tidak seragam |
+| `Toast.makeText` | 35 | Error/feedback tidak selalu terlihat di UI |
+| `contentDescription` | 45 | Sebagian ikon belum punya label aksesibilitas |
 
 Temuan lain:
 
 1. `Theme.kt` hanya mengisi `primary`, `secondary`, dan `tertiary`. `DarkColorScheme` didefinisikan tetapi tidak pernah dipakai.
 2. `Pink2` dan `Pink3` bernilai sama; beberapa nama warna masih nama lama (`statper`, `jalper`, `inkes`, `tpanak`, `bakunparent`, `exanak`).
 3. `Type.kt` memakai `lineHeight = 14.sp` untuk semua style, termasuk `titleLarge` 22 sp.
-4. `AppTopBar` masih memaksa judul menjadi 12 sp; aksi `showSearch` dan `showBookmark` sudah berfungsi.
+4. `AppTopBar` memakai judul 16 sp; target berikutnya 18 sp dengan pola aksi yang konsisten.
 5. `BottomBar` dan `BottomBarParent` menduplikasi struktur yang sama.
 6. `HeaderParent` dan `HeaderKader` menduplikasi tombol aksi 32 dp.
 7. Offset header memakai angka berbeda: `-40.dp` di Home Parent dan `-20.dp` di Home Kader.
 8. Avatar masih berupa `Color.LightGray` persegi/lingkaran kosong.
-9. Login menampilkan error lewat `Toast`; tombol lupa password masih placeholder “Dalam Pengembangan”.
+9. Login menampilkan error lewat `Toast`; tautan lupa password masih menampilkan “Dalam Pengembangan” meskipun route dan layar `forgot-password` sudah ada.
+10. `ForgotChangePasswordScreen.kt` berisi composable `ForgotPasswordScreen`; nama file perlu disamakan.
+11. `update-children` masih ada sebagai jalur ukur legacy di samping `measure_attendance/{date}/{childId}`.
 
 ## 7. Aturan perubahan
 
@@ -293,7 +300,7 @@ Temuan lain:
 
 | Fase | Isi | Output |
 |---|---|---|
-| 0 | Build baseline + screenshot layar utama | Build debug lolos 1 Des 2026; UI test emulator API 36 lolos 2 Des 2026; baseline screenshot belum dibuat |
+| 0 | Build baseline + screenshot layar utama | Build debug dan unit test lolos 7 Des 2026; UI test emulator API 36 lolos 2 Des 2026; baseline screenshot belum dibuat |
 | 1 | Token warna, tipografi, spacing, radius, elevation | `ui/theme` rapi |
 | 2 | Komponen bersama: button, field, top bar, header, bottom bar, card | Komponen konsisten |
 | 3 | Layar P0: Login, Register, Home Parent, Home Kader, Profil Anak, Riwayat | Layar utama membaik |

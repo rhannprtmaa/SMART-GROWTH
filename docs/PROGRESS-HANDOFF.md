@@ -1,7 +1,7 @@
 # Handoff Progress — Smart Growth / Innovillage 6th
 
 **Tanggal:** 7 Desember 2026
-**Commit fitur terakhir:** `0f0583a feat(import): verify must-change-password scope`
+**Commit terakhir sebelum handoff UI/UX:** `9d3d2d4 docs: record activation verification commit hash`
 **Working tree:** bersih, kecuali `.idea/deploymentTargetSelector.xml` (perubahan IDE lokal, sengaja tidak di-commit)
 
 Dokumen ini merangkum status pekerjaan agar agent atau pengembang berikutnya dapat
@@ -29,6 +29,7 @@ melanjutkan tanpa membaca seluruh riwayat percakapan.
 | Backup & uji restore | ✅ Pre-migrasi, pre-import, pasca-import |
 | Verifikasi production | ✅ 32/32 PASS |
 | Dokumentasi | ✅ Diperbarui dan di-commit |
+| Handoff UI/UX | ✅ Siap di `docs/HANDOFF-UIUX.md` |
 | Fitur Ubah Password | ✅ Selesai; layar wajib ganti password aktif |
 | Aktivasi 23 parent baru | ✅ Password bersama + flag wajib ganti terpasang |
 | Audit 23 auth tanpa profil | ✅ Laporan tersedia, penghapusan menunggu keputusan |
@@ -362,6 +363,7 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 ## 9. Catatan untuk agent berikutnya
 
 - Baca dulu: `import_database/README.md`, `supabase/README.md`, `docs/SCHEMA.md`, `docs/TASK-BREAKDOWN.md`, `docs/CHANGELOG.md`.
+- Untuk pekerjaan UI/UX, mulai dari `docs/HANDOFF-UIUX.md` dan `docs/UI-GUIDELINES.md`.
 - Jangan pernah menampilkan service role key atau password DB.
 - Jangan memakai key staging untuk production.
 - Jangan menjalankan `schema.sql`.
