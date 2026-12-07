@@ -40,6 +40,9 @@ class AuthViewModel(
     private val _isLoggedIn = MutableStateFlow(false)
     val isLoggedIn = _isLoggedIn.asStateFlow()
 
+    private val _mustChangePassword = MutableStateFlow(false)
+    val mustChangePassword = _mustChangePassword.asStateFlow()
+
     private val _userRole = MutableStateFlow<String?>(null)
     val userRole = _userRole.asStateFlow()
 
@@ -64,11 +67,13 @@ class AuthViewModel(
             Log.d("AuthViewModel", "Role user = ${user.role}")
             _userRole.value = user.role
             _userId.value = user.id_users
+            _mustChangePassword.value = authService.isPasswordChangeRequired()
             _isLoggedIn.value = true
         }.onFailure {
             Log.e("AuthViewModel", "Gagal ambil role", it)
             _isLoggedIn.value = false
             _userRole.value = null
+            _mustChangePassword.value = false
             authService.logout()
         }
         _isCheckingSession.value = false
@@ -156,6 +161,7 @@ class AuthViewModel(
             authService.changePassword(currentPassword, newPassword)
                 .onSuccess {
                     Log.d("ChangePassword", "Ubah password berhasil")
+                    _mustChangePassword.value = false
                     _changePasswordState.value = UiState.Success("Password berhasil diubah")
                 }
                 .onFailure {
@@ -175,6 +181,7 @@ class AuthViewModel(
         viewModelScope.launch {
             authService.logout()
             _userRole.value = null
+            _mustChangePassword.value = false
             _isLoggedIn.value = false
             Log.d("Logout", "Logout berhasil : ${_isLoggedIn.value}")
         }

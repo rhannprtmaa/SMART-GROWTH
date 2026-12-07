@@ -5,16 +5,21 @@
  * Membuat password sementara untuk akun parent hasil import yang memakai
  * email turunan @bontoulu.com dan belum pernah login.
  *
+ * Dua mode:
+ * - Default: password acak berbeda per akun.
+ * - `--shared`: satu password sementara bersama dari
+ *   PARENT_SHARED_TEMP_PASSWORD, plus metadata must_change_password=true
+ *   agar aplikasi memaksa ganti password saat login pertama.
+ *
  * Alur aman:
  * 1. Default dry-run; tidak ada perubahan data.
- * 2. `--confirm` membuat password acak per akun lewat Auth Admin API.
+ * 2. `--confirm` memasang password lewat Auth Admin API.
  * 3. Password hanya ditulis ke reports/ (gitignored), tidak pernah ke layar.
  * 4. Marker applied mencegah password direset ulang tanpa `--force`.
  *
  * Contoh:
- *   node scripts/activate_parents.js
- *   node scripts/activate_parents.js --confirm
- *   node scripts/activate_parents.js --confirm --force
+ *   node scripts/activate_parents.js --shared
+ *   node scripts/activate_parents.js --shared --confirm --force
  */
 
 const crypto = require('node:crypto');
@@ -32,6 +37,8 @@ const ENV_FILE = path.join(ROOT, '.env.production');
 const EXPECTED_REF = 'zkxrfgbospnavtodhsjv';
 const DEFAULT_SINCE = '2026-12-06';
 const PASSWORD_LENGTH = 14;
+const MIN_SHARED_PASSWORD_LENGTH = 8;
+const SHARED_PASSWORD_KEY = 'PARENT_SHARED_TEMP_PASSWORD';
 const UPPER = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const LOWER = 'abcdefghijkmnopqrstuvwxyz';
 const DIGIT = '23456789';
@@ -41,7 +48,8 @@ const HELP = `Penggunaan:
   node scripts/activate_parents.js [opsi]
 
 Opsi:
-  --confirm          Buat password sementara (tanpa ini hanya dry-run)
+  --shared           Pakai satu password bersama dari ${SHARED_PASSWORD_KEY}
+  --confirm          Pasang password sementara (tanpa ini hanya dry-run)
   --force            Izinkan reset untuk akun yang sudah pernah diaktivasi
   --since=YYYY-MM-DD Batas tanggal pembuatan profil (default ${DEFAULT_SINCE})
   --help             Tampilkan bantuan
@@ -53,6 +61,7 @@ function parseArgs(argv) {
   const args = {
     confirm: false,
     force: false,
+    shared: false,
     help: false,
     since: DEFAULT_SINCE,
   };
@@ -62,6 +71,8 @@ function parseArgs(argv) {
       args.confirm = true;
     } else if (arg === '--force') {
       args.force = true;
+    } else if (arg === '--shared') {
+      args.shared = true;
     } else if (arg === '--help' || arg === '-h') {
       args.help = true;
     } else if (arg.startsWith('--since=')) {
@@ -104,7 +115,29 @@ function loadProductionEnv() {
     supabaseUrl: env.SUPABASE_URL,
     serviceRoleKey: env.SUPABASE_SERVICE_ROLE_KEY,
     dbUrl: env.SUPABASE_DB_URL,
+    sharedPassword: process.env[SHARED_PASSWORD_KEY] || env[SHARED_PASSWORD_KEY] || '',
   };
+}
+
+function validateSharedPassword(password) {
+  if (!password) {
+    throw new Error(
+      `${SHARED_PASSWORD_KEY} belum diisi di environment atau .env.production`
+    );
+  }
+  if (/\s/.test(password)) {
+    throw new Error(`${SHARED_PASSWORD_KEY} tidak boleh mengandung spasi`);
+  }
+  if (password.length < MIN_SHARED_PASSWORD_LENGTH) {
+    throw new Error(
+      `${SHARED_PASSWORD_KEY} minimal ${MIN_SHARED_PASSWORD_LENGTH} karakter`
+    );
+  }
+  if (password === EXPECTED_REF) {
+    throw new Error(`${SHARED_PASSWORD_KEY} tidak boleh sama dengan project ref`);
+  }
+
+  return password;
 }
 
 function stamp() {
@@ -244,7 +277,9 @@ function writeReport({
   failures,
   previewFile,
   credentialsFile,
+  distributionFile,
   markerFile,
+  sharedPasswordReady,
 }) {
   const reportStamp = stamp();
   const reportPath = path.join(REPORTS, `parent-activation-${reportStamp}.md`);
@@ -257,6 +292,13 @@ function writeReport({
   lines.push('');
   lines.push(`- **Dibuat:** ${new Date().toISOString()}`);
   lines.push(`- **Mode:** ${args.confirm ? 'LIVE' : 'DRY-RUN'}`);
+  lines.push(`- **Password:** ${args.shared ? 'bersama' : 'acak per akun'}`);
+  if (args.shared) {
+    lines.push(
+      `- **${SHARED_PASSWORD_KEY}:** ${sharedPasswordReady ? 'siap' : 'belum diisi'}`
+    );
+    lines.push('- **Wajib ganti password saat login pertama:** ya');
+  }
   lines.push(`- **Status:** ${status}`);
   lines.push(`- **Sejak:** ${args.since}`);
   lines.push(`- **Target:** ${targets.length}`);
@@ -266,7 +308,7 @@ function writeReport({
   if (args.confirm) {
     lines.push('## Hasil');
     lines.push('');
-    lines.push(`- Password sementara dibuat: ${results.length}`);
+    lines.push(`- Password sementara dipasang: ${results.length}`);
     lines.push(`- Gagal: ${failures.length}`);
     lines.push('');
     if (failures.length > 0) {
@@ -282,16 +324,29 @@ function writeReport({
   lines.push('');
   if (previewFile) lines.push(`- Pratinjau: \`${path.relative(ROOT, previewFile)}\``);
   if (credentialsFile) lines.push(`- Kredensial: \`${path.relative(ROOT, credentialsFile)}\``);
+  if (distributionFile) {
+    lines.push(`- Lembar distribusi: \`${path.relative(ROOT, distributionFile)}\``);
+  }
   if (markerFile) lines.push(`- Marker: \`${path.relative(ROOT, markerFile)}\``);
   lines.push('');
   lines.push('## Catatan');
   lines.push('');
-  lines.push('- File kredensial berisi password sementara dalam teks biasa dan');
-  lines.push('  berada di folder gitignored. Jangan commit atau kirim ke grup umum.');
-  lines.push('- Bagikan per akun melalui kader/WhatsApp, lalu hapus file setelah');
-  lines.push('  distribusi selesai.');
-  lines.push('- Minta parent mengganti password lewat menu Profile, lalu Ubah');
-  lines.push('  Password pada aplikasi setelah login pertama.');
+  if (args.shared) {
+    lines.push('- Satu password sementara dipakai untuk semua akun target dan hanya');
+    lines.push('  disimpan di file kredensial dalam folder gitignored. Jangan commit');
+    lines.push('  atau kirim ke grup umum.');
+    lines.push('- Metadata `must_change_password=true` dipasang bersama password.');
+    lines.push('  Aplikasi akan memaksa ganti password saat login pertama dan');
+    lines.push('  menghapus flag setelah password baru berhasil disimpan.');
+    lines.push('- Pastikan APK dengan fitur wajib ganti password sudah terpasang');
+    lines.push('  sebelum kredensial dibagikan.');
+  } else {
+    lines.push('- File kredensial berisi password sementara berbeda per akun dalam');
+    lines.push('  teks biasa dan berada di folder gitignored. Jangan commit atau');
+    lines.push('  kirim ke grup umum.');
+    lines.push('- Bagikan per akun melalui kader/WhatsApp, lalu hapus file setelah');
+    lines.push('  distribusi selesai.');
+  }
   lines.push('- Jalankan ulang tanpa `--force` tidak akan mereset akun yang sudah');
   lines.push('  tercatat di marker.');
   lines.push('');
@@ -309,6 +364,23 @@ async function main() {
   }
 
   const env = loadProductionEnv();
+  const sharedPassword = args.shared && args.confirm
+    ? validateSharedPassword(env.sharedPassword)
+    : env.sharedPassword;
+  const sharedPasswordReady = Boolean(
+    args.shared &&
+    env.sharedPassword &&
+    env.sharedPassword.length >= MIN_SHARED_PASSWORD_LENGTH &&
+    !/\s/.test(env.sharedPassword)
+  );
+
+  if (args.shared && !args.confirm && !sharedPasswordReady) {
+    console.log(
+      `Peringatan: ${SHARED_PASSWORD_KEY} belum diisi; dry-run tetap bisa, ` +
+      'tetapi --confirm akan ditolak.'
+    );
+  }
+
   const appliedIds = readAppliedUserIds();
   const targets = await loadTargets(env.dbUrl, args.since, appliedIds);
   const pending = targets.filter((item) => args.force || !item.alreadyApplied);
@@ -345,14 +417,22 @@ async function main() {
       results: [],
       failures: [],
       previewFile,
+      sharedPasswordReady,
     });
-    console.log('Mode: DRY-RUN (tidak mengubah data)');
+    console.log(
+      `Mode: DRY-RUN${args.shared ? ' (password bersama)' : ''} (tidak mengubah data)`
+    );
     console.log(`Target parent: ${targets.length}`);
     console.log(`Siap aktivasi: ${pending.length}`);
     console.log(`Sudah pernah diaktivasi: ${targets.length - pending.length}`);
+    if (args.shared) {
+      console.log(
+        `${SHARED_PASSWORD_KEY}: ${sharedPasswordReady ? 'siap' : 'belum diisi'}`
+      );
+    }
     console.log(`Pratinjau: ${previewFile}`);
     console.log(`Laporan: ${reportPath}`);
-    console.log('Jalankan dengan --confirm untuk membuat password sementara.');
+    console.log('Jalankan dengan --confirm untuk memasang password sementara.');
     return;
   }
 
@@ -360,16 +440,38 @@ async function main() {
   const failures = [];
 
   for (const target of pending) {
-    const password = generatePassword();
     try {
-      const { error } = await supabase.auth.admin.updateUserById(
-        target.id,
-        { password }
-      );
-      if (error) {
-        throw error;
+      if (args.shared) {
+        const { data, error: getError } =
+          await supabase.auth.admin.getUserById(target.id);
+        if (getError) {
+          throw getError;
+        }
+        const { error } = await supabase.auth.admin.updateUserById(
+          target.id,
+          {
+            password: sharedPassword,
+            user_metadata: {
+              ...(data.user.user_metadata || {}),
+              must_change_password: true,
+            },
+          }
+        );
+        if (error) {
+          throw error;
+        }
+        results.push({ ...target });
+      } else {
+        const password = generatePassword();
+        const { error } = await supabase.auth.admin.updateUserById(
+          target.id,
+          { password }
+        );
+        if (error) {
+          throw error;
+        }
+        results.push({ ...target, password });
       }
-      results.push({ ...target, password });
     } catch (error) {
       failures.push({
         login: target.login,
@@ -381,23 +483,54 @@ async function main() {
   }
 
   let credentialsFile = null;
+  let distributionFile = null;
   let markerFile = null;
 
   if (results.length > 0) {
-    credentialsFile = path.join(
-      REPORTS,
-      `parent-activation-${reportStamp}-credentials.csv`
-    );
-    writeCsv(
-      credentialsFile,
-      ['nama', 'username', 'password_sementara', 'jumlah_anak'],
-      results.map((item) => [
-        item.name,
-        item.login,
-        item.password,
-        item.childrenCount,
-      ])
-    );
+    if (args.shared) {
+      credentialsFile = path.join(
+        REPORTS,
+        `parent-activation-${reportStamp}-shared-password.txt`
+      );
+      fs.mkdirSync(REPORTS, { recursive: true });
+      fs.writeFileSync(credentialsFile, [
+        'Password sementara bersama akun parent baru',
+        'Wajib diganti saat login pertama di aplikasi.',
+        '',
+        sharedPassword,
+        '',
+      ].join('\n'), { encoding: 'utf8', mode: 0o600 });
+
+      distributionFile = path.join(
+        REPORTS,
+        `parent-activation-${reportStamp}-distribution.csv`
+      );
+      writeCsv(
+        distributionFile,
+        ['nama', 'username', 'jumlah_anak', 'status'],
+        results.map((item) => [
+          item.name,
+          item.login,
+          item.childrenCount,
+          'belum_dibagikan',
+        ])
+      );
+    } else {
+      credentialsFile = path.join(
+        REPORTS,
+        `parent-activation-${reportStamp}-credentials.csv`
+      );
+      writeCsv(
+        credentialsFile,
+        ['nama', 'username', 'password_sementara', 'jumlah_anak'],
+        results.map((item) => [
+          item.name,
+          item.login,
+          item.password,
+          item.childrenCount,
+        ])
+      );
+    }
 
     markerFile = path.join(
       REPORTS,
@@ -407,6 +540,8 @@ async function main() {
       appliedAt: new Date().toISOString(),
       since: args.since,
       force: args.force,
+      mode: args.shared ? 'shared' : 'random',
+      mustChangePassword: args.shared,
       userIds: results.map((item) => item.id),
     }, null, 2), 'utf8');
   }
@@ -419,13 +554,18 @@ async function main() {
     failures,
     previewFile,
     credentialsFile,
+    distributionFile,
     markerFile,
+    sharedPasswordReady,
   });
 
-  console.log(`Password sementara dibuat: ${results.length}`);
+  console.log(`Password sementara dipasang: ${results.length}`);
   console.log(`Gagal: ${failures.length}`);
   if (credentialsFile) {
     console.log(`Kredensial: ${credentialsFile}`);
+  }
+  if (distributionFile) {
+    console.log(`Lembar distribusi: ${distributionFile}`);
   }
   console.log(`Laporan: ${reportPath}`);
   if (failures.length > 0) {

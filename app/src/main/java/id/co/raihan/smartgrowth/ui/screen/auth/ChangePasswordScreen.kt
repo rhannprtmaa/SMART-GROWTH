@@ -1,6 +1,7 @@
 package id.co.raihan.smartgrowth.ui.screen.auth
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,9 +39,14 @@ import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
 fun ChangePasswordScreen(
     navController: NavController,
     authViewModel: AuthViewModel,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    isForced: Boolean = false
 ) {
     val context = LocalContext.current
+
+    BackHandler(enabled = isForced) {
+        // Login pertama wajib mengganti password; tombol back diblokir.
+    }
 
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
@@ -62,7 +68,19 @@ fun ChangePasswordScreen(
                 newPassword = ""
                 confirmPassword = ""
                 authViewModel.resetChangePasswordState()
-                navController.popBackStack()
+                if (isForced) {
+                    val target = if (authViewModel.userRole.value == "Parent") {
+                        "home_parent"
+                    } else {
+                        "home"
+                    }
+                    navController.navigate(target) {
+                        popUpTo(0) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                } else {
+                    navController.popBackStack()
+                }
             }
 
             is UiState.Error -> {
@@ -80,7 +98,8 @@ fun ChangePasswordScreen(
             .padding(contentPadding)
     ) {
         AppTopBar(
-            title = "Ubah Password",
+            title = if (isForced) "Aktivasi Akun" else "Ubah Password",
+            showBack = !isForced,
             onBackClick = {
                 authViewModel.resetChangePasswordState()
                 navController.popBackStack()
@@ -94,7 +113,7 @@ fun ChangePasswordScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Ganti Password",
+                text = if (isForced) "Buat Password Baru" else "Ganti Password",
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 28.sp,
                     lineHeight = 40.sp
@@ -102,8 +121,14 @@ fun ChangePasswordScreen(
                 color = MaterialTheme.colorScheme.primary
             )
             Text(
-                text = "Masukkan password saat ini, lalu password baru minimal " +
-                    "${PasswordRules.MIN_LENGTH} karakter.",
+                text = if (isForced) {
+                    "Akun ini memakai password sementara. Masukkan password sementara " +
+                        "dari kader, lalu buat password baru minimal " +
+                        "${PasswordRules.MIN_LENGTH} karakter."
+                } else {
+                    "Masukkan password saat ini, lalu password baru minimal " +
+                        "${PasswordRules.MIN_LENGTH} karakter."
+                },
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontWeight = FontWeight.Light,
                     lineHeight = 24.sp

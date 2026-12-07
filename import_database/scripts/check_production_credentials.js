@@ -20,9 +20,9 @@ const ROOT = path.resolve(__dirname, '..');
 const ENV_FILE = path.join(ROOT, '.env.production');
 const EXPECTED_PROJECT_REF = 'zkxrfgbospnavtodhsjv';
 const EXPECTED_COUNTS = {
-  users: 106,
-  children: 109,
-  measurements: 6,
+  users: 129,
+  children: 135,
+  measurements: 832,
   history: 9,
 };
 

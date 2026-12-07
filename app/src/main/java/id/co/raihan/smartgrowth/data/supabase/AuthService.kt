@@ -2,10 +2,13 @@ package id.co.raihan.smartgrowth.data.supabase
 
 import android.util.Log
 import id.co.raihan.smartgrowth.data.dto.AccountDto
+import id.co.raihan.smartgrowth.data.utils.AuthMetadata
 import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthErrorCode
 import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 
 class AuthService {
 
@@ -38,6 +41,12 @@ class AuthService {
 
 
 
+    fun isPasswordChangeRequired(): Boolean {
+        return AuthMetadata.isPasswordChangeRequired(
+            supabase.auth.currentUserOrNull()?.userMetadata
+        )
+    }
+
     suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> {
         return try {
             val currentEmail = supabase.auth.currentUserOrNull()?.email
@@ -51,6 +60,9 @@ class AuthService {
             }
             supabase.auth.updateUser {
                 password = newPassword
+                data = buildJsonObject {
+                    put(AuthMetadata.MUST_CHANGE_PASSWORD, false)
+                }
             }
 
             Log.d("AuthService", "Ubah password berhasil")

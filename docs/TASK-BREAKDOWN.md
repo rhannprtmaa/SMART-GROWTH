@@ -742,11 +742,16 @@ Sebuah task dianggap selesai jika:
   - Verifikasi password saat ini sebelum mengganti.
   - Password baru minimal 8 karakter dan konfirmasi.
   - Tidak mencatat password di log.
+  - Wajib ganti password saat login pertama bila metadata
+    `must_change_password` bernilai true.
 - **Acceptance:**
   - [x] Password lama diverifikasi.
   - [x] Password baru minimal 8 karakter dan konfirmasi.
   - [x] Menu membuka layar dan kembali ke Profile setelah berhasil.
   - [x] Unit test `PasswordRulesTest` lulus.
+  - [x] Login dengan flag `must_change_password` diarahkan ke layar tanpa back.
+  - [x] Flag dihapus setelah password baru tersimpan.
+  - [x] Unit test `AuthMetadataTest` lulus.
 - **Status implementasi:** selesai 7 Desember 2026. Dibutuhkan karena 122
   akun memakai email placeholder `@bontoulu.com` dan tidak bisa memakai
   reset password lewat email. Build debug dan unit test lulus.
@@ -1069,6 +1074,9 @@ Sebuah task dianggap selesai jika:
   `import_database/scripts/audit_orphan_auth.js`, `import_database/README.md`
 - **Scope:**
   - Password sementara per akun parent tanpa email asli.
+  - Mode `--shared`: satu password bersama dari
+    `PARENT_SHARED_TEMP_PASSWORD` plus metadata
+    `must_change_password=true`.
   - File kredensial gitignored dan tidak dicetak ke log.
   - Marker mencegah reset ulang tanpa `--force`.
   - Audit akun auth tanpa profil.
@@ -1078,9 +1086,13 @@ Sebuah task dianggap selesai jika:
   - [x] Kredensial hanya di `reports/` (gitignored).
   - [x] Marker mencegah eksekusi ulang tanpa `--force`.
   - [x] Audit auth tanpa profil tersedia.
-- **Status implementasi:** 23 parent diaktivasi 7 Desember 2026, 0 gagal.
-  Audit menemukan 23 auth tanpa profil: 14 `@example.com` (0 login) dan
-  9 `@gmail.com` (4 login); belum dihapus karena menunggu keputusan pemilik.
+  - [x] Mode `--shared` memasang flag wajib ganti password.
+  - [x] Dry-run mode bersama menargetkan 23 parent.
+- **Status implementasi:** 23 parent diaktivasi 7 Desember 2026 dengan
+  password acak, 0 gagal. Mode password bersama sudah siap dan menunggu
+  password pilihan user di `.env.production`. Audit menemukan 23 auth tanpa
+  profil: 14 `@example.com` (0 login) dan 9 `@gmail.com` (4 login); belum
+  dihapus karena menunggu keputusan pemilik.
 
 ---
 

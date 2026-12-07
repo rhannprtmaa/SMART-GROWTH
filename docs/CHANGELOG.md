@@ -51,6 +51,10 @@ tetapi belum dirilis ke Play Store.
   mengganti password tanpa bergantung pada email reset.
 - Test unit `PasswordRulesTest` untuk password kosong, terlalu pendek, sama
   dengan password lama, konfirmasi berbeda, dan kombinasi valid.
+- Login pertama dengan password sementara sekarang wajib mengganti password.
+  Flag `must_change_password` dibaca dari metadata auth; aplikasi membuka
+  layar aktivasi tanpa tombol back dan menghapus flag setelah password baru
+  tersimpan. Test unit `AuthMetadataTest` mencakup pembacaan flag.
 
 ### Diubah
 
@@ -128,7 +132,13 @@ tetapi belum dirilis ke Play Store.
 - `scripts/activate_parents.js` membuat password sementara untuk 23 parent
   hasil import yang memakai email `@bontoulu.com`. Password hanya ditulis ke
   `reports/` (gitignored), marker mencegah reset ulang, dan menu Ubah Password
-  di aplikasi dipakai untuk mengganti password setelah login pertama.
+  di aplikasi dipakai untuk mengganti password setelah login pertama. Mode
+  `--shared` memakai satu password dari `PARENT_SHARED_TEMP_PASSWORD`,
+  memasang metadata `must_change_password=true`, dan menghasilkan lembar
+  distribusi 23 baris tanpa mencetak password ke console.
+- `scripts/verify_parent_activation.js` memeriksa secara read-only jumlah
+  target, akun berflag `must_change_password`, dan status pernah login, lalu
+  menulis laporan tersamarkan ke `reports/`.
 - Production `zkxrfgbospnavtodhsjv` menerima 9/9 migrasi dan 8 koreksi
   identitas pada 6 Desember 2026. Backup pre-migrasi dan pre-import diuji
   restore. Import live pada 7 Desember 2026 membuat 23 parent, 26 anak, dan

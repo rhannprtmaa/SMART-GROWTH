@@ -319,12 +319,15 @@ group by validation_status, verification_note;
    `node scripts/verify_production_state.js --post-import`.
 8. **Aktivasi akun hasil import** sebelum uji lapangan. Akun dengan email
    turunan `@bontoulu.com` tidak bisa memakai reset password lewat email.
-   Jalankan `node scripts/activate_parents.js` untuk pratinjau, lalu
-   `node scripts/activate_parents.js --confirm` untuk membuat password
-   sementara. Kredensial ditulis ke `reports/` (gitignored); bagikan per akun
-   lewat kader/WhatsApp dan minta parent mengganti password lewat menu
-   **Profile > Ubah Password**. Reset juga password database production lewat
-   Supabase Dashboard; `ALTER ROLE` langsung ditolak Supabase hosted.
+   Isi `PARENT_SHARED_TEMP_PASSWORD` di `.env.production`, lalu jalankan
+   `node scripts/activate_parents.js --shared --force` untuk pratinjau dan
+   `node scripts/activate_parents.js --shared --confirm --force` untuk
+   memasang satu password sementara bersama plus metadata wajib ganti
+   password. Pastikan APK dengan layar wajib ganti password sudah terpasang
+   sebelum kredensial dibagikan. Kredensial ditulis ke `reports/`
+   (gitignored); bagikan lewat kader/WhatsApp. Reset password database
+   production lewat Supabase Dashboard; `ALTER ROLE` langsung ditolak
+   Supabase hosted.
 9. **Rollback**: restore backup production. Import hanya menambah baris, tetapi
    penghapusan manual sebagian berisiko karena melibatkan `auth.users`,
    `users`, `children`, dan `measurements`. Restore backup adalah cara yang
@@ -348,25 +351,52 @@ pengguna nyata.
 ### Password sementara parent
 
 ```powershell
-# Pratinjau: tidak mengubah data
-node scripts/activate_parents.js
+# Mode password bersama (disarankan): satu password untuk 23 parent baru
+# Isi PARENT_SHARED_TEMP_PASSWORD di .env.production sebelum --confirm.
+node scripts/activate_parents.js --shared --force          # pratinjau
+node scripts/activate_parents.js --shared --confirm --force # terapkan
 
-# Terapkan password sementara
-node scripts/activate_parents.js --confirm
+# Mode password acak per akun (perilaku lama)
+node scripts/activate_parents.js                # pratinjau
+node scripts/activate_parents.js --confirm      # terapkan
 ```
 
 Default target adalah profil parent yang dibuat sejak `2026-12-06`, memakai
 email `@bontoulu.com`, dan belum pernah login. Opsi `--since=YYYY-MM-DD`
-mengubah batas tanggal. Hasil:
+mengubah batas tanggal.
+
+Mode `--shared` membaca `PARENT_SHARED_TEMP_PASSWORD` dari environment atau
+`.env.production`. Password minimal 8 karakter, tanpa spasi, dan hanya ditulis
+ke `reports/` yang gitignored. Setiap akun juga mendapat metadata
+`must_change_password=true`, sehingga aplikasi memaksa parent membuat password
+baru saat login pertama. Marker lama dari aktivasi password acak membuat
+`--force` diperlukan agar 23 akun tidak dilewati.
+
+Hasil:
 
 - `reports/parent-activation-*-preview.csv` — nama, username, jumlah anak.
-- `reports/parent-activation-*-credentials.csv` — password sementara dalam
-  teks biasa; gitignored, jangan commit atau kirim ke grup umum.
+- `reports/parent-activation-*-shared-password.txt` — satu password sementara
+  dalam teks biasa; gitignored, jangan commit atau kirim ke grup umum.
+- `reports/parent-activation-*-distribution.csv` — lembar distribusi 23 baris
+  berisi nama, username, jumlah anak, dan status.
 - `reports/parent-activation-*-applied.json` — marker ID yang sudah diaktivasi.
+- Mode acak lama tetap menulis `reports/parent-activation-*-credentials.csv`.
 
 Menjalankan ulang tanpa `--force` tidak mereset akun yang sudah tercatat di
 marker. `--force` membuat password baru dan harus dipakai dengan hati-hati.
 Hapus file kredensial setelah distribusi selesai.
+
+Verifikasi setelah aktivasi (read-only):
+
+```powershell
+# Segera setelah aktivasi: 23 target, 23 berflag, belum ada yang login.
+node scripts/verify_parent_activation.js --expect-total=23 --expect-flagged=23 --expect-logged-in=0
+
+# Setelah distribusi: pantau jumlah yang sudah pernah login tanpa ekspektasi tetap.
+node scripts/verify_parent_activation.js
+```
+
+Laporan verifikasi ditulis ke `reports/parent-activation-verify-*.md`.
 
 ## Batasan
 

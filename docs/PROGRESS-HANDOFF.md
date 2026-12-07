@@ -29,11 +29,11 @@ melanjutkan tanpa membaca seluruh riwayat percakapan.
 | Backup & uji restore | ✅ Pre-migrasi, pre-import, pasca-import |
 | Verifikasi production | ✅ 32/32 PASS |
 | Dokumentasi | ✅ Diperbarui dan di-commit |
-| Fitur Ubah Password | ✅ Selesai, build + unit test lulus |
-| Aktivasi 23 parent baru | ✅ Password sementara dibuat, 0 gagal |
+| Fitur Ubah Password | ✅ Selesai; layar wajib ganti password siap |
+| Aktivasi 23 parent baru | ✅ Password acak terpasang; mode bersama siap |
 | Audit 23 auth tanpa profil | ✅ Laporan tersedia, penghapusan menunggu keputusan |
-| Distribusi kredensial parent | ⚠️ Belum — file ada di `reports/` |
-| Rotasi password DB | ⚠️ Belum — harus lewat Dashboard |
+| Distribusi kredensial parent | ⚠️ Belum — menunggu password bersama pilihan user |
+| Rotasi password DB | ✅ Selesai dan terverifikasi |
 | QA & rilis Android | ⏳ Belum |
 | Backlog eksternal | ⏳ Tertahan |
 
@@ -156,6 +156,36 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
   `reports/parent-activation-*-credentials.csv` (gitignored). Marker
   `*-applied.json` mencegah reset ulang tanpa `--force`.
 - Password sementara **tidak** dicetak ke console, laporan, atau commit.
+- Rotasi password database production selesai lewat Dashboard; `SUPABASE_DB_URL`
+  di `.env.production` dan `.env.local` sudah memakai password baru 19 karakter
+  dan lolos verifikasi koneksi.
+- `check_production_credentials.js` diperbarui ke angka pasca-import
+  **129 users / 135 anak / 832 pengukuran / 9 migrasi** dan lulus semua.
+
+### 3.7 Wajib ganti password saat login pertama (7 Desember 2026)
+
+- Metadata auth `must_change_password` menjadi penanda akun yang masih memakai
+  password sementara.
+- `activate_parents.js` mendapat mode `--shared`: satu password sementara dari
+  `PARENT_SHARED_TEMP_PASSWORD` di `.env.production` (gitignored), dipasang
+  bersama `user_metadata.must_change_password = true` untuk 23 parent baru
+  saat aktivasi dijalankan.
+- Script tetap default dry-run, memerlukan `--confirm`, dan marker lama
+  membuat `--force` diperlukan agar 23 akun tidak terlewat.
+- Laporan mode bersama menulis lembar distribusi 23 baris dan file password
+  terpisah di `reports/` yang gitignored; password tidak pernah dicetak ke
+  console.
+- Aplikasi membaca flag lewat `AuthMetadata.isPasswordChangeRequired()`.
+  Setelah login atau pemulihan sesi, `AuthViewModel` mengekspos
+  `mustChangePassword`; `UkhuwahApp` mengarahkan ke route
+  `force-change-password`.
+- `ChangePasswordScreen(isForced = true)` menyembunyikan tombol back,
+  memblokir back sistem, dan setelah berhasil langsung membuka home sesuai
+  role. Request perubahan password sekaligus mengirim
+  `must_change_password = false`.
+- Unit test `AuthMetadataTest` mencakup flag true, false, metadata tanpa flag,
+  dan metadata null. Build debug dan unit test dijalankan ulang setelah
+  perubahan.
 
 ## 4. State production saat ini
 
@@ -164,7 +194,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 | `public.users` | 129 |
 | `auth.users` | 152 |
 | Auth tanpa profil | 23 |
-| Parent baru diaktivasi | 23 (password sementara) |
+| Parent baru diaktivasi | 23 (password sementara acak) |
+| Flag `must_change_password` | 0 (menunggu aktivasi mode bersama) |
 | Parent baru pernah login | 0 |
 | `children` | 135 |
 | Anak `verified` | 135 |
@@ -192,6 +223,7 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - `import_database/reports/orphan-auth-20261207004717.md`
 - `import_database/reports/parent-activation-20261207004728.md` (dry-run)
 - `import_database/reports/parent-activation-20261207004802.md` (live)
+- `import_database/reports/parent-activation-20261207053919.md` (dry-run mode bersama)
 - `import_database/reports/parent-activation-20261207004755-credentials.csv`
   (password sementara, gitignored, jangan dibuka di chat)
 
@@ -199,7 +231,10 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 
 - `scripts/preflight_production.js` — simulasi merge production, otoritatif
 - `scripts/check_production_credentials.js` — validasi key/URL/Auth/REST/count
-- `scripts/activate_parents.js` — password sementara parent (dry-run default)
+- `scripts/activate_parents.js` — password sementara parent; default dry-run,
+  mode `--shared` untuk satu password bersama + flag wajib ganti password
+- `scripts/verify_parent_activation.js` — verifikasi read-only jumlah target,
+  flag wajib ganti password, dan status pernah login
 - `scripts/audit_orphan_auth.js` — audit auth tanpa profil, read-only
 - `scripts/apply_production_migrations.js`
 - `scripts/backup_production.js`
@@ -233,6 +268,9 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
   jalur pengganti reset email untuk 122 akun ber-email placeholder.
 - Password sementara hanya boleh berada di `reports/` yang gitignored;
   `--force` hanya dipakai jika memang ingin mereset ulang akun.
+- Aktivasi parent memakai satu password sementara bersama plus flag
+  `must_change_password`; password pilihan user disimpan hanya di
+  `.env.production` gitignored dan tidak ditampilkan di chat/log.
 - 23 auth tanpa profil belum dihapus. Akun `@example.com` kemungkinan uji,
   tetapi 9 akun `@gmail.com` perlu keputusan pemilik.
 - Tiga NIK anak lama masih tidak valid dan tidak diperbaiki import:
@@ -242,22 +280,26 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 
 ## 7. Belum selesai / blocker
 
-1. **Rotasi password database production**
-   - `ALTER ROLE postgres` ditolak Supabase (`permission denied to alter role`).
-   - Supabase CLI belum terautentikasi (`AccessTokenRequiredError`).
-   - Harus lewat **Supabase Dashboard → Project Settings → Database → Reset database password**.
-   - Setelah reset, perbarui `SUPABASE_DB_URL` di `import_database/.env.production` dan `.env.local`, lalu jalankan verifikasi.
+1. **Aktivasi mode password bersama**
+   - Script `activate_parents.js --shared` dan layar wajib ganti password sudah
+     siap, tetapi `PARENT_SHARED_TEMP_PASSWORD` belum diisi di
+     `import_database/.env.production`.
+   - Isi password pilihan user langsung di file gitignored; jangan kirim ke
+     chat.
+   - Jalankan dry-run `--shared --force`, lalu `--confirm --force` hanya
+     setelah APK dengan fitur wajib ganti password terpasang.
+   - Verifikasi 23 akun berflag `must_change_password=true`, belum pernah
+     login, dan data 129/135/832 tidak berubah.
 
 2. **Distribusi kredensial 23 parent baru**
-   - Password sementara sudah dibuat; file ada di
-     `import_database/reports/parent-activation-20261207004755-credentials.csv`
-     (gitignored).
+   - Mode bersama menghasilkan lembar distribusi 23 baris dan file password
+     terpisah di `import_database/reports/` (gitignored).
    - Semua 23 memakai email turunan `@bontoulu.com`; link reset/undangan
      lewat email **tidak akan terkirim**.
    - Login via username tetap bisa karena aplikasi otomatis menambahkan
      `@bontoulu.com`.
-   - Kader harus membagikan kredensial per akun, lalu meminta parent
-     mengganti password lewat **Profile > Ubah Password**.
+   - Kader membagikan username dan satu password sementara; aplikasi langsung
+     memaksa parent membuat password baru saat login pertama.
    - Hapus file kredensial setelah distribusi selesai. Total 122 dari 129 user
      memakai email placeholder, jadi reset mandiri hanya tersedia lewat menu
      Ubah Password setelah login.
@@ -287,16 +329,17 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 
 ## 8. Rekomendasi urutan berikutnya
 
-1. **Amankan production**
-   - Reset password DB via Dashboard.
-   - Update dua env file.
-   - Jalankan `node scripts/verify_production_state.js --post-import`.
+1. **Aktivasi wajib ganti password**
+   - Isi `PARENT_SHARED_TEMP_PASSWORD` di `import_database/.env.production`.
+   - Pasang APK terbaru yang memuat layar wajib ganti password.
+   - Jalankan `node scripts/activate_parents.js --shared --force` (dry-run),
+     lalu `--confirm --force`.
+   - Verifikasi 23 akun berflag `must_change_password=true` dan belum login.
 
 2. **Distribusi dan uji akun**
-   - Bagikan kredensial 23 parent lewat kader/WhatsApp.
-   - Minta parent login dengan username, lalu ganti password lewat
-     **Profile > Ubah Password**.
-   - Verifikasi tidak ada akun yang gagal login; hapus CSV kredensial setelah
+   - Bagikan username dan satu password sementara lewat kader/WhatsApp.
+   - Minta parent login; aplikasi langsung membuka layar buat password baru.
+   - Verifikasi tidak ada akun yang gagal login; hapus file kredensial setelah
      distribusi.
    - Putuskan 23 auth tanpa profil bersama pemilik data.
 
@@ -323,7 +366,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - Verifikasi: `node scripts/verify_production_state.js --post-import`.
 - Cek kredensial: `node scripts/check_production_credentials.js`.
 - Aktivasi parent: `node scripts/activate_parents.js` (dry-run), lalu
-  `--confirm`; kredensial hanya di `reports/`.
+  `--confirm`; mode bersama: `--shared --force` lalu `--confirm --force`.
+  Kredensial hanya di `reports/`.
 - Audit auth tanpa profil: `node scripts/audit_orphan_auth.js`.
 - Backup dan report bersifat gitignored; jangan commit.
 - `.idea/deploymentTargetSelector.xml` adalah perubahan lokal yang tidak terkait.

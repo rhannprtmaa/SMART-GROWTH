@@ -53,6 +53,7 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
 
     val isLoggedIn by authViewModel.isLoggedIn.collectAsState()
     val userRole by authViewModel.userRole.collectAsState()
+    val mustChangePassword by authViewModel.mustChangePassword.collectAsState()
     Log.d("NAV_DEBUG", "Is logged in: $isLoggedIn , is role: $userRole")
 
 
@@ -60,7 +61,13 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
 
     val authFreeRoutes = listOf("login", "forgot-password")
 
-    LaunchedEffect(isLoggedIn, userRole, isCheckingSession, currentRoute) {
+    LaunchedEffect(
+        isLoggedIn,
+        userRole,
+        isCheckingSession,
+        mustChangePassword,
+        currentRoute
+    ) {
         if (isCheckingSession) {
             return@LaunchedEffect
         }
@@ -69,6 +76,16 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
             if (currentRoute !in authFreeRoutes) {
                 navController.navigate("login") {
                     popUpTo(0) { inclusive = true }
+                }
+            }
+            return@LaunchedEffect
+        }
+
+        if (mustChangePassword) {
+            if (currentRoute != "force-change-password") {
+                navController.navigate("force-change-password") {
+                    popUpTo(0) { inclusive = true }
+                    launchSingleTop = true
                 }
             }
             return@LaunchedEffect
@@ -196,6 +213,14 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
                     navController = navController,
                     authViewModel = authViewModel,
                     contentPadding = innerPadding
+                )
+            }
+            composable("force-change-password") {
+                ChangePasswordScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    contentPadding = innerPadding,
+                    isForced = true
                 )
             }
 //            Parent
