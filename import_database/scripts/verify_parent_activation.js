@@ -29,6 +29,7 @@ Opsi:
   --expect-total=N          Gagal bila jumlah target bukan N
   --expect-flagged=N        Gagal bila akun berflag bukan N
   --expect-logged-in=N      Gagal bila akun yang pernah login bukan N
+  --expect-flagged-outside=N Gagal bila akun di luar target berflag bukan N
   --help                    Tampilkan bantuan
 
 Script ini hanya membaca database production.`;
@@ -39,6 +40,7 @@ function parseArgs(argv) {
     expectTotal: null,
     expectFlagged: null,
     expectLoggedIn: null,
+    expectFlaggedOutside: null,
   };
 
   for (const arg of argv) {
@@ -52,6 +54,9 @@ function parseArgs(argv) {
       args.expectFlagged = Number(arg.slice('--expect-flagged='.length));
     } else if (arg.startsWith('--expect-logged-in=')) {
       args.expectLoggedIn = Number(arg.slice('--expect-logged-in='.length));
+    } else if (arg.startsWith('--expect-flagged-outside=')) {
+      args.expectFlaggedOutside =
+        Number(arg.slice('--expect-flagged-outside='.length));
     } else {
       throw new Error(`Argumen tidak dikenal: ${arg}`);
     }
@@ -61,7 +66,12 @@ function parseArgs(argv) {
     throw new Error('--since harus berupa tanggal YYYY-MM-DD');
   }
 
-  for (const key of ['expectTotal', 'expectFlagged', 'expectLoggedIn']) {
+  for (const key of [
+    'expectTotal',
+    'expectFlagged',
+    'expectLoggedIn',
+    'expectFlaggedOutside',
+  ]) {
     if (args[key] != null && (!Number.isInteger(args[key]) || args[key] < 0)) {
       throw new Error(`--${key} harus berupa bilangan bulat >= 0`);
     }
@@ -103,19 +113,42 @@ async function loadStatus(dbUrl, since) {
   await client.connect();
   try {
     const result = await client.query(`
+      with targets as (
+        select u.id_users
+        from public.users u
+        where u.created_at >= $1
+          and u.role = 'Parent'
+          and u.is_example_email = true
+          and lower(u.email) like '%@bontoulu.com'
+      )
       select
-        count(*)::int as total,
-        count(*) filter (
+        (select count(*) from targets)::int as total,
+        (
+          select count(*)
+          from auth.users a
+          join targets t on t.id_users = a.id
           where a.raw_user_meta_data->>'must_change_password' = 'true'
         )::int as flagged,
-        count(*) filter (where a.last_sign_in_at is not null)::int as logged_in,
-        count(*) filter (where a.last_sign_in_at is null)::int as never_logged_in
-      from public.users u
-      join auth.users a on a.id = u.id_users
-      where u.created_at >= $1
-        and u.role = 'Parent'
-        and u.is_example_email = true
-        and lower(u.email) like '%@bontoulu.com'
+        (
+          select count(*)
+          from auth.users a
+          join targets t on t.id_users = a.id
+          where a.last_sign_in_at is not null
+        )::int as logged_in,
+        (
+          select count(*)
+          from auth.users a
+          join targets t on t.id_users = a.id
+          where a.last_sign_in_at is null
+        )::int as never_logged_in,
+        (
+          select count(*)
+          from auth.users a
+          where a.raw_user_meta_data->>'must_change_password' = 'true'
+            and not exists (
+              select 1 from targets t where t.id_users = a.id
+            )
+        )::int as flagged_outside
     `, [since]);
 
     return result.rows[0];
@@ -143,6 +176,7 @@ function writeReport({ args, status, failures }) {
   lines.push(`| Flag \`must_change_password\` | ${status.flagged} |`);
   lines.push(`| Pernah login | ${status.logged_in} |`);
   lines.push(`| Belum pernah login | ${status.never_logged_in} |`);
+  lines.push(`| Flag di luar target | ${status.flagged_outside} |`);
   lines.push('');
   if (failures.length > 0) {
     lines.push('## Kegagalan');
@@ -172,6 +206,7 @@ async function main() {
     ['total target', status.total, args.expectTotal],
     ['flag must_change_password', status.flagged, args.expectFlagged],
     ['pernah login', status.logged_in, args.expectLoggedIn],
+    ['flag di luar target', status.flagged_outside, args.expectFlaggedOutside],
   ];
 
   const failures = [];
