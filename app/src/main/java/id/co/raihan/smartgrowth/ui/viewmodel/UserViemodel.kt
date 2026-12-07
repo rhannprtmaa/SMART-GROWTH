@@ -42,6 +42,10 @@ class UserViewModel(
     private val _updateState = MutableStateFlow<UiState<String>>(UiState.Empty)
     val updateState = _updateState.asStateFlow()
 
+    fun clearUpdateState() {
+        _updateState.value = UiState.Empty
+    }
+
     var isRefreshing by mutableStateOf(false)
         private set
 
@@ -231,13 +235,13 @@ class UserViewModel(
             response.onSuccess {
                 Log.d("UserViewModel", "SUKSES Update profil User")
                 _updateState.value = UiState.Success("Update profil sukses")
-                _updateState.value = UiState.Empty
                 val id = user.id
                 getUserById(id)
-            }.onFailure {
-                Log.d("UserViewModel", "Update profil GAGAL: $it")
-                _updateState.value = UiState.Empty
-                _updateState.value = UiState.Error("Gagal update profil")
+            }.onFailure { error ->
+                Log.d("UserViewModel", "Update profil gagal (${error.javaClass.simpleName})")
+                _updateState.value = UiState.Error(
+                    error.message ?: "Gagal update profil"
+                )
             }
         }
     }

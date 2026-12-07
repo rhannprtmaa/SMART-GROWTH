@@ -5,11 +5,12 @@ import id.co.raihan.smartgrowth.data.dto.AllUsersDto
 import id.co.raihan.smartgrowth.data.dto.InsertUserDto
 import id.co.raihan.smartgrowth.data.dto.ProfileUserDto
 import id.co.raihan.smartgrowth.data.dto.SelectUsersDto
+import id.co.raihan.smartgrowth.data.dto.UpdateUserDto
 import id.co.raihan.smartgrowth.data.dto.UpdateUserRequestDto
 import id.co.raihan.smartgrowth.data.dto.UserDto
 import id.co.raihan.smartgrowth.data.model.RoleUser
-import id.co.raihan.smartgrowth.data.retrofit.ApiConfig
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.exceptions.RestException
 import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
@@ -19,7 +20,6 @@ import io.ktor.http.HttpHeaders
 class UserService {
 
     private val supabase = SupabaseConfig.client
-    private val apiService = ApiConfig.getApiService()
 
     suspend fun createNewUser(user: InsertUserDto): Result<String> {
         return try {
@@ -207,20 +207,72 @@ class UserService {
         }
     }
 
-    //    ini blum fix
     suspend fun updateUserById(userId: String, request: UpdateUserRequestDto): Result<String> {
-
         return try {
-            val response = apiService.UpdateUsers(userId, request)
+            val hasChanges = listOf(
+                request.name,
+                request.fatherName,
+                request.nik,
+                request.email,
+                request.phone,
+                request.address,
+                request.kk,
+                request.isWhitoutNik,
+                request.isExampleEmail
+            ).any { it != null }
 
-            if (response.isSuccessful) {
-                Result.success(response.body()?.msg ?: "Success")
+            if (!hasChanges) {
+                return Result.failure(Exception("Tidak ada perubahan"))
+            }
+
+            val updated = supabase.from("users").update({
+                request.name?.let { set("name", it) }
+                request.fatherName?.let { set("father_name", it) }
+                request.nik?.let { set("nik", it) }
+                request.email?.let { set("email", it) }
+                request.phone?.let { set("phone", it) }
+                request.address?.let { set("address", it) }
+                request.kk?.let { set("kk", it) }
+                request.isWhitoutNik?.let { set("is_whitout_nik", it) }
+                request.isExampleEmail?.let { set("is_example_email", it) }
+            }) {
+                select(Columns.raw("id_users,name"))
+                filter { eq("id_users", userId) }
+            }.decodeList<UpdateUserDto>()
+
+            if (updated.isEmpty()) {
+                Result.failure(Exception("Profil tidak ditemukan atau tidak boleh diubah"))
             } else {
-                Result.failure(Exception("Update gagal"))
+                Log.d("UserService", "Update profil sukses")
+                Result.success("Update profil sukses")
             }
         } catch (e: Exception) {
-            Log.e("UserService", "Update user GAGAL", e)
-            Result.failure(e)
+            val status = (e as? RestException)?.statusCode
+            Log.e(
+                "UserService",
+                "Update profil gagal (${e.javaClass.simpleName}${status?.let { ", HTTP $it" } ?: ""})"
+            )
+            Result.failure(Exception(mapUpdateProfileError(e)))
+        }
+    }
+
+    private fun mapUpdateProfileError(error: Throwable): String {
+        if (error is RestException) {
+            return when (error.statusCode) {
+                401 -> "Sesi login berakhir. Silakan masuk kembali."
+                403 -> "Anda tidak memiliki akses untuk mengubah profil ini."
+                404 -> "Profil tidak ditemukan."
+                else -> "Gagal update profil. Silakan coba lagi."
+            }
+        }
+        val message = error.message.orEmpty()
+        return when {
+            message.contains("timeout", ignoreCase = true) ||
+                message.contains("connect", ignoreCase = true) ||
+                message.contains("network", ignoreCase = true) ->
+                "Tidak dapat terhubung ke server. Periksa koneksi Anda."
+
+            else -> "Gagal update profil. Silakan coba lagi."
         }
     }
 

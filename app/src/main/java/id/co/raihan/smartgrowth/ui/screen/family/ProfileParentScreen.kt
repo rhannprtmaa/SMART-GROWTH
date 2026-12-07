@@ -116,6 +116,7 @@ fun ProfileParentScreen(
 
                 enabled = false
                 isEditMode = false
+                userViewModel.clearUpdateState()
             }
 
             is UiState.Error -> {
@@ -127,6 +128,7 @@ fun ProfileParentScreen(
 
                 enabled = false
                 isEditMode = false
+                userViewModel.clearUpdateState()
             }
 
             else -> Unit
