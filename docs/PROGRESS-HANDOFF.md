@@ -1,7 +1,7 @@
 # Handoff Progress — Smart Growth / Innovillage 6th
 
 **Tanggal:** 7 Desember 2026
-**Commit terakhir:** `70319ed feat(auth): add change password and activate imported parents`
+**Commit fitur terakhir:** `59b4247 feat(auth): add change password and activate imported parents`
 **Working tree:** bersih, kecuali `.idea/deploymentTargetSelector.xml` (perubahan IDE lokal, sengaja tidak di-commit)
 
 Dokumen ini merangkum status pekerjaan agar agent atau pengembang berikutnya dapat
