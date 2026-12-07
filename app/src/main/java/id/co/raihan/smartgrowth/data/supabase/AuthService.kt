@@ -3,6 +3,8 @@ package id.co.raihan.smartgrowth.data.supabase
 import android.util.Log
 import id.co.raihan.smartgrowth.data.dto.AccountDto
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.auth.exception.AuthErrorCode
+import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
 
 class AuthService {
@@ -35,6 +37,39 @@ class AuthService {
     }
 
 
+
+    suspend fun changePassword(currentPassword: String, newPassword: String): Result<Unit> {
+        return try {
+            val currentEmail = supabase.auth.currentUserOrNull()?.email
+                ?: return Result.failure(
+                    Exception("Sesi login tidak ditemukan. Silakan login ulang.")
+                )
+
+            supabase.auth.signInWith(Email) {
+                email = currentEmail
+                password = currentPassword
+            }
+            supabase.auth.updateUser {
+                password = newPassword
+            }
+
+            Log.d("AuthService", "Ubah password berhasil")
+            Result.success(Unit)
+        } catch (e: Exception) {
+            val message = when ((e as? AuthRestException)?.errorCode) {
+                AuthErrorCode.InvalidCredentials -> "Password saat ini salah"
+                AuthErrorCode.SamePassword ->
+                    "Password baru harus berbeda dari password saat ini"
+                AuthErrorCode.WeakPassword -> "Password baru terlalu lemah"
+                AuthErrorCode.ReauthenticationNeeded,
+                AuthErrorCode.ReauthNonceMissing ->
+                    "Sesi keamanan perlu diperbarui. Silakan login ulang."
+                else -> e.message ?: "Gagal mengubah password"
+            }
+            Log.e("AuthService", "Ubah password gagal: $message")
+            Result.failure(Exception(message))
+        }
+    }
 
     suspend fun restoreSession(): Boolean {
         return try {

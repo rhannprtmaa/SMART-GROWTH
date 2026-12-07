@@ -7,6 +7,7 @@ import id.co.raihan.smartgrowth.data.dto.InsertUserDto
 import id.co.raihan.smartgrowth.data.model.InsertUser
 import id.co.raihan.smartgrowth.data.supabase.AuthService
 import id.co.raihan.smartgrowth.data.supabase.UserService
+import id.co.raihan.smartgrowth.data.utils.PasswordRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -29,6 +30,9 @@ class AuthViewModel(
 
     private val _forgotPasswordState = MutableStateFlow<UiState<String>>(UiState.Empty)
     val forgotPasswordState: StateFlow<UiState<String>> = _forgotPasswordState
+
+    private val _changePasswordState = MutableStateFlow<UiState<String>>(UiState.Empty)
+    val changePasswordState: StateFlow<UiState<String>> = _changePasswordState
 
     private val _isCheckingSession = MutableStateFlow(true)
     val isCheckingSession = _isCheckingSession.asStateFlow()
@@ -129,6 +133,42 @@ class AuthViewModel(
                 _forgotPasswordState.value = UiState.Error("Kirim OTP Gagal")
             }
         }
+    }
+
+    fun changePassword(
+        currentPassword: String,
+        newPassword: String,
+        confirmPassword: String
+    ) {
+        val validation = PasswordRules.errorMessage(
+            currentPassword = currentPassword,
+            newPassword = newPassword,
+            confirmPassword = confirmPassword
+        )
+
+        if (validation != null) {
+            _changePasswordState.value = UiState.Error(validation)
+            return
+        }
+
+        _changePasswordState.value = UiState.Loading
+        viewModelScope.launch {
+            authService.changePassword(currentPassword, newPassword)
+                .onSuccess {
+                    Log.d("ChangePassword", "Ubah password berhasil")
+                    _changePasswordState.value = UiState.Success("Password berhasil diubah")
+                }
+                .onFailure {
+                    Log.e("ChangePassword", "Ubah password gagal", it)
+                    _changePasswordState.value = UiState.Error(
+                        it.message ?: "Gagal mengubah password"
+                    )
+                }
+        }
+    }
+
+    fun resetChangePasswordState() {
+        _changePasswordState.value = UiState.Empty
     }
 
     fun logout() {

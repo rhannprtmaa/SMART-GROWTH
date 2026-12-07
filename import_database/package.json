@@ -6,6 +6,8 @@
   "scripts": {
     "import": "node import.js",
     "import:dry": "node import.js --dry-run",
+    "audit:orphan-auth": "node scripts/audit_orphan_auth.js",
+    "activate:parents": "node scripts/activate_parents.js",
     "test": "node --test"
   },
   "keywords": [],

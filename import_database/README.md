@@ -317,13 +317,56 @@ group by validation_status, verification_note;
 7. **Verifikasi** dengan query di atas. Pastikan tidak ada anak tanpa orang tua,
    pengukuran orphan, atau duplikat tanggal. Untuk production, jalankan
    `node scripts/verify_production_state.js --post-import`.
-8. **Reset password** akun hasil import sebelum uji lapangan. Reset juga
-   password database production lewat Supabase Dashboard; `ALTER ROLE`
-   langsung ditolak Supabase hosted.
+8. **Aktivasi akun hasil import** sebelum uji lapangan. Akun dengan email
+   turunan `@bontoulu.com` tidak bisa memakai reset password lewat email.
+   Jalankan `node scripts/activate_parents.js` untuk pratinjau, lalu
+   `node scripts/activate_parents.js --confirm` untuk membuat password
+   sementara. Kredensial ditulis ke `reports/` (gitignored); bagikan per akun
+   lewat kader/WhatsApp dan minta parent mengganti password lewat menu
+   **Profile > Ubah Password**. Reset juga password database production lewat
+   Supabase Dashboard; `ALTER ROLE` langsung ditolak Supabase hosted.
 9. **Rollback**: restore backup production. Import hanya menambah baris, tetapi
    penghapusan manual sebagian berisiko karena melibatkan `auth.users`,
    `users`, `children`, dan `measurements`. Restore backup adalah cara yang
    paling aman.
+
+## Aktivasi akun parent dan audit auth
+
+### Audit auth tanpa profil
+
+```powershell
+node scripts/audit_orphan_auth.js
+```
+
+Script ini hanya membaca `auth.users` yang tidak punya profil `public.users`.
+Laporan di `reports/orphan-auth-*.md` menyamarkan email, memuat domain,
+tanggal dibuat, login terakhir, dan status banned. Jangan menghapus akun
+sebelum pemilik data memutuskan; akun `@example.com` yang tidak pernah login
+kemungkinan akun uji, sedangkan akun `@gmail.com` yang pernah login bisa milik
+pengguna nyata.
+
+### Password sementara parent
+
+```powershell
+# Pratinjau: tidak mengubah data
+node scripts/activate_parents.js
+
+# Terapkan password sementara
+node scripts/activate_parents.js --confirm
+```
+
+Default target adalah profil parent yang dibuat sejak `2026-12-06`, memakai
+email `@bontoulu.com`, dan belum pernah login. Opsi `--since=YYYY-MM-DD`
+mengubah batas tanggal. Hasil:
+
+- `reports/parent-activation-*-preview.csv` — nama, username, jumlah anak.
+- `reports/parent-activation-*-credentials.csv` — password sementara dalam
+  teks biasa; gitignored, jangan commit atau kirim ke grup umum.
+- `reports/parent-activation-*-applied.json` — marker ID yang sudah diaktivasi.
+
+Menjalankan ulang tanpa `--force` tidak mereset akun yang sudah tercatat di
+marker. `--force` membuat password baru dan harus dipakai dengan hati-hati.
+Hapus file kredensial setelah distribusi selesai.
 
 ## Batasan
 

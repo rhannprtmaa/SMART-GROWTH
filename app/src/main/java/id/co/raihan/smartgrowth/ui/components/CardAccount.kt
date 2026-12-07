@@ -64,7 +64,7 @@ fun CardAccount(
                     icon = painterResource(R.drawable.lock),
                     title = "Ubah Password",
                     onClick = {
-
+                        navController.navigate("change-password")
                     }
                 )
 //                SettingItem(

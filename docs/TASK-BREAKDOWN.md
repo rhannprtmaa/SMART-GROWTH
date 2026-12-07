@@ -729,6 +729,28 @@ Sebuah task dianggap selesai jika:
   - [x] Test berjalan di emulator.
   - [x] Tidak flaky.
 
+### PAR-11 — Ubah password untuk akun tanpa email asli
+
+- **Priority:** P0
+- **Est:** S
+- **Depends:** PAR-09
+- **Files:** `AuthService.kt`, `AuthViewModel.kt`,
+  `ui/screen/auth/ChangePasswordScreen.kt`, `CardAccount.kt`,
+  `UkhuwahApp.kt`, `data/utils/PasswordRules.kt`
+- **Scope:**
+  - Menu Profile > Ubah Password.
+  - Verifikasi password saat ini sebelum mengganti.
+  - Password baru minimal 8 karakter dan konfirmasi.
+  - Tidak mencatat password di log.
+- **Acceptance:**
+  - [x] Password lama diverifikasi.
+  - [x] Password baru minimal 8 karakter dan konfirmasi.
+  - [x] Menu membuka layar dan kembali ke Profile setelah berhasil.
+  - [x] Unit test `PasswordRulesTest` lulus.
+- **Status implementasi:** selesai 7 Desember 2026. Dibutuhkan karena 122
+  akun memakai email placeholder `@bontoulu.com` dan tidak bisa memakai
+  reset password lewat email. Build debug dan unit test lulus.
+
 ---
 
 ## EPIC 4 — Kader (KDR)
@@ -1037,6 +1059,28 @@ Sebuah task dianggap selesai jika:
   23 parent baru, 26 anak baru, 826 pengukuran, 0 gagal. Run kedua 0 data
   baru. Verifikasi pasca-import 32/32 PASS; backup pasca-import 129/135/832
   juga lulus restore.
+
+### IMP-06 — Aktivasi akun parent hasil import
+
+- **Priority:** P0
+- **Est:** S
+- **Depends:** IMP-05
+- **Files:** `import_database/scripts/activate_parents.js`,
+  `import_database/scripts/audit_orphan_auth.js`, `import_database/README.md`
+- **Scope:**
+  - Password sementara per akun parent tanpa email asli.
+  - File kredensial gitignored dan tidak dicetak ke log.
+  - Marker mencegah reset ulang tanpa `--force`.
+  - Audit akun auth tanpa profil.
+- **Acceptance:**
+  - [x] Dry-run menargetkan akun yang benar.
+  - [x] Password sementara dibuat lewat Auth Admin API.
+  - [x] Kredensial hanya di `reports/` (gitignored).
+  - [x] Marker mencegah eksekusi ulang tanpa `--force`.
+  - [x] Audit auth tanpa profil tersedia.
+- **Status implementasi:** 23 parent diaktivasi 7 Desember 2026, 0 gagal.
+  Audit menemukan 23 auth tanpa profil: 14 `@example.com` (0 login) dan
+  9 `@gmail.com` (4 login); belum dihapus karena menunggu keputusan pemilik.
 
 ---
 

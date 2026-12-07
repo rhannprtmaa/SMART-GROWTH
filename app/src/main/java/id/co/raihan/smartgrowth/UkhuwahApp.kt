@@ -23,6 +23,7 @@ import id.co.raihan.smartgrowth.ui.screen.attendance.KaderAttendanceScreen
 import id.co.raihan.smartgrowth.ui.screen.attendance.MeasurementFormScreen
 import id.co.raihan.smartgrowth.ui.screen.attendance.ParentAttendanceScreen
 import id.co.raihan.smartgrowth.ui.screen.attendance.WalkInScreen
+import id.co.raihan.smartgrowth.ui.screen.auth.ChangePasswordScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.ForgotPasswordScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.LoginScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.RegisterScreen
@@ -189,6 +190,13 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
             }
             composable("forgot-password") {
                 ForgotPasswordScreen(authViewModel)
+            }
+            composable("change-password") {
+                ChangePasswordScreen(
+                    navController = navController,
+                    authViewModel = authViewModel,
+                    contentPadding = innerPadding
+                )
             }
 //            Parent
             composable("home_parent") {

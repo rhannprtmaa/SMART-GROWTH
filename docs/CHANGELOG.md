@@ -44,6 +44,13 @@ tetapi belum dirilis ke Play Store.
   dan karakter non-angka.
 - Test Compose `ValidateChildDialogTest` untuk NIK kosong, NIK valid, dan
   NIK tidak valid yang menampilkan error tanpa memanggil verifikasi.
+- Layar **Ubah Password** untuk pengguna yang sudah login: verifikasi password
+  saat ini, password baru minimal 8 karakter, konfirmasi, dan pesan error yang
+  jelas. Menu yang sebelumnya kosong di Profile sekarang berfungsi.
+  Fitur ini memungkinkan akun dengan email placeholder `@bontoulu.com`
+  mengganti password tanpa bergantung pada email reset.
+- Test unit `PasswordRulesTest` untuk password kosong, terlalu pendek, sama
+  dengan password lama, konfirmasi berbeda, dan kombinasi valid.
 
 ### Diubah
 
@@ -115,6 +122,13 @@ tetapi belum dirilis ke Play Store.
   `scripts/verify_production_state.js` mendukung backup, uji restore,
   pemeriksaan kredensial, serta verifikasi pre/post-import tanpa mencetak
   rahasia atau PII.
+- `scripts/audit_orphan_auth.js` melaporkan akun `auth.users` tanpa profil
+  dengan email tersamarkan; 23 akun lama teridentifikasi (14 `@example.com`,
+  9 `@gmail.com`, 4 pernah login) dan belum dihapus.
+- `scripts/activate_parents.js` membuat password sementara untuk 23 parent
+  hasil import yang memakai email `@bontoulu.com`. Password hanya ditulis ke
+  `reports/` (gitignored), marker mencegah reset ulang, dan menu Ubah Password
+  di aplikasi dipakai untuk mengganti password setelah login pertama.
 - Production `zkxrfgbospnavtodhsjv` menerima 9/9 migrasi dan 8 koreksi
   identitas pada 6 Desember 2026. Backup pre-migrasi dan pre-import diuji
   restore. Import live pada 7 Desember 2026 membuat 23 parent, 26 anak, dan

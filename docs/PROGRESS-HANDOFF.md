@@ -1,7 +1,7 @@
 # Handoff Progress — Smart Growth / Innovillage 6th
 
 **Tanggal:** 7 Desember 2026
-**Commit terakhir:** `0e5caab feat(import): finish production data migration`
+**Commit terakhir:** `70319ed feat(auth): add change password and activate imported parents`
 **Working tree:** bersih, kecuali `.idea/deploymentTargetSelector.xml` (perubahan IDE lokal, sengaja tidak di-commit)
 
 Dokumen ini merangkum status pekerjaan agar agent atau pengembang berikutnya dapat
@@ -29,9 +29,11 @@ melanjutkan tanpa membaca seluruh riwayat percakapan.
 | Backup & uji restore | ✅ Pre-migrasi, pre-import, pasca-import |
 | Verifikasi production | ✅ 32/32 PASS |
 | Dokumentasi | ✅ Diperbarui dan di-commit |
+| Fitur Ubah Password | ✅ Selesai, build + unit test lulus |
+| Aktivasi 23 parent baru | ✅ Password sementara dibuat, 0 gagal |
+| Audit 23 auth tanpa profil | ✅ Laporan tersedia, penghapusan menunggu keputusan |
+| Distribusi kredensial parent | ⚠️ Belum — file ada di `reports/` |
 | Rotasi password DB | ⚠️ Belum — harus lewat Dashboard |
-| Aktivasi 23 parent baru | ⚠️ Belum — password masih acak |
-| Audit 23 auth tanpa profil | ⚠️ Belum |
 | QA & rilis Android | ⏳ Belum |
 | Backlog eksternal | ⏳ Tertahan |
 
@@ -135,6 +137,26 @@ Diperbarui:
 Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 17 test Node PASS.
 
+### 3.6 Ubah password dan aktivasi akun (7 Desember 2026)
+
+- Menu **Profile > Ubah Password** yang sebelumnya kosong sekarang berfungsi.
+- `AuthService.changePassword()` memverifikasi password saat ini lewat
+  sign-in ulang, lalu memanggil `auth.updateUser { password }`.
+- Validasi di `PasswordRules`: password saat ini wajib, password baru minimal
+  8 karakter, harus berbeda dari password lama, dan konfirmasi harus sama.
+- Layar baru `ChangePasswordScreen` terhubung ke route `change-password`;
+  setelah berhasil kembali ke Profile dan menampilkan toast.
+- `.\gradlew.bat :app:testDebugUnitTest` dan `:app:assembleDebug` lulus.
+- `PasswordRulesTest` mencakup 7 kasus validasi.
+- Audit auth tanpa profil dijalankan: 23 akun, terdiri dari 14
+  `@example.com` (0 login) dan 9 `@gmail.com` (4 pernah login). Laporan
+  tersamarkan di `reports/orphan-auth-*.md`; belum ada yang dihapus.
+- `scripts/activate_parents.js` membuat password sementara untuk **23 parent
+  baru**, 0 gagal, dan menulis kredensial ke
+  `reports/parent-activation-*-credentials.csv` (gitignored). Marker
+  `*-applied.json` mencegah reset ulang tanpa `--force`.
+- Password sementara **tidak** dicetak ke console, laporan, atau commit.
+
 ## 4. State production saat ini
 
 | Metrik | Nilai |
@@ -142,6 +164,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 | `public.users` | 129 |
 | `auth.users` | 152 |
 | Auth tanpa profil | 23 |
+| Parent baru diaktivasi | 23 (password sementara) |
+| Parent baru pernah login | 0 |
 | `children` | 135 |
 | Anak `verified` | 135 |
 | Catatan `migrasi` | 109 |
@@ -165,11 +189,18 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - `import_database/reports/backup-restore-20261207000554.md`
 - `import_database/reports/production-password-rotation-20261207000527.md` (FAIL)
 - `import_database/reports/production-migration-20261206152619.md` (PASS)
+- `import_database/reports/orphan-auth-20261207004717.md`
+- `import_database/reports/parent-activation-20261207004728.md` (dry-run)
+- `import_database/reports/parent-activation-20261207004802.md` (live)
+- `import_database/reports/parent-activation-20261207004755-credentials.csv`
+  (password sementara, gitignored, jangan dibuka di chat)
 
 ### Script
 
 - `scripts/preflight_production.js` — simulasi merge production, otoritatif
 - `scripts/check_production_credentials.js` — validasi key/URL/Auth/REST/count
+- `scripts/activate_parents.js` — password sementara parent (dry-run default)
+- `scripts/audit_orphan_auth.js` — audit auth tanpa profil, read-only
 - `scripts/apply_production_migrations.js`
 - `scripts/backup_production.js`
 - `scripts/verify_backup_local.js`
@@ -198,6 +229,12 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - `import.js --dry-run` memakai `MemoryStore` kosong sehingga angka merge menyesatkan; gunakan `preflight_production.js`.
 - Empat `invalidRows` preflight adalah catatan email duplikat, bukan kegagalan.
 - 64 nama parent berbeda memang diharapkan.
+- Ubah password memerlukan password saat ini dan minimal 8 karakter; ini
+  jalur pengganti reset email untuk 122 akun ber-email placeholder.
+- Password sementara hanya boleh berada di `reports/` yang gitignored;
+  `--force` hanya dipakai jika memang ingin mereset ulang akun.
+- 23 auth tanpa profil belum dihapus. Akun `@example.com` kemungkinan uji,
+  tetapi 9 akun `@gmail.com` perlu keputusan pemilik.
 - Tiga NIK anak lama masih tidak valid dan tidak diperbaiki import:
   - `Anak Pertama` 14 digit
   - `Anak 1` 6 digit
@@ -211,16 +248,26 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
    - Harus lewat **Supabase Dashboard → Project Settings → Database → Reset database password**.
    - Setelah reset, perbarui `SUPABASE_DB_URL` di `import_database/.env.production` dan `.env.local`, lalu jalankan verifikasi.
 
-2. **Aktivasi 23 parent baru**
-   - Semua 23 memakai email turunan `@bontoulu.com`, bukan email asli.
-   - Link reset/undangan lewat email **tidak akan terkirim**.
-   - Login via username tetap bisa karena aplikasi otomatis menambahkan `@bontoulu.com`.
-   - Perlu set password sementara lewat Admin API/Dashboard, lalu distribusi aman via kader/WhatsApp.
-   - Total 122 dari 129 user memakai email placeholder; pemulihan password mandiri tidak tersedia. Ini risiko rilis.
+2. **Distribusi kredensial 23 parent baru**
+   - Password sementara sudah dibuat; file ada di
+     `import_database/reports/parent-activation-20261207004755-credentials.csv`
+     (gitignored).
+   - Semua 23 memakai email turunan `@bontoulu.com`; link reset/undangan
+     lewat email **tidak akan terkirim**.
+   - Login via username tetap bisa karena aplikasi otomatis menambahkan
+     `@bontoulu.com`.
+   - Kader harus membagikan kredensial per akun, lalu meminta parent
+     mengganti password lewat **Profile > Ubah Password**.
+   - Hapus file kredensial setelah distribusi selesai. Total 122 dari 129 user
+     memakai email placeholder, jadi reset mandiri hanya tersedia lewat menu
+     Ubah Password setelah login.
 
-3. **Audit 23 auth user tanpa profil**
-   - Bisa jadi akun lama/test.
-   - Jangan hapus sebelum diaudit; kemungkinan ada profil yang gagal dibuat.
+3. **Keputusan 23 auth user tanpa profil**
+   - Audit selesai: 14 `@example.com` (0 login) dan 9 `@gmail.com`
+     (4 pernah login).
+   - Jangan hapus sebelum pemilik data memutuskan; akun Gmail yang pernah
+     login bisa milik pengguna nyata.
+   - Laporan: `import_database/reports/orphan-auth-20261207004717.md`.
 
 4. **QA dan rilis Android**
    - AC-01..AC-27 belum dijalankan penuh.
@@ -245,10 +292,13 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
    - Update dua env file.
    - Jalankan `node scripts/verify_production_state.js --post-import`.
 
-2. **Aktivasi akun**
-   - Set password sementara 23 parent baru.
-   - Audit 23 auth tanpa profil.
-   - Siapkan prosedur reset password berbantuan kader.
+2. **Distribusi dan uji akun**
+   - Bagikan kredensial 23 parent lewat kader/WhatsApp.
+   - Minta parent login dengan username, lalu ganti password lewat
+     **Profile > Ubah Password**.
+   - Verifikasi tidak ada akun yang gagal login; hapus CSV kredensial setelah
+     distribusi.
+   - Putuskan 23 auth tanpa profil bersama pemilik data.
 
 3. **Uji lapangan**
    - Satu Posyandu: login parent, daftar hadir, validasi anak, ukur, lihat riwayat.
@@ -272,5 +322,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - Test: `cd import_database && npm test`.
 - Verifikasi: `node scripts/verify_production_state.js --post-import`.
 - Cek kredensial: `node scripts/check_production_credentials.js`.
+- Aktivasi parent: `node scripts/activate_parents.js` (dry-run), lalu
+  `--confirm`; kredensial hanya di `reports/`.
+- Audit auth tanpa profil: `node scripts/audit_orphan_auth.js`.
 - Backup dan report bersifat gitignored; jangan commit.
 - `.idea/deploymentTargetSelector.xml` adalah perubahan lokal yang tidak terkait.
