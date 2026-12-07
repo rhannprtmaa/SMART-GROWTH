@@ -120,6 +120,11 @@ fun AddChildrenScreen(
                 tb = ""
                 bb = ""
                 lk = ""
+
+                // Kembali ke Home agar profil dan daftar anak dimuat ulang.
+                if (isParent) {
+                    navController.popBackStack()
+                }
             }
             is UiState.Error -> {
                 Toast.makeText(
@@ -168,6 +173,12 @@ fun AddChildrenScreen(
     val user = when (userByIdState) {
         is UiState.Success -> (userByIdState as UiState.Success).data
         else -> null
+    }
+
+    LaunchedEffect(isParent, user) {
+        if (isParent && childNo.isBlank() && user != null) {
+            childNo = ((user.children?.maxOfOrNull { it.childNo } ?: 0) + 1).toString()
+        }
     }
 
     Box(

@@ -16,8 +16,10 @@ object ApiConfig {
 
     private fun provideClient(): OkHttpClient {
         val loggingInterceptor = if (BuildConfig.DEBUG) {
+            // BASIC hanya mencatat metode/URL/status. Jangan pakai BODY:
+            // request pembuatan akun memuat password dan data pribadi.
             HttpLoggingInterceptor()
-                .setLevel(HttpLoggingInterceptor.Level.BODY)
+                .setLevel(HttpLoggingInterceptor.Level.BASIC)
         } else {
             HttpLoggingInterceptor()
                 .setLevel(HttpLoggingInterceptor.Level.NONE)

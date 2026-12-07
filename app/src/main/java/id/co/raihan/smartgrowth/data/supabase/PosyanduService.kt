@@ -140,7 +140,7 @@ class PosyanduService {
     suspend fun openDate(date: LocalDate): Result<PosyanduDate> = safeCall("membuka tanggal posyandu") {
         supabase.postgrest
             .rpc("open_posyandu_date", dateParams(date))
-            .decodeSingle<PosyanduDateDto>()
+            .decodeAs<PosyanduDateDto>()
             .toDomain()
             ?: error("Tanggal posyandu tidak valid")
     }
@@ -153,7 +153,7 @@ class PosyanduService {
             }
             supabase.postgrest
                 .rpc("update_posyandu_date", params)
-                .decodeSingle<PosyanduDateDto>()
+                .decodeAs<PosyanduDateDto>()
                 .toDomain()
                 ?: error("Tanggal posyandu tidak valid")
         }
@@ -161,7 +161,7 @@ class PosyanduService {
     suspend fun closeDate(id: Long): Result<PosyanduDate> = safeCall("menutup tanggal posyandu") {
         supabase.postgrest
             .rpc("close_posyandu_date", idParams(id))
-            .decodeSingle<PosyanduDateDto>()
+            .decodeAs<PosyanduDateDto>()
             .toDomain()
             ?: error("Tanggal posyandu tidak valid")
     }
@@ -169,7 +169,7 @@ class PosyanduService {
     suspend fun reopenDate(id: Long): Result<PosyanduDate> = safeCall("membuka kembali tanggal posyandu") {
         supabase.postgrest
             .rpc("reopen_posyandu_date", idParams(id))
-            .decodeSingle<PosyanduDateDto>()
+            .decodeAs<PosyanduDateDto>()
             .toDomain()
             ?: error("Tanggal posyandu tidak valid")
     }
@@ -207,7 +207,7 @@ class PosyanduService {
         }
         supabase.postgrest
             .rpc("cancel_attendance", params)
-            .decodeSingle<AttendanceItemDto>()
+            .decodeAs<AttendanceItemDto>()
             .toDomain()
             ?: error("Entri daftar hadir tidak valid")
     }
@@ -222,7 +222,7 @@ class PosyanduService {
         }
         supabase.postgrest
             .rpc("add_walk_in", params)
-            .decodeSingle<AttendanceItemDto>()
+            .decodeAs<AttendanceItemDto>()
             .toDomain()
             ?: error("Entri daftar hadir tidak valid")
     }
@@ -249,7 +249,7 @@ class PosyanduService {
         }
         supabase.postgrest
             .rpc("verify_child", params)
-            .decodeSingle<ChildDetailDto>()
+            .decodeAs<ChildDetailDto>()
             .toDomain()
     }
 
@@ -263,7 +263,7 @@ class PosyanduService {
         }
         supabase.postgrest
             .rpc("reject_child", params)
-            .decodeSingle<ChildDetailDto>()
+            .decodeAs<ChildDetailDto>()
             .toDomain()
     }
 
@@ -319,7 +319,7 @@ class PosyanduService {
         }
         supabase.postgrest
             .rpc("save_measurement", params)
-            .decodeSingle<MeasurementDto>()
+            .decodeAs<MeasurementDto>()
             .toDomain()
             ?: error("Pengukuran tidak valid")
     }
@@ -361,6 +361,8 @@ class PosyanduService {
             """.trimIndent()
         )
 
+        // children punya dua FK ke users (users_id dan verified_by). Hint FK
+        // wajib agar PostgREST tidak menolak dengan PGRST201.
         val attendanceColumns = Columns.raw(
             """
             id,
@@ -380,7 +382,7 @@ class PosyanduService {
                 birth,
                 child_no,
                 validation_status,
-                users(name)
+                users!children_users_id_fkey(name)
             )
             """.trimIndent()
         )
@@ -403,7 +405,7 @@ class PosyanduService {
             "weightKg",
             "headCm",
             "armCm",
-            users(name),
+            users!children_users_id_fkey(name),
             created_at
             """.trimIndent()
         )

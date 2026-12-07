@@ -70,10 +70,17 @@ val menuItemsParent = listOf(
         icon = R.drawable.babyfeet,
         color = jalper,
         routes = "history"
-    ),MenuItem(
+    ),
+    MenuItem(
         title = "Informasi Kesehatan",
         icon = R.drawable.openbook,
         color = inkes,
         routes = "health"
+    ),
+    MenuItem(
+        title = "Tambah Anak",
+        icon = R.drawable.children,
+        color = tpanak,
+        routes = "add-children"
     )
 )

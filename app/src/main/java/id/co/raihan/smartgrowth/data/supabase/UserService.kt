@@ -10,8 +10,11 @@ import id.co.raihan.smartgrowth.data.dto.UserDto
 import id.co.raihan.smartgrowth.data.model.RoleUser
 import id.co.raihan.smartgrowth.data.retrofit.ApiConfig
 import io.github.jan.supabase.auth.auth
+import io.github.jan.supabase.functions.functions
 import io.github.jan.supabase.postgrest.from
 import io.github.jan.supabase.postgrest.query.Columns
+import io.ktor.http.Headers
+import io.ktor.http.HttpHeaders
 
 class UserService {
 
@@ -20,14 +23,51 @@ class UserService {
 
     suspend fun createNewUser(user: InsertUserDto): Result<String> {
         return try {
+            val response = supabase.functions.invoke(
+                function = "create-parent",
+                body = user,
+                headers = Headers.build {
+                    append(HttpHeaders.ContentType, "application/json")
+                }
+            )
 
-            apiService.Regist(user)
-            Log.d("UserService", "Insert profile sukses")
+            if (response.status.value !in 200..299) {
+                return Result.failure(
+                    Exception("Gagal membuat akun. Silakan coba lagi.")
+                )
+            }
 
+            Log.d("UserService", "Buat akun Parent sukses")
             Result.success("Berhasil membuat User")
         } catch (e: Exception) {
-            Log.e("UserService", "Insert profile GAGAL", e)
-            Result.failure(e)
+            // Jangan log body request/response: dapat memuat password atau NIK.
+            Log.e("UserService", "Buat akun Parent gagal (${e.javaClass.simpleName})")
+            Result.failure(Exception(mapCreateParentError(e)))
+        }
+    }
+
+    private fun mapCreateParentError(error: Throwable): String {
+        val message = error.message.orEmpty()
+        return when {
+            message.contains("Email sudah terdaftar", ignoreCase = true) ||
+                message.contains("email_exists", ignoreCase = true) ||
+                message.contains("already registered", ignoreCase = true) ->
+                "Email sudah terdaftar"
+
+            message.contains("Sesi login tidak valid", ignoreCase = true) ||
+                message.contains("401", ignoreCase = false) ->
+                "Sesi login berakhir. Silakan masuk kembali."
+
+            message.contains("tidak memiliki akses", ignoreCase = true) ||
+                message.contains("403", ignoreCase = false) ->
+                "Anda tidak memiliki akses untuk tindakan ini."
+
+            message.contains("timeout", ignoreCase = true) ||
+                message.contains("connect", ignoreCase = true) ||
+                message.contains("network", ignoreCase = true) ->
+                "Tidak dapat terhubung ke server. Periksa koneksi Anda."
+
+            else -> "Gagal membuat akun. Silakan coba lagi."
         }
     }
 
@@ -62,6 +102,8 @@ class UserService {
         }
     }
 
+    // children punya dua FK ke users (users_id dan verified_by). Hint FK
+    // mencegah PostgREST mengembalikan PGRST201 saat embed children.
     suspend fun getProfileUser(): Result<ProfileUserDto> {
         return try {
             val userId = supabase.auth.currentUserOrNull()?.id
@@ -72,7 +114,7 @@ class UserService {
                     name,
                     is_example_email,
                     is_whitout_nik,
-                    children(
+                    children!children_users_id_fkey(
                         id,
                         name,
                         birth,
@@ -105,7 +147,7 @@ class UserService {
                 phone,
                 email,
                 created_at,
-                children(
+                children!children_users_id_fkey(
                     id,
                     name
                 )
@@ -141,7 +183,7 @@ class UserService {
                 address,
                 is_example_email,
                 is_whitout_nik,
-                children(
+                children!children_users_id_fkey(
                     id,
                     name,
                     birth,

@@ -237,9 +237,14 @@ class AuthViewModel(
             responseUser.onSuccess {
                 _registerState.value = UiState.Success("Buat Akun User Berhasil")
                 Log.d("CreateAccount", "Buat Akun user berhasil")
-            }.onFailure {
-                Log.e("CreateAccount", "Gagal Menyimpan Profile", it)
-                _registerState.value = UiState.Error("Gagal Membuat Akun User")
+            }.onFailure { error ->
+                Log.e(
+                    "CreateAccount",
+                    "Gagal membuat akun (${error.javaClass.simpleName})"
+                )
+                _registerState.value = UiState.Error(
+                    error.message ?: "Gagal membuat akun. Silakan coba lagi."
+                )
             }
         }
     }
