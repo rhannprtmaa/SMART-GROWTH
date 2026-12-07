@@ -4,22 +4,29 @@ Script ini mengimpor akun orang tua, data anak, dan riwayat pengukuran lama ke
 Supabase. Script ini **bukan** aplikasi Android dan hanya boleh dijalankan dari
 komputer lokal dengan service role key.
 
-Status: IMP-01, IMP-02, dan IMP-03 sudah diimplementasikan dan diuji lokal.
-Acceptance staging (IMP-01/IMP-04) belum dicentang karena staging Supabase dan
-CSV asli belum tersedia saat implementasi.
+Status: IMP-01 sampai IMP-05 sudah lulus di staging remote dan production.
+Production menerima sembilan migrasi dan koreksi identitas pada 6 Desember
+2026, lalu import live pada 7 Desember 2026: 23 parent baru, 26 anak baru,
+826 pengukuran, 0 gagal. Run kedua membuat 0 data baru. Total production:
+129 users, 135 anak, 832 pengukuran. Backup pre-import dan pasca-import sudah
+diuji restore. Password database production masih perlu direset lewat
+Supabase Dashboard; `ALTER ROLE` via SQL ditolak.
 
 ## Peringatan keamanan
 
-- `SUPABASE_SERVICE_ROLE_KEY` hanya boleh ada di `import_database/.env` lokal.
-  File `.env` sudah di-ignore dan tidak boleh di-commit.
+- `SUPABASE_SERVICE_ROLE_KEY` hanya boleh ada di `import_database/.env` atau
+  `import_database/.env.production` lokal. Keduanya sudah di-ignore dan tidak
+  boleh di-commit.
 - Jangan pernah menaruh service role key di aplikasi Android atau web.
 - Script tidak memakai password default dan tidak mencatat password di log.
 - Akun baru dibuat dengan password acak. Reset password sebelum akun dipakai
   (IMP-11/IMP-12).
 - Laporan import menyamarkan NIK, email, nama, dan nomor telepon, tetapi tetap
   dianggap data sensitif. Folder `reports/` di-ignore.
-- Import production diblokir kecuali `IMPORT_TARGET=production` dan
+- Import production diblokir kecuali target `production` dan
   `CONFIRM_PRODUCTION_IMPORT=YES`. Jalankan staging terlebih dahulu.
+- Kredensial production dipisahkan di `.env.production`. Script menolak target
+  production jika file itu belum ada.
 
 ## Prasyarat
 
@@ -36,15 +43,22 @@ npm ci
 Copy-Item .env.example .env
 # Isi SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY di .env
 
-# 1. Dry run: tidak menulis apa pun
+# 1. Dry run staging: tidak menulis apa pun
 npm run import:dry
 
 # 2. Baca laporan di reports/
-# 3. Import live setelah laporan dry run disetujui
+# 3. Import live staging setelah laporan dry run disetujui
 npm run import
 
-# 4. Jalankan lagi untuk membuktikan idempotensi
-npm run import
+# Production memakai file kredensial terpisah:
+#   Copy-Item .env.example .env.production
+#   # isi kredensial production dan CONFIRM_PRODUCTION_IMPORT=YES
+# Perkiraan merge production dibaca dari snapshot live:
+node scripts/preflight_production.js --csv data/import-data-byname.production.csv
+# Import live (hanya setelah preflight dan backup disetujui):
+node import.js --target production
+# Jalankan lagi untuk membuktikan idempotensi production:
+node import.js --target production
 ```
 
 Test otomatis:
@@ -125,6 +139,44 @@ anak** dan tidak menggagalkan batch.
 tanggal pengukuran dihitung dari `measured_at` atau `created_at` pada zona
 waktu WITA.
 
+### 3. Pembersihan roster
+
+Roster `data/import-data-byname.csv` adalah sumber identitas anak. Sebelum
+ekspor, jalankan pembersihan berbasis bukti:
+
+```powershell
+python scripts/clean_roster.py          # pratinjau + laporan
+python scripts/clean_roster.py --apply  # backup lalu ganti roster
+```
+
+Skrip hanya menerapkan perubahan yang sudah dikonfirmasi: perbaikan NIK 15
+digit, pengosongan NIK anak yang tidak dapat dipulihkan, pemisahan NIK orang
+tua yang dipakai dua rumah tangga, penyeragaman nama orang tua, koreksi dua
+tanggal lahir yang mustahil terhadap tanggal pengukuran, penggantian nama
+placeholder, dan penghapusan satu baris anak duplikat. File asli disimpan
+sebagai `import-data-byname.csv.bak-*`; laporan tersamarkan ditulis ke
+`reports/roster-cleanup-*.md`.
+
+### 4. Ekspor riwayat dari Excel Posyandu
+
+`scripts/export_measurements.py` menghasilkan `data/measurements.csv` dari
+workbook `data/source/posyandubontoulu2025.xlsx`. Skrip mencocokkan anak lewat
+NIK anak, lalu nama + tanggal lahir; hanya anak yang ada di roster yang
+diekspor. `MANUAL_MATCHES` menangani pasangan yang nama anak+orang tuanya sama
+tetapi tanggal lahir/ejaannya berbeda. Koreksi otomatis terbatas pada
+kesalahan satuan/kolom yang jelas (mis. gram vs kg atau BB/TB tertukar).
+Pengukuran yang jatuh sebelum tanggal lahir tidak diekspor. Nilai meragukan
+dibiarkan dan dicatat di `reports/excel-reconciliation-*.md`.
+
+```powershell
+python scripts/export_measurements.py
+npm run import:dry
+```
+
+Hasil roster bersih 4 Desember 2026: 131 anak, 126 orang tua, 826 pengukuran
+untuk 108 anak. Periksa ringkasan, bagian "Pengukuran sebelum tanggal lahir",
+dan "Nilai di luar rentang" pada laporan sebelum menjalankan import live.
+
 ## Aturan yang diterapkan
 
 | Aturan | Implementasi |
@@ -173,6 +225,24 @@ ada di database. Karena itu, tetap jalankan import live dua kali di staging.
 
 ## Verifikasi setelah import
 
+Untuk staging remote tanpa `psql` global, gunakan runner Node yang membaca
+`SUPABASE_DB_URL` dari `.env`:
+
+```powershell
+node scripts/db_query.js --file scripts/sql/verify_staging.sql
+node scripts/db_query.js "select count(*) from public.measurements;"
+```
+
+`scripts/sql/reset_staging.sql` mengosongkan data import dan akun auth staging
+agar bisa diimpor ulang dari nol. **Jangan jalankan terhadap production.**
+Jalankan hanya dengan `--write`:
+
+```powershell
+node scripts/db_query.js --write --file scripts/sql/reset_staging.sql
+```
+
+Query manual:
+
 ```sql
 -- Jumlah data
 select 'users' as tabel, count(*) from public.users
@@ -218,18 +288,38 @@ group by validation_status, verification_note;
 ## Runbook produksi (IMP-05)
 
 1. **Backup production** dan simpan di luar repository. Catat waktu backup.
-2. **Staging**: isi `.env` staging, jalankan `npm run import:dry`, review laporan.
-3. **Staging live**: `npm run import`, lalu jalankan lagi untuk membuktikan
-   tidak ada duplikat. Bandingkan jumlah data dengan sumber.
+2. **Staging**: jalankan `python scripts/clean_roster.py` (pratinjau), lalu
+   `python scripts/export_measurements.py`; isi `.env` staging dan jalankan
+   `npm run import:dry`, review laporan.
+3. **Staging live**: jika identitas orang tua/anak berubah, reset data staging
+   dengan `node scripts/db_query.js --write --file scripts/sql/reset_staging.sql`
+   lebih dulu. Jalankan `npm run import`, lalu jalankan lagi untuk membuktikan
+   tidak ada duplikat. Bandingkan jumlah data dengan sumber dan jalankan
+   `scripts/sql/verify_staging.sql`.
 4. **Perbaiki anomali** di CSV atau mapping, lalu ulangi dry-run/live staging.
-5. **Production dry-run**: set `IMPORT_TARGET=production`, `DRY_RUN=true`,
-   jalankan dan review laporan. Konfirmasi belum diperlukan karena tidak ada
-   penulisan data.
-6. **Production live**: set `DRY_RUN=false`,
-   `CONFIRM_PRODUCTION_IMPORT=YES`, jalankan `npm run import`.
+5. **Production dry-run**: isi `.env.production` dengan kredensial production,
+   lalu jalankan preflight yang membaca snapshot production:
+
+   ```powershell
+   node scripts/preflight_production.js --csv data/import-data-byname.production.csv
+   ```
+
+   Preflight memakai logika importer yang sama, tetapi mengisi `MemoryStore`
+   dari data production sehingga angka dibuat/dilewati adalah perkiraan merge
+   yang sebenarnya. **Jangan** memakai `node import.js --target production
+   --dry-run` untuk memperkirakan merge production: mode itu memakai
+   `MemoryStore` kosong dan akan melaporkan seluruh roster sebagai data baru.
+6. **Production live**: pastikan backup production sudah dibuat dan
+   `CONFIRM_PRODUCTION_IMPORT=YES` ada di `.env.production`, lalu jalankan
+   `node import.js --target production`. Script hanya memuat
+   `.env.production` untuk target production; key staging di `.env` tidak
+   dipakai sebagai fallback.
 7. **Verifikasi** dengan query di atas. Pastikan tidak ada anak tanpa orang tua,
-   pengukuran orphan, atau duplikat tanggal.
-8. **Reset password** akun hasil import sebelum uji lapangan.
+   pengukuran orphan, atau duplikat tanggal. Untuk production, jalankan
+   `node scripts/verify_production_state.js --post-import`.
+8. **Reset password** akun hasil import sebelum uji lapangan. Reset juga
+   password database production lewat Supabase Dashboard; `ALTER ROLE`
+   langsung ditolak Supabase hosted.
 9. **Rollback**: restore backup production. Import hanya menambah baris, tetapi
    penghapusan manual sebagian berisiko karena melibatkan `auth.users`,
    `users`, `children`, dan `measurements`. Restore backup adalah cara yang
@@ -245,6 +335,11 @@ group by validation_status, verification_note;
   `@bontoulu.com` tidak bisa menerima undangan.
 - Data antropometri di `children` tidak disalin ke `measurements`.
 - Import tidak membuat riwayat kehadiran atau tanggal posyandu.
+- Dua anak nyata di Excel (baris 5 dan 19) belum ada di roster sehingga tidak
+  diimpor; penambahannya menunggu konfirmasi pemilik data. Baris 130 juga
+  dilewati karena nama anak dan nama orang tua saling bertentangan.
+- Lembar `DESEMBER` (riwayat Desember 2024) belum diimpor; fokus import saat
+  ini Januari–November 2025.
 - Supabase Auth Admin API bisa terkena rate limit. Kecilkan
   `IMPORT_BATCH_SIZE` atau jalankan ulang bila perlu.
 

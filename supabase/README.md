@@ -8,7 +8,13 @@ Folder ini menyimpan baseline skema, migrasi, dan prosedur operasional database 
 - Baseline audit: [`../docs/SCHEMA.md`](../docs/SCHEMA.md)
 - Baseline DDL: [`schema.sql`](schema.sql) — dump otoritatif, termasuk grant
 - Backup terverifikasi: `backups/smart-growth-20261130.dump`
-- Migrasi tercatat di database: belum ada
+- Backup pre-migrasi: `backups/production-pre-migration-20261206150514-*.dump`
+- Backup pre-import: `backups/production-pre-import-live-20261206235920-*.dump`
+- Backup pasca-import: `backups/production-post-import-20261207000417-*.dump`
+- Migrasi tercatat di database: 9/9 pada 6 Desember 2026
+- Import data lama production: **selesai** 7 Desember 2026 — 129 users,
+  135 anak, 832 pengukuran
+- Rotasi password database production: **tertunda**, harus lewat Dashboard
 
 ## Struktur
 
@@ -179,7 +185,7 @@ Minimal sebelum rilis:
 - [x] Anon tidak bisa membaca tabel yang tidak seharusnya dan tidak bisa memanggil RPC.
 - [x] `service_role` tetap bisa import (bypass RLS).
 
-Semua item di atas lulus di staging lokal pada 1 Desember 2026. Production belum menerima migrasi. Uji dengan dua akun Parent berbeda dan satu akun Admin.
+Semua item di atas lulus di staging lokal pada 1 Desember 2026. Pada 6 Desember 2026 kesembilan migrasi dan koreksi identitas diterapkan ke production setelah backup dan uji restore; smoke test lulus pada salinan restore production. Uji aplikasi dengan dua akun Parent berbeda dan satu akun Admin tetap perlu setelah import.
 
 ## 8. Urutan migrasi yang direncanakan
 
@@ -223,3 +229,78 @@ Staging lokal dibuat dari backup production yang sudah diverifikasi:
 - User tanpa profil bisa insert profil sendiri sebagai `Parent`, tetapi tidak sebagai `Admin`.
 - Rollback mengembalikan policy baseline; setelah rollback, eskalasi role kembali terbuka.
 - Anon tidak melihat `users`, tetapi masih bisa menulis tabel resep karena RLS mati (BL-01).
+
+## 10. Status uji staging remote
+
+Project staging terpisah `pghgmwprzlqmtfysoomf` (Tokyo) diuji 4 Desember 2026.
+
+- Baseline `schema.sql` diterapkan ke project kosong. Karena dump `pg_dump`,
+  baris `\restrict`/`\unrestrict` dibuang, `CREATE SCHEMA public` diubah
+  menjadi `CREATE SCHEMA IF NOT EXISTS public`, dan
+  `ALTER DEFAULT PRIVILEGES FOR ROLE supabase_admin` dilewati karena role
+  `postgres` tidak berwenang.
+- Sembilan migrasi diterapkan dengan
+  `npx supabase db push --remote="$env:SUPABASE_DB_URL?sslmode=require" --skip-vault --yes`.
+  `sslmode=require` wajib untuk session pooler.
+- `posyandu_smoke.sql`: 37 PASS, 0 FAIL.
+- `web_contract.sql`: 5 PASS, 0 FAIL.
+- Roster dibersihkan dengan `import_database/scripts/clean_roster.py`: empat
+  NIK orang tua 15 digit diperbaiki, satu NIK anak 10 digit dikosongkan, satu
+  NIK orang tua duplikat dipisah, nama orang tua diseragamkan, dua tanggal
+  lahir mustahil dikoreksi, satu nama placeholder diganti, dan satu baris anak
+  duplikat dihapus. Roster final: 131 anak, 126 orang tua.
+- `export_measurements.py` menambahkan 22 pasangan manual anak+nama orang tua
+  yang tanggal lahir/ejaannya berbeda, tanpa mengubah tanggal lahir roster.
+  Delapan pengukuran yang jatuh sebelum tanggal lahir dilewati.
+- Import live pertama setelah reset: 126 parent, 131 anak, 826 pengukuran,
+  0 gagal, 0 item review.
+- Import live kedua: 0 dibuat, 126 parent dilewati, 131 anak dilewati,
+  826 pengukuran sudah ada, 0 duplikat, 0 gagal.
+- Integritas: 0 orphan, 0 duplikat, 0 nilai di luar rentang, 0 pengukuran
+  sebelum tanggal lahir; 130/131 anak punya NIK 16 digit (1 NIK sumber hanya
+  10 digit dan dikosongkan); 73/126 orang tua punya NIK 16 digit, sisanya
+  kosong; semua anak `verified`; semua pengukuran `source='migration'`.
+- RLS uji data asli setelah pemisahan orang tua: orang tua AQILA melihat 1 anak
+  dan 10 pengukuran, orang tua RIMA melihat 1 anak dan 10 pengukuran, 0 baris
+  anak/pengukuran milik keluarga lain.
+- 36 baris Excel tidak cocok dengan roster dan tidak diimpor: 15 Lulus,
+  3 TIDAK SPM, 3 pindah, 1 Matana, 4 Ganda, dan 10 baris lain (termasuk dua
+  anak nyata yang belum ada di roster dan satu nama yang bentrok).
+- `posyandu_dates` dan `attendance_items` kosong karena import tidak membuat
+  riwayat kehadiran.
+
+## 11. Production — 6 Desember 2026
+
+- Backup pre-migrasi dan pre-import dibuat dengan `pg_dump` 17.11, disertai
+  manifest SHA-256. Backup pre-migrasi diuji restore ke PostgreSQL lokal,
+  lalu kesembilan migrasi, koreksi identitas, dan smoke test dijalankan pada
+  salinan tersebut sebelum production disentuh.
+- Backup pre-import juga diuji restore dan menghasilkan 106 users, 109 anak,
+  6 pengukuran, serta 109 anak `verified`.
+- Migrasi `202611300001`–`202611300009` diterapkan ke production dan tercatat
+  9/9 di `supabase_migrations.schema_migrations`.
+- Delapan koreksi identitas diterapkan: empat NIK orang tua menjadi 16 digit,
+  tanggal lahir anak 398, nama anak 219 dan 303, serta NIK anak 264
+  dikosongkan.
+- Verifikasi read-only production: 106 users, 109 anak `verified`, 6
+  pengukuran `source='migration'`, 0 duplikat tanggal, 0 orphan, timezone
+  `Asia/Makassar`, 21 policy, 14 RPC, dan constraint unik pengukuran/daftar
+  hadir aktif.
+- Preflight merge production: 23 orang tua baru, 103 dilewati; 26 anak baru,
+  104 dilewati, 1 review RIMA; 826 pengukuran baru. Hasil import live persis
+  sama: 23 parent, 26 anak, 826 pengukuran, 0 gagal.
+- Satu-satunya review adalah baris RIMA: NIK anak sudah dipakai anak 284.
+  Import melewati baris itu; SQL pasca-import memindahkan anak 284 ke orang
+  tua baru `rinaldi.irmawati@bontoulu.com`, sementara anak AQILA tetap di
+  keluarga lama.
+- Import kedua pada 7 Desember 2026 membuat 0 parent, 0 anak, dan 0
+  pengukuran baru. Total tetap 129 users, 135 anak, 832 pengukuran.
+- Verifikasi pasca-import 32/32 PASS: 0 duplikat, 0 orphan, semua anak
+  `verified`, 109 catatan `migrasi`, 26 catatan `import`, timezone WITA,
+  RLS/RPC aktif, dan pemisahan RIMA benar.
+- Backup pasca-import 129/135/832 diuji restore ke PostgreSQL lokal dan
+  menghasilkan hitungan yang sama.
+- Password database production masih perlu direset melalui Supabase
+  Dashboard. `ALTER ROLE postgres` lewat SQL ditolak Supabase
+  (`permission denied to alter role`), jadi rotasi tidak bisa dilakukan dari
+  script lokal.

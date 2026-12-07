@@ -101,11 +101,48 @@ tetapi belum dirilis ke Play Store.
   undangan; tidak ada password default dan password tidak ditulis ke log.
 - Laporan JSON/Markdown menyamarkan NIK, email, nama, dan telepon.
 - Import production diblokir tanpa `CONFIRM_PRODUCTION_IMPORT=YES`; dry-run
-  production tetap diizinkan.
+  production tetap diizinkan. Kredensial production dipisahkan di
+  `.env.production` dan dipilih lewat `node import.js --target production`.
+  Target production hanya memuat `.env.production`; key/URL staging di `.env`
+  tidak dipakai sebagai fallback.
+- `scripts/preflight_production.js` membaca snapshot production dan
+  mensimulasikan merge dengan logika importer yang sama, sehingga angka
+  dibuat/dilewati sebelum import sesuai kondisi live. `import.js --dry-run`
+  tetap memakai `MemoryStore` kosong dan tidak dipakai untuk memperkirakan
+  merge production.
+- `scripts/backup_production.js`, `scripts/verify_backup_local.js`,
+  `scripts/check_production_credentials.js`, dan
+  `scripts/verify_production_state.js` mendukung backup, uji restore,
+  pemeriksaan kredensial, serta verifikasi pre/post-import tanpa mencetak
+  rahasia atau PII.
+- Production `zkxrfgbospnavtodhsjv` menerima 9/9 migrasi dan 8 koreksi
+  identitas pada 6 Desember 2026. Backup pre-migrasi dan pre-import diuji
+  restore. Import live pada 7 Desember 2026 membuat 23 parent, 26 anak, dan
+  826 pengukuran, 0 gagal; run kedua membuat 0 data baru. Total production:
+  129 users, 135 anak `verified`, 832 pengukuran. Anak RIMA 284 dipindahkan
+  ke keluarga `rinaldi.irmawati@bontoulu.com`. Verifikasi pasca-import
+  32/32 PASS dan backup pasca-import lulus restore.
 - `import_database/README.md` memuat mapping CSV, perintah dry-run/live,
-  query verifikasi, runbook staging/production, dan rollback.
+  query verifikasi, runbook staging/production, peringatan preflight
+  production, dan rollback.
 - 17 test Node lokal mencakup dry-run, idempotensi, dedupe pengukuran,
   fallback tanggal, isolasi baris invalid, masking laporan, dan exit code.
+- Ekspor riwayat pengukuran dari workbook Posyandu
+  (`scripts/export_measurements.py`) mencocokkan NIK/nama+tanggal lahir,
+  menambahkan 22 pasangan manual nama anak+orang tua saat tanggal lahir atau
+  ejaan berbeda, mengoreksi satuan atau kolom yang jelas tertukar, dan
+  menghasilkan laporan rekonsiliasi tersamarkan.
+- `scripts/clean_roster.py` membersihkan roster dengan perubahan eksplisit:
+  empat NIK orang tua 15 digit diperbaiki, satu NIK anak 10 digit dikosongkan,
+  satu NIK orang tua duplikat dipisah, dua tanggal lahir mustahil dikoreksi,
+  satu nama placeholder diganti, satu nama orang tua diseragamkan, dan satu
+  baris anak duplikat dihapus. Semua perubahan masuk laporan tersamarkan.
+- `scripts/db_query.js` dan SQL reset/verifikasi dipakai untuk mengulang import
+  staging dari nol dan memeriksa integritas tanpa `psql` global.
+- Staging remote `pghgmwprzlqmtfysoomf` lulus 37 smoke test, 5 web contract,
+  dan import live dua kali setelah reset: 126 parent, 131 anak, 826 pengukuran,
+  0 duplikat, 0 orphan, 0 nilai di luar rentang. Tujuh item review NIK roster
+  sudah diselesaikan; 36 baris Excel di luar roster didokumentasikan.
 
 ### Database
 
@@ -119,6 +156,9 @@ tetapi belum dirilis ke Play Store.
 - Grant tulis langsung pada `measurements` dipertahankan untuk kompatibilitas
   dashboard web lama; Android tetap memakai RPC.
 - Pengukuran lama tetap tersedia sebagai riwayat dengan `source = 'migration'`.
+- Migrasi production diterapkan 6 Desember 2026 dan tercatat 9/9 di
+  `supabase_migrations.schema_migrations`; 109 anak lama menjadi `verified`
+  dengan catatan `migrasi`, 6 pengukuran lama tetap utuh, dan RLS/RPC aktif.
 
 ### Dokumen
 
@@ -133,16 +173,18 @@ tetapi belum dirilis ke Play Store.
 
 ### Diketahui belum selesai
 
-- Import data asli di staging belum dijalankan karena CSV sumber dan project
-  Supabase staging belum tersedia. Acceptance IMP-01/IMP-04 menunggu keduanya.
+- Import data asli sudah lulus di staging remote dan production. Import
+  production selesai 7 Desember 2026; lihat ringkasan di bagian Import data
+  lama.
+- Password database production perlu direset melalui Supabase Dashboard.
+  `ALTER ROLE postgres` lewat SQL ditolak (`permission denied to alter role`),
+  jadi rotasi tidak dapat dilakukan dari script lokal.
 - Verifikasi dashboard dan ekspor web belum dapat diselesaikan penuh karena
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.
 - RLS tabel resep masih ditunda sebagai `BL-01`.
 - Uji UI Compose sudah berjalan di emulator API 36 (38 test); baseline
   screenshot before/after belum dibuat.
-- Migrasi production belum dijalankan; migrasi harus lulus staging terlebih
-  dahulu.
 
 ## Riwayat rilis sebelumnya
 

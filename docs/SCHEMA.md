@@ -16,9 +16,9 @@ Dokumen ini mencatat kondisi **skema live** Supabase saat audit FND-01. Dokumen 
 | Timezone database | **UTC** (belum WITA) |
 | Schema yang diaudit | `public` |
 | Jumlah tabel | 11 |
-| Migrasi tercatat | Tidak ada |
+| Migrasi tercatat saat audit | Tidak ada (9 migrasi per 6 Desember 2026) |
 
-> **Status 1 Desember 2026:** bagian 1–9 adalah snapshot live saat audit. Migrasi DB-01 sampai DB-06 sudah diterapkan dan diuji di staging lokal, tetapi **belum dijalankan ke production**. Ringkasan status ada di [bagian 12](#12-status-migrasi-staging-1-desember-2026).
+> **Status 7 Desember 2026:** bagian 1–9 adalah snapshot live saat audit 30 November 2026. Sembilan migrasi sudah diterapkan ke production pada 6 Desember 2026 dan import data lama selesai 7 Desember 2026. Ringkasan staging ada di [bagian 12](#12-status-migrasi-staging-1-desember-2026); ringkasan production ada di [bagian 12.9](#129-production-6-desember-2026).
 
 ## 1. Ringkasan tabel
 
@@ -176,7 +176,7 @@ Constraint utama:
 
 ## 5. Index
 
-Tabel berikut mencakup index yang ditambahkan migrasi DB-01 sampai DB-05 (belum dijalankan ke production):
+Tabel berikut mencakup index yang ditambahkan migrasi DB-01 sampai DB-05 (sudah diterapkan ke production pada 6 Desember 2026):
 
 | Tabel | Index |
 |---|---|
@@ -413,7 +413,7 @@ Catatan: dump `pg_dump` 17.12 memakai `\restrict`/`\unrestrict`. Gunakan `psql`/
 
 ## 12. Status migrasi staging (1 Desember 2026)
 
-Production belum menerima DDL apa pun. Semua migrasi berikut sudah diterapkan dan diuji di staging lokal `smart_growth_staging` (PostgreSQL 17.12, port 55432) yang direstore dari backup production.
+Production menerima kesembilan migrasi pada 6 Desember 2026 setelah backup dan uji restore. Sebelum itu, semua migrasi diuji di staging lokal `smart_growth_staging` (PostgreSQL 17.12, port 55432) yang direstore dari backup production. Tabel di bawah merangkum bukti uji staging; hasil production ada di bagian 12.9.
 
 | Migrasi | Task | Status | Bukti uji |
 |---|---|---|---|
@@ -584,3 +584,15 @@ Catatan:
 - Grant tulis langsung `measurements` tetap ada agar web lama berjalan; pencabutan menunggu web beralih ke RPC.
 - Verifikasi aplikasi web (render dashboard, file ekspor, login) belum dijalankan karena source web tidak ada di repo.
 - Detail dan checklist ada di `docs/WEB-CONTRACT.md`; tes otomatis di `supabase/tests/web_contract.sql`.
+
+### 12.9 Production 6 Desember 2026
+
+- Backup pre-migrasi dan pre-import dibuat dengan `pg_dump` 17.11 dan diuji restore ke PostgreSQL lokal sebelum production disentuh.
+- Kesembilan migrasi diterapkan dan tercatat 9/9 di `supabase_migrations.schema_migrations`.
+- 109 anak lama menjadi `verified` dengan catatan `migrasi`; 6 pengukuran lama tetap utuh dengan `source = 'migration'`.
+- Delapan koreksi identitas diterapkan: empat NIK orang tua menjadi 16 digit, tanggal lahir anak 398, nama anak 219 dan 303, serta NIK anak 264 dikosongkan.
+- Import live 7 Desember 2026: 23 parent baru, 26 anak baru, 826 pengukuran, 0 gagal. Baris RIMA dilewati karena NIK sudah dipakai anak 284; SQL pasca-import memindahkan anak 284 ke keluarga `rinaldi.irmawati@bontoulu.com`.
+- Total production setelah import: 129 users, 135 anak `verified` (109 catatan `migrasi`, 26 `import`), 832 pengukuran. Import kedua membuat 0 data baru.
+- Verifikasi pasca-import 32/32 PASS: 0 duplikat, 0 orphan, timezone `Asia/Makassar`, RLS/RPC aktif, dan pemisahan RIMA benar.
+- Backup pasca-import 129/135/832 juga lulus restore.
+- Password database production masih perlu direset melalui Supabase Dashboard; `ALTER ROLE postgres` lewat SQL ditolak Supabase hosted.

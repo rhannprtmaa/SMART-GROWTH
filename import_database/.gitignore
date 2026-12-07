@@ -1,4 +1,6 @@
 /.env
+/.env.production
 /node_modules
 /data
 /reports
+__pycache__/

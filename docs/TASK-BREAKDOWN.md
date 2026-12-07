@@ -138,9 +138,9 @@ Sebuah task dianggap selesai jika:
 
 **Exit criteria:**
 
-- [ ] Import akun, anak, dan pengukuran selesai di staging.
-- [ ] Import ulang tidak membuat duplikat.
-- [ ] Laporan import direview.
+- [x] Import akun, anak, dan pengukuran selesai di staging.
+- [x] Import ulang tidak membuat duplikat.
+- [x] Laporan import direview.
 - [ ] AC-01..AC-27 lulus.
 - [ ] Dashboard/ekspor web tidak rusak.
 - [ ] Release build siap distribusi.
@@ -936,13 +936,17 @@ Sebuah task dianggap selesai jika:
   - Pengukuran `source = 'migration'`, `measure_date` WITA.
   - Batch dan error collection.
 - **Acceptance:**
-  - [ ] Import berjalan di staging.
+  - [x] Import berjalan di staging.
   - [x] Tidak ada password di log.
   - [x] Anak verified.
   - [x] Pengukuran punya `measure_date`.
   - [x] Script berhenti dengan kode error jika ada kegagalan kritis.
-- **Status implementasi:** kode, CLI dry-run, laporan, dan test lokal selesai.
-  Acceptance staging menunggu CSV asli dan project Supabase staging.
+- **Status implementasi:** staging remote `pghgmwprzlqmtfysoomf` (Tokyo)
+  berhasil pada 4 Desember 2026: 126 parent, 131 anak, 826 pengukuran,
+  0 gagal. Tujuh item review NIK roster sudah diselesaikan lewat pembersihan
+  roster dan pencocokan manual Excel. Production `zkxrfgbospnavtodhsjv`
+  berhasil pada 7 Desember 2026: 23 parent baru, 26 anak baru, 826 pengukuran,
+  0 gagal; akun baru memakai password acak dan tidak ada password di laporan.
 
 ### IMP-02 — Mapping CSV dan laporan dry-run
 
@@ -959,8 +963,11 @@ Sebuah task dianggap selesai jika:
   - [x] Dry-run tidak menulis data.
   - [x] Laporan bisa dibaca non-teknis.
   - [x] Data invalid tidak menggagalkan seluruh batch.
-- **Status implementasi:** selesai dan diuji lokal; menunggu review laporan
-  dengan CSV asli di staging.
+- **Status implementasi:** selesai dan diuji dengan CSV asli. Dry-run akhir
+  4 Desember 2026 bersih: 126 parent, 131 anak, 826 pengukuran; 0 gagal,
+  0 duplikat, 0 orphan, 0 nilai di luar rentang, 0 item review. Tiga puluh
+  enam baris Excel yang tidak cocok didokumentasikan (15 Lulus, 3 TIDAK SPM,
+  3 pindah, 1 Matana, 4 Ganda, 10 lainnya) dan tidak dipaksakan masuk roster.
 
 ### IMP-03 — Idempotensi dan uji import ulang
 
@@ -977,8 +984,12 @@ Sebuah task dianggap selesai jika:
   - [x] Run kedua tidak menambah data.
   - [x] Laporan menunjukkan jumlah dilewati.
   - [x] Tidak ada duplikat.
-- **Status implementasi:** diuji dengan store in-memory; run dua kali di
-  staging belum dilakukan.
+- **Status implementasi:** diuji di staging remote. Run kedua: 0 dibuat,
+  126 parent dilewati, 131 anak dilewati, 826 pengukuran sudah ada,
+  0 duplikat, 0 gagal. Satu run sempat gagal di pembacaan total akhir karena
+  gangguan jaringan; run berikutnya lulus tanpa menambah data. Idempotensi
+  production juga lulus pada 7 Desember 2026: run kedua 0 parent, 0 anak,
+  0 pengukuran baru; total tetap 129/135/832.
 
 ### IMP-04 — Import staging dan perbaikan anomali
 
@@ -991,10 +1002,18 @@ Sebuah task dianggap selesai jika:
   - Review anak tanpa Parent, NIK duplikat, tanggal tidak valid, nilai ekstrem.
   - Perbaiki mapping atau data sumber.
 - **Acceptance:**
-  - [ ] Semua anak punya Parent.
-  - [ ] Tidak ada pengukuran orphan.
-  - [ ] Anomali terdokumentasi dan disetujui.
-  - [ ] Jumlah data sesuai sumber.
+  - [x] Semua anak punya Parent.
+  - [x] Tidak ada pengukuran orphan.
+  - [x] Anomali terdokumentasi dan disetujui.
+  - [x] Jumlah data sesuai sumber.
+- **Status implementasi:** staging remote lulus setelah reset dan import ulang:
+  126 parent, 131 anak `verified`, 826 pengukuran `migration`; 0 orphan,
+  0 duplikat, 0 nilai di luar rentang, 0 pengukuran sebelum tanggal lahir.
+  Tujuh anomali NIK sudah diputuskan; 36 baris Excel di luar roster
+  didokumentasikan dan tidak diimpor. Production lulus pada 7 Desember 2026:
+  129 users, 135 anak `verified` (109 catatan `migrasi`, 26 `import`),
+  832 pengukuran, 0 orphan/duplikat; anak RIMA 284 dipindahkan ke keluarga
+  `rinaldi.irmawati@bontoulu.com`.
 
 ### IMP-05 — Runbook import produksi
 
@@ -1009,9 +1028,15 @@ Sebuah task dianggap selesai jika:
   - Rollback.
   - Kontak penanggung jawab.
 - **Acceptance:**
-  - [ ] Runbook bisa diikuti orang lain.
-  - [ ] Query verifikasi tersedia.
-  - [ ] Rollback diuji di staging.
+  - [x] Runbook bisa diikuti orang lain.
+  - [x] Query verifikasi tersedia.
+  - [x] Rollback diuji di staging.
+- **Status implementasi:** runbook tersedia; rollback/restore sudah diuji di
+  PostgreSQL lokal dari snapshot production. Import production dijalankan
+  7 Desember 2026 setelah backup pre-import yang juga diuji restore:
+  23 parent baru, 26 anak baru, 826 pengukuran, 0 gagal. Run kedua 0 data
+  baru. Verifikasi pasca-import 32/32 PASS; backup pasca-import 129/135/832
+  juga lulus restore.
 
 ---
 
@@ -1224,10 +1249,11 @@ Sebuah task dianggap selesai jika:
 
 ## 8. Release Checklist
 
-- [ ] Semua migrasi diterapkan di staging.
-- [ ] Backup produksi dibuat.
-- [ ] RLS test lulus.
-- [ ] Import staging selesai dan disetujui.
+- [x] Semua migrasi diterapkan di staging.
+- [x] Backup produksi dibuat.
+- [x] RLS test lulus.
+- [x] Import staging selesai dan disetujui.
+- [x] Migrasi dan import production selesai (7 Desember 2026).
 - [ ] AC-01..AC-27 lulus.
 - [ ] Web dashboard/ekspor lulus.
 - [ ] Tidak ada password/token di log.
