@@ -29,10 +29,10 @@ melanjutkan tanpa membaca seluruh riwayat percakapan.
 | Backup & uji restore | ✅ Pre-migrasi, pre-import, pasca-import |
 | Verifikasi production | ✅ 32/32 PASS |
 | Dokumentasi | ✅ Diperbarui dan di-commit |
-| Fitur Ubah Password | ✅ Selesai; layar wajib ganti password siap |
-| Aktivasi 23 parent baru | ✅ Password acak terpasang; mode bersama siap |
+| Fitur Ubah Password | ✅ Selesai; layar wajib ganti password aktif |
+| Aktivasi 23 parent baru | ✅ Password bersama + flag wajib ganti terpasang |
 | Audit 23 auth tanpa profil | ✅ Laporan tersedia, penghapusan menunggu keputusan |
-| Distribusi kredensial parent | ⚠️ Belum — menunggu password bersama pilihan user |
+| Distribusi kredensial parent | ⚠️ Belum — lembar distribusi siap di `reports/` |
 | Rotasi password DB | ✅ Selesai dan terverifikasi |
 | QA & rilis Android | ⏳ Belum |
 | Backlog eksternal | ⏳ Tertahan |
@@ -186,6 +186,15 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - Unit test `AuthMetadataTest` mencakup flag true, false, metadata tanpa flag,
   dan metadata null. Build debug dan unit test dijalankan ulang setelah
   perubahan.
+- Aktivasi live dijalankan 7 Desember 2026: **23/23 berhasil, 0 gagal**.
+  Verifikasi read-only: 23 target, 23 flag `must_change_password=true`,
+  0 pernah login, dan 0 flag di luar target. `verify_production_state.js`
+  tetap 32/32 PASS; `check_production_credentials.js` 8/8 PASS.
+- Laporan aktivasi:
+  `reports/parent-activation-20261207054805.md`, lembar distribusi
+  `reports/parent-activation-20261207054805-distribution.csv`, dan file
+  password bersama `reports/parent-activation-20261207054805-shared-password.txt`
+  (gitignored).
 
 ## 4. State production saat ini
 
@@ -194,8 +203,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 | `public.users` | 129 |
 | `auth.users` | 152 |
 | Auth tanpa profil | 23 |
-| Parent baru diaktivasi | 23 (password sementara acak) |
-| Flag `must_change_password` | 0 (menunggu aktivasi mode bersama) |
+| Parent baru diaktivasi | 23 (satu password sementara bersama) |
+| Flag `must_change_password` | 23 |
 | Parent baru pernah login | 0 |
 | `children` | 135 |
 | Anak `verified` | 135 |
@@ -224,8 +233,13 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - `import_database/reports/parent-activation-20261207004728.md` (dry-run)
 - `import_database/reports/parent-activation-20261207004802.md` (live)
 - `import_database/reports/parent-activation-20261207053919.md` (dry-run mode bersama)
+- `import_database/reports/parent-activation-20261207054805.md` (live mode bersama)
+- `import_database/reports/parent-activation-20261207054805-distribution.csv`
+- `import_database/reports/parent-activation-20261207054805-shared-password.txt`
+  (password bersama, gitignored, jangan dibuka di chat)
+- `import_database/reports/parent-activation-verify-20261207054942.md`
 - `import_database/reports/parent-activation-20261207004755-credentials.csv`
-  (password sementara, gitignored, jangan dibuka di chat)
+  (password acak lama yang sudah tidak berlaku, gitignored)
 
 ### Script
 
@@ -280,20 +294,16 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 
 ## 7. Belum selesai / blocker
 
-1. **Aktivasi mode password bersama**
-   - Script `activate_parents.js --shared` dan layar wajib ganti password sudah
-     siap, tetapi `PARENT_SHARED_TEMP_PASSWORD` belum diisi di
-     `import_database/.env.production`.
-   - Isi password pilihan user langsung di file gitignored; jangan kirim ke
-     chat.
-   - Jalankan dry-run `--shared --force`, lalu `--confirm --force` hanya
-     setelah APK dengan fitur wajib ganti password terpasang.
-   - Verifikasi 23 akun berflag `must_change_password=true`, belum pernah
-     login, dan data 129/135/832 tidak berubah.
-
-2. **Distribusi kredensial 23 parent baru**
-   - Mode bersama menghasilkan lembar distribusi 23 baris dan file password
-     terpisah di `import_database/reports/` (gitignored).
+1. **Distribusi kredensial 23 parent baru**
+   - Aktivasi selesai 7 Desember 2026: 23/23 berflag
+     `must_change_password=true`, 0 pernah login.
+   - Lembar distribusi:
+     `import_database/reports/parent-activation-20261207054805-distribution.csv`.
+   - Password bersama:
+     `import_database/reports/parent-activation-20261207054805-shared-password.txt`
+     (gitignored).
+   - Pasang APK terbaru yang memuat layar wajib ganti password sebelum
+     kredensial dibagikan.
    - Semua 23 memakai email turunan `@bontoulu.com`; link reset/undangan
      lewat email **tidak akan terkirim**.
    - Login via username tetap bisa karena aplikasi otomatis menambahkan
@@ -304,54 +314,48 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
      memakai email placeholder, jadi reset mandiri hanya tersedia lewat menu
      Ubah Password setelah login.
 
-3. **Keputusan 23 auth user tanpa profil**
+2. **Keputusan 23 auth user tanpa profil**
    - Audit selesai: 14 `@example.com` (0 login) dan 9 `@gmail.com`
      (4 pernah login).
    - Jangan hapus sebelum pemilik data memutuskan; akun Gmail yang pernah
      login bisa milik pengguna nyata.
    - Laporan: `import_database/reports/orphan-auth-20261207004717.md`.
 
-4. **QA dan rilis Android**
+3. **QA dan rilis Android**
    - AC-01..AC-27 belum dijalankan penuh.
    - Screenshot before/after belum dibuat; emulator `medium_phone` masih mati.
    - `versionCode`/`versionName` belum dinaikkan.
    - Release build bertanda tangan belum dibuat.
    - Runbook kader dan kontak bantuan belum final.
 
-5. **Backlog eksternal**
+4. **Backlog eksternal**
    - `BL-01` RLS tabel resep masih terbuka sebelum rilis publik.
    - `BL-02` verifikasi register/update backend tertahan karena source backend tidak ada.
    - `DB-10` acceptance dashboard/ekspor web tertahan karena source web admin tidak ada.
 
-6. **Baris data tertunda**
+5. **Baris data tertunda**
    - Excel baris 5, 19, 130 menunggu konfirmasi pemilik.
    - Lembar `DESEMBER` 2024 belum diimpor.
 
 ## 8. Rekomendasi urutan berikutnya
 
-1. **Aktivasi wajib ganti password**
-   - Isi `PARENT_SHARED_TEMP_PASSWORD` di `import_database/.env.production`.
+1. **Distribusi dan uji akun**
    - Pasang APK terbaru yang memuat layar wajib ganti password.
-   - Jalankan `node scripts/activate_parents.js --shared --force` (dry-run),
-     lalu `--confirm --force`.
-   - Verifikasi 23 akun berflag `must_change_password=true` dan belum login.
-
-2. **Distribusi dan uji akun**
    - Bagikan username dan satu password sementara lewat kader/WhatsApp.
    - Minta parent login; aplikasi langsung membuka layar buat password baru.
    - Verifikasi tidak ada akun yang gagal login; hapus file kredensial setelah
      distribusi.
    - Putuskan 23 auth tanpa profil bersama pemilik data.
 
-3. **Uji lapangan**
+2. **Uji lapangan**
    - Satu Posyandu: login parent, daftar hadir, validasi anak, ukur, lihat riwayat.
    - Ambil screenshot before/after.
 
-4. **Persiapan rilis**
+3. **Persiapan rilis**
    - Jalankan release checklist.
    - Naikkan versi, build signed release, finalkan runbook dan kontak.
 
-5. **Backlog eksternal**
+4. **Backlog eksternal**
    - BL-01 sebelum publik.
    - BL-02 dan DB-10 setelah source tersedia.
 
@@ -365,9 +369,8 @@ Commit `0e5caab` berisi 24 file, 6.019 insertions, 55 deletions.
 - Test: `cd import_database && npm test`.
 - Verifikasi: `node scripts/verify_production_state.js --post-import`.
 - Cek kredensial: `node scripts/check_production_credentials.js`.
-- Aktivasi parent: `node scripts/activate_parents.js` (dry-run), lalu
-  `--confirm`; mode bersama: `--shared --force` lalu `--confirm --force`.
-  Kredensial hanya di `reports/`.
+- Aktivasi parent: sudah dijalankan 7 Desember 2026 mode bersama. Verifikasi:
+  `node scripts/verify_parent_activation.js --expect-total=23 --expect-flagged=23 --expect-flagged-outside=0`.
 - Audit auth tanpa profil: `node scripts/audit_orphan_auth.js`.
 - Backup dan report bersifat gitignored; jangan commit.
 - `.idea/deploymentTargetSelector.xml` adalah perubahan lokal yang tidak terkait.

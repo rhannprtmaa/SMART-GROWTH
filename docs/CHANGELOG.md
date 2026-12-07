@@ -135,10 +135,12 @@ tetapi belum dirilis ke Play Store.
   di aplikasi dipakai untuk mengganti password setelah login pertama. Mode
   `--shared` memakai satu password dari `PARENT_SHARED_TEMP_PASSWORD`,
   memasang metadata `must_change_password=true`, dan menghasilkan lembar
-  distribusi 23 baris tanpa mencetak password ke console.
+  distribusi 23 baris tanpa mencetak password ke console. Aktivasi live
+  7 Desember 2026 berhasil 23/23; verifikasi menunjukkan 23 flag aktif,
+  0 login, dan 0 flag di luar target.
 - `scripts/verify_parent_activation.js` memeriksa secara read-only jumlah
-  target, akun berflag `must_change_password`, dan status pernah login, lalu
-  menulis laporan tersamarkan ke `reports/`.
+  target, akun berflag `must_change_password`, status pernah login, dan akun
+  berflag di luar target, lalu menulis laporan tersamarkan ke `reports/`.
 - Production `zkxrfgbospnavtodhsjv` menerima 9/9 migrasi dan 8 koreksi
   identitas pada 6 Desember 2026. Backup pre-migrasi dan pre-import diuji
   restore. Import live pada 7 Desember 2026 membuat 23 parent, 26 anak, dan

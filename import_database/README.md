@@ -390,7 +390,7 @@ Verifikasi setelah aktivasi (read-only):
 
 ```powershell
 # Segera setelah aktivasi: 23 target, 23 berflag, belum ada yang login.
-node scripts/verify_parent_activation.js --expect-total=23 --expect-flagged=23 --expect-logged-in=0
+node scripts/verify_parent_activation.js --expect-total=23 --expect-flagged=23 --expect-logged-in=0 --expect-flagged-outside=0
 
 # Setelah distribusi: pantau jumlah yang sudah pernah login tanpa ekspektasi tetap.
 node scripts/verify_parent_activation.js

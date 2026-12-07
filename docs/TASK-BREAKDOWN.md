@@ -1088,11 +1088,14 @@ Sebuah task dianggap selesai jika:
   - [x] Audit auth tanpa profil tersedia.
   - [x] Mode `--shared` memasang flag wajib ganti password.
   - [x] Dry-run mode bersama menargetkan 23 parent.
+  - [x] Aktivasi mode bersama 23/23 berhasil dan flag aktif.
+  - [x] Verifikasi tidak ada flag di luar 23 target.
 - **Status implementasi:** 23 parent diaktivasi 7 Desember 2026 dengan
-  password acak, 0 gagal. Mode password bersama sudah siap dan menunggu
-  password pilihan user di `.env.production`. Audit menemukan 23 auth tanpa
-  profil: 14 `@example.com` (0 login) dan 9 `@gmail.com` (4 login); belum
-  dihapus karena menunggu keputusan pemilik.
+  password acak, lalu diaktivasi ulang dengan satu password bersama dan flag
+  `must_change_password=true`; 23/23 berhasil, 0 gagal, 0 pernah login, dan
+  0 flag di luar target. Audit menemukan 23 auth tanpa profil: 14
+  `@example.com` (0 login) dan 9 `@gmail.com` (4 login); belum dihapus karena
+  menunggu keputusan pemilik.
 
 ---
 
