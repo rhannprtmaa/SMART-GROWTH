@@ -17,14 +17,20 @@ Keamanan:
 Deploy staging:
 
 ```text
-npx supabase functions deploy create-parent --project-ref pghgmwprzlqmtfysoomf
+npx --yes supabase@latest functions deploy create-parent --remote=pghgmwprzlqmtfysoomf --use-api
 ```
 
 Deploy production setelah staging lulus:
 
 ```text
-npx supabase functions deploy create-parent --project-ref zkxrfgbospnavtodhsjv
+npx --yes supabase@latest functions deploy create-parent --remote=zkxrfgbospnavtodhsjv --use-api
 ```
+
+Catatan:
+
+- `--use-api` membundel function di server Supabase, jadi tidak perlu Docker di komputer.
+- Flag lama `--project-ref` sudah deprecated; gunakan `--remote=<ref>`.
+- Function aktif dengan `verify_jwt=true`; JWT tetap diverifikasi di dalam function.
 
 Supabase menyediakan `SUPABASE_URL`, `SUPABASE_ANON_KEY`, dan
 `SUPABASE_SERVICE_ROLE_KEY` sebagai environment function. Jangan menaruh
