@@ -51,6 +51,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.R
+import id.co.raihan.smartgrowth.data.health.HazAssessment
+import id.co.raihan.smartgrowth.data.health.assessHaz
 import id.co.raihan.smartgrowth.data.model.AgeResult
 import id.co.raihan.smartgrowth.data.model.AllRecipes
 import id.co.raihan.smartgrowth.data.model.ChartType
@@ -63,8 +65,10 @@ import id.co.raihan.smartgrowth.ui.components.AiRecommendationText
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.BasicLineChart
 import id.co.raihan.smartgrowth.ui.components.DetailItemCard
+import id.co.raihan.smartgrowth.ui.components.GrowthStatus
 import id.co.raihan.smartgrowth.ui.components.MpasiItemCard
 import id.co.raihan.smartgrowth.ui.components.getGrowthStatus
+import id.co.raihan.smartgrowth.ui.components.growthStatusFromHaz
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import id.co.raihan.smartgrowth.ui.theme.Pink4
 import id.co.raihan.smartgrowth.ui.viewmodel.ChildViewModel
@@ -368,12 +372,12 @@ fun StatisticContent(
             }
         }
         item {
-            val berat = child.measurement?.weightKg ?: 0.0
-            val tinggi = child.measurement?.heightCm ?: 0.0
-            val lingkarKepala = child.measurement?.headCm ?: 0.0
+            val berat = child.measurement?.weightKg
+            val tinggi = child.measurement?.heightCm
+            val lingkarKepala = child.measurement?.headCm
             val usia = child.ageResult.totalMonths.toDouble()
 
-            val (childX, childY) = when (selectedChartType) {
+            val childPoint: Pair<Double?, Double?> = when (selectedChartType) {
 
                 ChartType.BB_USIA -> usia to berat
 
@@ -383,20 +387,65 @@ fun StatisticContent(
 
                 ChartType.LK_USIA -> usia to lingkarKepala
             }
+            val childX = childPoint.first
+            val childY = childPoint.second
 
-            val growthStatus = getGrowthStatus(
-                chartData = chartData,
-                chartType = selectedChartType,
-                childX = childX,
-                childY = childY
-            )
+            // HAZ dihitung lokal dari tabel LMS WHO 2006 (lihat data/health/WhoZScore.kt).
+            val growthStatus = when {
+                selectedChartType == ChartType.TB_USIA -> {
+                    when (
+                        val assessment = assessHaz(
+                            gender = child.gender,
+                            ageMonths = child.ageResult.totalMonths,
+                            heightCm = tinggi
+                        )
+                    ) {
+                        is HazAssessment.Available ->
+                            growthStatusFromHaz(assessment.classification)
+
+                        is HazAssessment.Unavailable -> GrowthStatus(
+                            title = assessment.title,
+                            description = assessment.description,
+                            color = Color.Gray
+                        )
+                    }
+                }
+
+                childY == null || childY <= 0.0 ||
+                    (selectedChartType == ChartType.BB_TB &&
+                        (childX == null || childX <= 0.0)) -> GrowthStatus(
+                    title = "Data belum lengkap",
+                    description = "Nilai pengukuran belum tersedia, sehingga status pertumbuhan belum bisa dihitung.",
+                    color = Color.Gray
+                )
+
+                else -> getGrowthStatus(
+                    chartData = chartData,
+                    chartType = selectedChartType,
+                    childX = childX ?: 0.0,
+                    childY = childY
+                )
+            }
+
+            val chartPoint = if (
+                childX != null &&
+                childY != null &&
+                childY > 0.0 &&
+                (selectedChartType != ChartType.BB_TB || childX > 0.0) &&
+                (selectedChartType != ChartType.TB_USIA ||
+                    child.ageResult.totalMonths in 0..60)
+            ) {
+                listOf(childX) to listOf(childY)
+            } else {
+                emptyList<Double>() to emptyList()
+            }
 
             BasicLineChart(
                 modifier = Modifier
                     .padding(horizontal = 20.dp),
                 chartData = chartData,
-                childY = listOf(childY),
-                childX = listOf(childX)
+                childY = chartPoint.second,
+                childX = chartPoint.first
             )
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedCard(

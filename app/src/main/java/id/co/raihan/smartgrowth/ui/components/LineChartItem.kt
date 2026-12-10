@@ -67,7 +67,9 @@ fun BasicLineChart(
                 lines.forEach { line ->
                     series(x, line)
                 }
-                series(childX, childY)
+                if (childX.isNotEmpty() && childY.isNotEmpty()) {
+                    series(childX, childY)
+                }
             }
         }
     }

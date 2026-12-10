@@ -1,14 +1,44 @@
 package id.co.raihan.smartgrowth.ui.components
 
 import androidx.compose.ui.graphics.Color
+import id.co.raihan.smartgrowth.data.health.HazCategory
+import id.co.raihan.smartgrowth.data.health.HazClassification
 import id.co.raihan.smartgrowth.data.model.ChartData
 import id.co.raihan.smartgrowth.data.model.ChartType
+import java.util.Locale
 
 data class GrowthStatus(
     val title: String,
     val description: String,
     val color: Color
 )
+
+/**
+ * Mengubah hasil HAZ menjadi kartu status yang ditampilkan di layar statistik.
+ * Judul kartu memuat nilai HAZ dan kategori agar sumber WHO Z-Score terlihat
+ * langsung oleh pengguna (dan penguji).
+ */
+fun growthStatusFromHaz(classification: HazClassification): GrowthStatus {
+    val zScore = String.format(
+        Locale.forLanguageTag("id-ID"),
+        "%.2f",
+        classification.zScore
+    )
+    val category = classification.category
+
+    val color = when (category) {
+        HazCategory.SEVERELY_STUNTED -> Color.Red
+        HazCategory.STUNTED -> Color(0xFFFF9800)
+        HazCategory.NORMAL -> Color(0xFF2E7D32)
+        HazCategory.TALL -> Color(0xFF1976D2)
+    }
+
+    return GrowthStatus(
+        title = "HAZ $zScore (${category.label})",
+        description = "Status stunting (WHO Z-Score TB/U): ${category.label}. ${category.explanation}",
+        color = color
+    )
+}
 
 fun getGrowthStatus(
     chartData: ChartData,
@@ -48,7 +78,7 @@ fun getGrowthStatus(
                     Color.Red
                 )
 
-                childY <= lines[2] -> GrowthStatus(
+                childY <= lines[1] -> GrowthStatus(
                     "Kurus",
                     "Berat badan kurang proporsional terhadap tinggi.",
                     Color(0xFFFF9800)
@@ -76,7 +106,7 @@ fun getGrowthStatus(
                     Color.Red
                 )
 
-                childY <= lines[2] -> GrowthStatus(
+                childY <= lines[1] -> GrowthStatus(
                     "Pendek",
                     "Tinggi badan di bawah standar usia.",
                     Color(0xFFFF9800)
