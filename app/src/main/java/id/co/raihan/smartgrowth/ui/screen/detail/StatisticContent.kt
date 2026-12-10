@@ -66,6 +66,7 @@ import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.BasicLineChart
 import id.co.raihan.smartgrowth.ui.components.DetailItemCard
 import id.co.raihan.smartgrowth.ui.components.GrowthStatus
+import id.co.raihan.smartgrowth.ui.components.GrowthStatusCard
 import id.co.raihan.smartgrowth.ui.components.MpasiItemCard
 import id.co.raihan.smartgrowth.ui.components.getGrowthStatus
 import id.co.raihan.smartgrowth.ui.components.growthStatusFromHaz
@@ -448,14 +449,9 @@ fun StatisticContent(
                 childX = chartPoint.first
             )
             Spacer(modifier = Modifier.height(12.dp))
-            OutlinedCard(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = Color.White
-                ),
+            GrowthStatusCard(
+                status = growthStatus,
+                modifier = Modifier.padding(horizontal = 20.dp),
                 onClick = {
                     showDialog = true
                     childViewModel.getRekomendasiAi(
@@ -467,38 +463,7 @@ fun StatisticContent(
                         )
                     )
                 }
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 24.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp)
-                            .padding(horizontal = 32.dp)
-                            .background(
-                                color = MaterialTheme.colorScheme.secondary,
-                                shape = RoundedCornerShape(12.dp)
-                            ),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = growthStatus.title,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White
-                        )
-                    }
-                    Text(
-                        text = growthStatus.description,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Black,
-                    )
-                }
-            }
+            )
         }
 
         if (recipeState is UiState.Success) {
@@ -600,7 +565,7 @@ fun StatisticContent(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, widthDp = 480, heightDp = 1400)
 @Composable
 fun PreviewStaticContent() {
     Innovillage6thTheme {
@@ -610,20 +575,20 @@ fun PreviewStaticContent() {
                 id = 1,
                 name = "Rafiq",
                 ageResult = AgeResult(
-                    years = 1,
-                    months = 1,
-                    days = 1,
-                    totalMonths = 1,
-                    monthAndDays = "1 bulan 1 hari"
+                    years = 2,
+                    months = 0,
+                    days = 0,
+                    totalMonths = 24,
+                    monthAndDays = "24 bulan 0 hari"
                 ),
                 gender = "L",
                 measurement = ChildMeasure(
                     id = 1,
                     measuredAt = "2023-01-01",
-                    heightCm = 160.0,
-                    weightKg = 50.0,
-                    armCm = 0.0,
-                    headCm = 0.0
+                    heightCm = 81.0,
+                    weightKg = 10.5,
+                    armCm = 14.0,
+                    headCm = 48.0
                 )
             )
         )
