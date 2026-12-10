@@ -39,6 +39,7 @@ Jika data tidak lengkap, kartu tidak menampilkan kategori palsu. Kartu akan berb
 | `app/src/main/java/id/co/raihan/smartgrowth/data/health/WhoHazLms.kt` | Tabel LMS length/height-for-age WHO 2006 untuk laki-laki dan perempuan, 0-60 bulan |
 | `app/src/main/java/id/co/raihan/smartgrowth/data/health/WhoZScore.kt` | Rumus z-score LMS, validasi input, dan klasifikasi HAZ |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatus.kt` | Mengubah hasil HAZ menjadi judul/deskripsi kartu status |
+| `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatusCard.kt` | Kartu status yang dipakai layar statistik; punya preview `PreviewHazStatusCard` |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/StatisticContent.kt` | Menghitung HAZ saat grafik TB/U dipilih dan menampilkannya di kartu |
 | `app/src/test/java/id/co/raihan/smartgrowth/data/health/WhoZScoreTest.kt` | Unit test rumus, batas kategori, data tidak valid, dan validasi tabel LMS |
 
@@ -129,6 +130,12 @@ Cara menjalankan test:
 
 ```bat
 gradlew.bat testDebugUnitTest --tests "id.co.raihan.smartgrowth.data.health.WhoZScoreTest"
+```
+
+Kartu status juga bisa dirender tanpa login lewat preview Compose:
+
+```bat
+android preview render :app --fqn id.co.raihan.smartgrowth.ui.components.GrowthStatusCardKt.PreviewHazStatusCard -o out
 ```
 
 ## 8. Jawaban singkat untuk penguji
