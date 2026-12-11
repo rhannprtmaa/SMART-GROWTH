@@ -1,0 +1,121 @@
+# QA Checklist — Smart Growth 1.2
+
+Gunakan akun QA sementara. Semua uji tulis di **staging**
+(`pghgmwprzlqmtfysoomf`). Production hanya boleh dibaca, kecuali operasi resmi
+yang sudah disetujui pemilik.
+
+## A. Persiapan
+
+- [ ] Build yang diuji adalah release build, bukan debug.
+- [ ] `local.properties` menunjuk ke staging untuk uji tulis.
+- [ ] Akun Kader QA tersedia.
+- [ ] Akun Parent QA tersedia.
+- [ ] Data QA dicatat agar bisa dihapus setelah selesai.
+
+## B. Login dan sesi
+
+- [ ] Kader login dengan email lengkap.
+- [ ] Parent login dengan email/username yang benar.
+- [ ] Password salah menampilkan pesan aman, bukan crash.
+- [ ] Logout lalu login ulang berhasil.
+- [ ] Sesi kedaluwarsa/token invalid menampilkan pesan yang sesuai.
+
+## C. Tanggal Posyandu (Kader)
+
+- [ ] Buka tanggal baru berhasil.
+- [ ] Ubah tanggal yang belum punya daftar hadir berhasil.
+- [ ] Tutup tanggal berhasil.
+- [ ] Buka ulang tanggal berhasil tanpa error palsu.
+- [ ] Ubah tanggal yang **sudah punya** `attendance_items` ditolak dengan pesan jelas.
+- [ ] Tanggal masa depan tidak bisa dipakai untuk daftar hadir/pengukuran.
+
+## D. Pendaftaran anak (Parent)
+
+- [ ] Menu “Tambah Anak” muncul untuk Parent.
+- [ ] `childNo` terisi otomatis dan tidak bentrok.
+- [ ] Simpan anak berhasil dan kembali ke Home.
+- [ ] Anak baru muncul di daftar anak Parent.
+- [ ] Anak baru berstatus pending di sisi Kader.
+- [ ] Data anak yang tidak lengkap ditolak dengan pesan jelas.
+
+## E. Validasi anak (Kader)
+
+- [ ] Daftar anak pending tampil.
+- [ ] Validasi anak berhasil.
+- [ ] `verified_by` dan `verified_at` terisi benar.
+- [ ] Anak yang sudah divalidasi tidak muncul lagi sebagai pending.
+- [ ] Anak hasil input Parent muncul dengan `source` yang benar.
+
+## F. Daftar hadir dan pengukuran
+
+- [ ] Parent bisa mendaftarkan lebih dari satu anak ke tanggal yang sama.
+- [ ] Daftar hadir menampilkan dua anak dengan benar.
+- [ ] Kader bisa menyimpan pengukuran pada tanggal pelaksanaan.
+- [ ] Pengukuran menolak tanggal masa depan.
+- [ ] Riwayat pengukuran menampilkan data yang baru disimpan.
+- [ ] Grafik/riwayat tidak crash saat data kosong.
+
+## G. Akun Parent oleh Kader
+
+- [ ] Form “Buat Akun” mewajibkan NIK 16 digit, telepon, dan alamat.
+- [ ] Tombol simpan nonaktif jika data belum lengkap.
+- [ ] Kader berhasil membuat akun Parent.
+- [ ] Profil `public.users` memiliki role `Parent`.
+- [ ] `must_change_password=true` di metadata auth.
+- [ ] Parent baru bisa login dengan password awal.
+- [ ] Login pertama memaksa ganti password.
+- [ ] Parent tidak bisa membuat akun Parent lain (403).
+- [ ] Email duplikat ditolak dengan pesan “sudah terdaftar”.
+- [ ] Field wajib kurang / format email salah ditolak dengan pesan jelas.
+
+## H. Edit profil
+
+- [ ] Parent bisa mengubah nama, NIK, KK, telepon, alamat.
+- [ ] Perubahan tersimpan dan tampil setelah reload.
+- [ ] Simpan tanpa perubahan menampilkan “Tidak ada perubahan”.
+- [ ] Parent tidak bisa mengubah role.
+- [ ] Parent tidak bisa mengubah profil user lain.
+- [ ] Kader bisa mengubah profil Parent.
+- [ ] Error jaringan menampilkan pesan aman.
+
+Catatan A1: mengganti email profil hanya mengubah `public.users.email`.
+Email login di `auth.users` **tidak ikut berubah**. Jangan menandai ini sebagai
+regresi; ini keterbatasan yang sudah disepakati.
+
+## I. Keamanan dan log
+
+- [ ] Password tidak muncul di log.
+- [ ] Token/Authorization tidak muncul di log.
+- [ ] Service role key tidak ada di APK/log.
+- [ ] `keystore.properties` dan `*.jks` tidak masuk Git.
+- [ ] Tidak ada kredensial di commit.
+
+## J. Kondisi gagal
+
+- [ ] Mode pesawat/offline: pesan jelas, tidak crash.
+- [ ] Server 401/403/404: pesan jelas, bukan stack trace.
+- [ ] Rotasi layar saat form terbuka tidak menghilangkan data penting.
+- [ ] Proses mati di tengah simpan tidak membuat data setengah jadi.
+
+## K. Pembersihan setelah uji
+
+- [ ] Hapus akun Parent QA.
+- [ ] Hapus profil dan auth user QA.
+- [ ] Hapus anak/kehamilan/pengukuran/daftar hadir QA.
+- [ ] Verifikasi baseline staging kembali.
+- [ ] Kembalikan `local.properties` ke production.
+- [ ] Build ulang APK production bila perlu.
+
+## L. Hasil
+
+Catat:
+
+```text
+Tanggal:
+Build/versionCode:
+Perangkat:
+Penguji:
+Lulus:
+Gagal:
+Catatan:
+```

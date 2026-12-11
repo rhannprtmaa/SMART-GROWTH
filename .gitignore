@@ -18,3 +18,9 @@ local.properties
 .env
 .env.local
 .env.*.local
+
+# Release signing (never commit keystore atau password)
+keystore.properties
+*.jks
+*.keystore
+/app/release/
