@@ -111,11 +111,8 @@ class AuthViewModel(
                 _isLoggedIn.value = true
                 _loginState.value = UiState.Success("Login Berhasil")
             }.onFailure { error ->
-                Log.e("LOGIN_ERROR", "Login gagal", error)
-
-                val errorMessage = error.message
-                    ?: error.cause?.message
-                    ?: "Terjadi kesalahan yang tidak diketahui"
+                val errorMessage = error.message ?: "Gagal login. Silakan coba lagi."
+                Log.e("LOGIN_ERROR", "Login gagal: $errorMessage")
 
                 _isLoggedIn.value = false
                 _loginState.value = UiState.Error(errorMessage)
@@ -128,6 +125,7 @@ class AuthViewModel(
         viewModelScope.launch {
             if (email.isBlank()) {
                 _forgotPasswordState.value = UiState.Error("Email wajib diisi")
+                return@launch
             }
             val response = authService.forgotPassword(email)
             response.onSuccess {
@@ -171,6 +169,14 @@ class AuthViewModel(
                     )
                 }
         }
+    }
+
+    fun resetLoginState() {
+        _loginState.value = UiState.Empty
+    }
+
+    fun resetForgotPasswordState() {
+        _forgotPasswordState.value = UiState.Empty
     }
 
     fun resetChangePasswordState() {

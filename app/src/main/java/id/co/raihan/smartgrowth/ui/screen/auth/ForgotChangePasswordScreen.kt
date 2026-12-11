@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,26 +46,30 @@ fun ForgotPasswordScreen(authViewModel: AuthViewModel) {
 
     var email: String by remember { mutableStateOf("") }
 
-    when(forgotState){
-        is UiState.Loading -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.secondary
-                )
+    LaunchedEffect(forgotState) {
+        when (val state = forgotState) {
+            is UiState.Error -> {
+                Toast.makeText(context, state.message, Toast.LENGTH_SHORT).show()
+                authViewModel.resetForgotPasswordState()
             }
+            is UiState.Success -> {
+                Toast.makeText(context, state.data, Toast.LENGTH_SHORT).show()
+                authViewModel.resetForgotPasswordState()
+            }
+            else -> Unit
         }
-        is UiState.Error -> {
-            Toast.makeText(
-                context,
-                (forgotState as UiState.Error).message,
-                Toast.LENGTH_SHORT
-            ).show()
+    }
+
+    if (forgotState is UiState.Loading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.secondary
+            )
         }
-        else -> Unit
     }
 
     Column(

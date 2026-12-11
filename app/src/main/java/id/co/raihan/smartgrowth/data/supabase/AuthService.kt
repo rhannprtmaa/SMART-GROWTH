@@ -9,6 +9,7 @@ import io.github.jan.supabase.auth.exception.AuthRestException
 import io.github.jan.supabase.auth.providers.builtin.Email
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.io.IOException
 
 class AuthService {
 
@@ -23,7 +24,17 @@ class AuthService {
             Log.d("AuthService", "Login berhasil")
             Result.success(Unit)
         } catch (e: Exception) {
-            Result.failure(e)
+            val message = when {
+                e is AuthRestException && e.errorCode == AuthErrorCode.InvalidCredentials ->
+                    "Email/username atau kata sandi salah"
+                e is AuthRestException && e.errorCode == AuthErrorCode.EmailNotConfirmed ->
+                    "Email belum dikonfirmasi. Hubungi Kader."
+                e is IOException || e.cause is IOException ->
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet."
+                else -> "Gagal login. Silakan coba lagi."
+            }
+            Log.e("AuthService", "Login gagal: $message")
+            Result.failure(Exception(message))
         }
     }
 
@@ -76,7 +87,11 @@ class AuthService {
                 AuthErrorCode.ReauthenticationNeeded,
                 AuthErrorCode.ReauthNonceMissing ->
                     "Sesi keamanan perlu diperbarui. Silakan login ulang."
-                else -> e.message ?: "Gagal mengubah password"
+                else -> if (e is IOException || e.cause is IOException) {
+                    "Tidak dapat terhubung ke server. Periksa koneksi internet."
+                } else {
+                    "Gagal mengubah password. Silakan coba lagi."
+                }
             }
             Log.e("AuthService", "Ubah password gagal: $message")
             Result.failure(Exception(message))

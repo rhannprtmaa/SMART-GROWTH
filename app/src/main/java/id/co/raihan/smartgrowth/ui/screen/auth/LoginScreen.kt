@@ -19,6 +19,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,28 +54,28 @@ fun LoginScreen(viewModel: AuthViewModel, navController: NavController) {
 
     val loginState by viewModel.loginState.collectAsState()
 
-    when (loginState) {
-        is UiState.Loading -> {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(
-                    color = MaterialTheme.colorScheme.secondary
-                )
-            }
-        }
-
-        is UiState.Error -> {
+    LaunchedEffect(loginState) {
+        val state = loginState
+        if (state is UiState.Error) {
             Toast.makeText(
                 context,
-                (loginState as UiState.Error).message,
+                state.message,
                 Toast.LENGTH_SHORT
             ).show()
+            viewModel.resetLoginState()
         }
+    }
 
-        else -> Unit
+    if (loginState is UiState.Loading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(
+                color = MaterialTheme.colorScheme.secondary
+            )
+        }
     }
 
     Column(
