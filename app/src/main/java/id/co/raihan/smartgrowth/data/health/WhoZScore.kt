@@ -25,11 +25,11 @@ enum class HazCategory(
     ),
     NORMAL(
         label = "Normal",
-        explanation = "Nilai HAZ antara -2 SD dan +2 SD dari median tinggi badan anak seusianya."
+        explanation = "Nilai HAZ antara -2 SD dan +3 SD dari median tinggi badan anak seusianya."
     ),
     TALL(
         label = "Tinggi",
-        explanation = "Nilai HAZ > +2 SD dari median tinggi badan anak seusianya."
+        explanation = "Nilai HAZ > +3 SD dari median tinggi badan anak seusianya."
     )
 }
 
@@ -119,12 +119,12 @@ fun calculateZScore(heightCm: Double, lms: Lms): Double {
  * Klasifikasi HAZ memakai ambang Permenkes No. 2 Tahun 2020:
  *   < -3 SD          : Sangat Pendek
  *   -3 SD s/d < -2 SD: Pendek
- *   -2 SD s/d +2 SD  : Normal
- *   > +2 SD          : Tinggi
+ *   -2 SD s/d +3 SD  : Normal
+ *   > +3 SD          : Tinggi
  */
 fun classifyHaz(zScore: Double): HazCategory = when {
     zScore < -3.0 -> HazCategory.SEVERELY_STUNTED
     zScore < -2.0 -> HazCategory.STUNTED
-    zScore <= 2.0 -> HazCategory.NORMAL
+    zScore <= 3.0 -> HazCategory.NORMAL
     else -> HazCategory.TALL
 }

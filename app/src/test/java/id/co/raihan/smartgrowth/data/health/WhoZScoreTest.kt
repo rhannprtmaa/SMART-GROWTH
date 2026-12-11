@@ -75,7 +75,8 @@ class WhoZScoreTest {
         assertEquals(HazCategory.STUNTED, classifyHaz(-2.01))
         assertEquals(HazCategory.NORMAL, classifyHaz(-2.0))
         assertEquals(HazCategory.NORMAL, classifyHaz(2.0))
-        assertEquals(HazCategory.TALL, classifyHaz(2.01))
+        assertEquals(HazCategory.NORMAL, classifyHaz(3.0))
+        assertEquals(HazCategory.TALL, classifyHaz(3.01))
     }
 
     @Test

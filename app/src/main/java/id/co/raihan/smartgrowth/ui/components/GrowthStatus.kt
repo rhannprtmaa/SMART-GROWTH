@@ -112,7 +112,7 @@ fun getGrowthStatus(
                     Color(0xFFFF9800)
                 )
 
-                childY <= lines[5] -> GrowthStatus(
+                childY <= lines[6] -> GrowthStatus(
                     "Normal",
                     "Tinggi badan sesuai usia.",
                     Color(0xFF2E7D32)

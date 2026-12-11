@@ -100,8 +100,8 @@ Bulan 24 memakai nilai length agar konsisten dengan grafik TB/U yang sudah ada d
 |---|---|
 | < -3 SD | Sangat Pendek (severely stunted) |
 | -3 SD sampai < -2 SD | Pendek (stunted) |
-| -2 SD sampai +2 SD | Normal |
-| > +2 SD | Tinggi |
+| -2 SD sampai +3 SD | Normal |
+| > +3 SD | Tinggi |
 
 Ambang stunting utama adalah **HAZ < -2 SD**. Nilai Z memakai referensi WHO 2006, sedangkan ambang kategori mengikuti Permenkes No. 2 Tahun 2020.
 
