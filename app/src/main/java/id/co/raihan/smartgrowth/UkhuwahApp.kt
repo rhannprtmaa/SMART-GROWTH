@@ -29,6 +29,7 @@ import id.co.raihan.smartgrowth.ui.screen.auth.LoginScreen
 import id.co.raihan.smartgrowth.ui.screen.auth.RegisterScreen
 import id.co.raihan.smartgrowth.ui.screen.detail.DetailScreen
 import id.co.raihan.smartgrowth.ui.screen.family.AddChildrenScreen
+import id.co.raihan.smartgrowth.ui.screen.family.ChildrenListScreen
 import id.co.raihan.smartgrowth.ui.screen.family.NewMeasureChildrenScreen
 import id.co.raihan.smartgrowth.ui.screen.family.ParentScreen
 import id.co.raihan.smartgrowth.ui.screen.family.ProfileChildrenScreen
@@ -242,6 +243,16 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
                     LaunchedEffect(Unit) { navController.popBackStack() }
                 } else {
                     KaderAttendanceScreen(
+                        navController = navController,
+                        contentPadding = innerPadding
+                    )
+                }
+            }
+            composable("children_kader") {
+                if (userRole == "Parent") {
+                    LaunchedEffect(Unit) { navController.popBackStack() }
+                } else {
+                    ChildrenListScreen(
                         navController = navController,
                         contentPadding = innerPadding
                     )

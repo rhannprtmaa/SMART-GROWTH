@@ -192,11 +192,10 @@ class PosyanduViewModel(
     }
 
     // ---------------------------------------------------------------
-    // Aksi validasi anak
+    // Aksi validasi anak (layar Daftar Profil Anak)
     // ---------------------------------------------------------------
 
     fun verifyChild(
-        date: LocalDate,
         childId: Int,
         name: String? = null,
         nik: String? = null,
@@ -206,10 +205,7 @@ class PosyanduViewModel(
     ) {
         launchAction(
             successMessage = "Data anak terverifikasi.",
-            refresh = {
-                loadChildren()
-                loadAttendance(date)
-            },
+            refresh = { loadChildren() },
             block = {
                 service.verifyChild(
                     childId = childId,
@@ -223,13 +219,10 @@ class PosyanduViewModel(
         )
     }
 
-    fun rejectChild(date: LocalDate, childId: Int, note: String) {
+    fun rejectChild(childId: Int, note: String) {
         launchAction(
             successMessage = "Data anak ditolak.",
-            refresh = {
-                loadChildren()
-                loadAttendance(date)
-            },
+            refresh = { loadChildren() },
             block = { service.rejectChild(childId, note) }
         )
     }

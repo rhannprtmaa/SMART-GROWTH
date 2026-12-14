@@ -40,10 +40,10 @@ val menuItemsKader = listOf(
         color = inkes,
         routes = "health"
     ),MenuItem(
-        title = "Tambah Profile Anak",
+        title = "Daftar Profil Anak",
         icon = R.drawable.children,
         color = tpanak,
-        routes = "add-children"
+        routes = "children_kader"
     ),MenuItem(
         title = "Buat Akun Orang Tua",
         icon = R.drawable.family,

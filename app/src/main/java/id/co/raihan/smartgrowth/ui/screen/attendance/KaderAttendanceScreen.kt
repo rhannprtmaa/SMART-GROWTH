@@ -61,10 +61,7 @@ internal enum class AttendanceFilter(val label: String) {
     ALL("Semua"),
     REGISTERED("Belum diukur"),
     MEASURED("Selesai"),
-    NEED_VALIDATION("Perlu validasi"),
 }
-
-private enum class ValidationAction { VERIFY, REJECT }
 
 /**
  * KDR-01..KDR-05: layar kerja kader untuk satu tanggal Posyandu.
@@ -92,9 +89,6 @@ fun KaderAttendanceScreen(
     var showOpenDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var showCloseDialog by remember { mutableStateOf(false) }
-    var validationTarget by remember { mutableStateOf<AttendanceEntry?>(null) }
-    var validationAction by remember { mutableStateOf<ValidationAction?>(null) }
-    var continueToMeasure by remember { mutableStateOf(false) }
 
     val activeDate = (activeState as? UiState.Success)?.data
     val latestDate = (latestState as? UiState.Success)?.data
@@ -118,22 +112,6 @@ fun KaderAttendanceScreen(
         when (val state = actionState) {
             is UiState.Success -> {
                 Toast.makeText(context, state.data, Toast.LENGTH_SHORT).show()
-
-                if (validationAction != null) {
-                    val target = validationTarget
-                    val shouldMeasure = validationAction == ValidationAction.VERIFY &&
-                        continueToMeasure
-                    validationTarget = null
-                    validationAction = null
-                    continueToMeasure = false
-
-                    if (shouldMeasure && target != null) {
-                        navController.navigate(
-                            "measure_attendance/${WitaDate.toIso(target.date)}/${target.childId}"
-                        )
-                    }
-                }
-
                 showOpenDialog = false
                 showUpdateDialog = false
                 showCloseDialog = false
@@ -142,8 +120,6 @@ fun KaderAttendanceScreen(
 
             is UiState.Error -> {
                 Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
-                validationAction = null
-                continueToMeasure = false
                 viewModel.clearAction()
             }
 
@@ -198,13 +174,8 @@ fun KaderAttendanceScreen(
                         "measure_attendance/${WitaDate.toIso(entry.date)}/${entry.childId}"
                     )
                 },
-                onValidate = { entry ->
-                    if (canMeasureNow && entry.child?.validationStatus != ValidationStatus.VERIFIED) {
-                        continueToMeasure = true
-                    } else {
-                        continueToMeasure = false
-                    }
-                    validationTarget = entry
+                onOpenChildren = {
+                    navController.navigate("children_kader")
                 },
                 onViewResult = { childId ->
                     navController.navigate("detail_child/$childId")
@@ -274,38 +245,6 @@ fun KaderAttendanceScreen(
             }
         )
     }
-
-    validationTarget?.child?.let { child ->
-        ValidateChildDialog(
-            child = child,
-            isSubmitting = actionState is UiState.Loading,
-            onDismiss = {
-                if (actionState !is UiState.Loading) {
-                    validationTarget = null
-                    validationAction = null
-                }
-            },
-            onVerify = { name, nik, gender, birth ->
-                validationAction = ValidationAction.VERIFY
-                viewModel.verifyChild(
-                    date = displayDate?.date ?: today,
-                    childId = child.id,
-                    name = name,
-                    nik = nik,
-                    gender = gender,
-                    birth = birth
-                )
-            },
-            onReject = { note ->
-                validationAction = ValidationAction.REJECT
-                viewModel.rejectChild(
-                    date = displayDate?.date ?: today,
-                    childId = child.id,
-                    note = note
-                )
-            }
-        )
-    }
 }
 
 @Composable
@@ -327,7 +266,7 @@ internal fun KaderAttendanceContent(
     onAddWalkIn: () -> Unit,
     onRetry: () -> Unit,
     onMeasure: (AttendanceEntry) -> Unit,
-    onValidate: (AttendanceEntry) -> Unit,
+    onOpenChildren: () -> Unit,
     onViewResult: (Int) -> Unit,
     onCancelEntry: (AttendanceEntry) -> Unit,
     onReregister: (AttendanceEntry) -> Unit,
@@ -340,9 +279,6 @@ internal fun KaderAttendanceContent(
                     entry.status == AttendanceStatus.REGISTERED
                 AttendanceFilter.MEASURED ->
                     entry.status == AttendanceStatus.MEASURED
-                AttendanceFilter.NEED_VALIDATION ->
-                    entry.status != AttendanceStatus.CANCELED &&
-                        entry.child?.validationStatus != ValidationStatus.VERIFIED
             }
             val matchesQuery = query.isBlank() ||
                 entry.child?.name?.contains(query, ignoreCase = true) == true ||
@@ -479,8 +415,8 @@ internal fun KaderAttendanceContent(
         } else if (date.date.isAfter(WitaDate.todayWita())) {
             item {
                 Text(
-                    text = "Tanggal posyandu belum tiba. Validasi dapat " +
-                        "dilakukan, pengukuran menunggu hari pelaksanaan.",
+                    text = "Tanggal posyandu belum tiba. Pendaftaran dan " +
+                        "pengukuran menunggu hari pelaksanaan.",
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -552,7 +488,7 @@ internal fun KaderAttendanceContent(
                             date = date,
                             today = WitaDate.todayWita(),
                             onMeasure = { onMeasure(entry) },
-                            onValidate = { onValidate(entry) },
+                            onOpenChildren = onOpenChildren,
                             onViewResult = { onViewResult(entry.childId) },
                             onCancel = { onCancelEntry(entry) },
                             onReregister = { onReregister(entry) }
@@ -596,9 +532,9 @@ private fun AttendanceSummaryStrip(summary: AttendanceSummary) {
                 testTag = "kader_summary_measured"
             )
             SummaryItem(
-                label = "Validasi",
-                value = summary.needValidation,
-                testTag = "kader_summary_validation"
+                label = "Dibatalkan",
+                value = summary.canceled,
+                testTag = "kader_summary_canceled"
             )
         }
     }
@@ -630,7 +566,7 @@ private fun KaderAttendanceCard(
     date: PosyanduDate,
     today: java.time.LocalDate,
     onMeasure: () -> Unit,
-    onValidate: () -> Unit,
+    onOpenChildren: () -> Unit,
     onViewResult: () -> Unit,
     onCancel: () -> Unit,
     onReregister: () -> Unit,
@@ -690,6 +626,15 @@ private fun KaderAttendanceCard(
                 child?.let { ValidationStatusChip(status = it.validationStatus) }
             }
 
+            if (!isVerified) {
+                Text(
+                    text = "Validasi profil anak terlebih dahulu dari " +
+                        "Daftar Profil Anak.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.S),
@@ -740,16 +685,12 @@ private fun KaderAttendanceCard(
                     }
 
                     !isVerified -> {
-                        ButtonCustom(
-                            label = if (canMeasureNow) {
-                                "Validasi & Ukur"
-                            } else {
-                                "Validasi"
-                            },
-                            modifier = Modifier.testTag("kader_validate_${entry.id}"),
-                            onClick = onValidate,
-                            enabled = child != null
-                        )
+                        TextButton(
+                            onClick = onOpenChildren,
+                            modifier = Modifier.testTag("kader_validate_${entry.id}")
+                        ) {
+                            Text("Buka Daftar Profil Anak")
+                        }
                     }
 
                     canMeasureNow -> {

@@ -225,10 +225,10 @@ fun WalkInScreen(
 
             item {
                 TextButton(
-                    onClick = { navController.navigate("add-children") },
+                    onClick = { navController.navigate("children_kader") },
                     enabled = actionState !is UiState.Loading
                 ) {
-                    Text("Anak belum ada? Tambah profil anak")
+                    Text("Buka Daftar Profil Anak")
                 }
             }
         }

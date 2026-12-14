@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import id.co.raihan.smartgrowth.data.model.AttendanceChild
 import id.co.raihan.smartgrowth.data.model.ValidationStatus
 import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.data.utils.WitaDate
@@ -32,14 +31,20 @@ import id.co.raihan.smartgrowth.ui.theme.Spacing
 import id.co.raihan.smartgrowth.ui.theme.Warning
 
 /**
- * KDR-05: kader memeriksa dan boleh mengoreksi identitas anak sebelum ukur.
+ * Kader memeriksa dan boleh mengoreksi identitas anak sebelum diverifikasi.
  *
- * Verifikasi dan penolakan memakai RPC. Dialog tidak menutup sendiri saat
- * gagal; pesan error dari ViewModel ditampilkan sebagai toast oleh layar.
+ * Dialog dipakai dari layar Daftar Profil Anak. Verifikasi dan penolakan
+ * memakai RPC. Dialog tidak menutup sendiri saat gagal; pesan error dari
+ * ViewModel ditampilkan sebagai toast oleh layar.
  */
 @Composable
 fun ValidateChildDialog(
-    child: AttendanceChild,
+    childId: Int,
+    initialName: String,
+    initialNik: String?,
+    initialGender: String?,
+    initialBirth: java.time.LocalDate?,
+    validationStatus: ValidationStatus,
     isSubmitting: Boolean,
     onDismiss: () -> Unit,
     onVerify: (
@@ -50,14 +55,14 @@ fun ValidateChildDialog(
     ) -> Unit,
     onReject: (note: String) -> Unit,
 ) {
-    var name by remember(child.id) { mutableStateOf(child.name) }
-    var nik by remember(child.id) { mutableStateOf(child.nik.orEmpty()) }
-    var gender by remember(child.id) { mutableStateOf(child.gender.orEmpty()) }
-    var birth by remember(child.id) {
-        mutableStateOf(child.birth?.let(WitaDate::toIso).orEmpty())
+    var name by remember(childId) { mutableStateOf(initialName) }
+    var nik by remember(childId) { mutableStateOf(initialNik.orEmpty()) }
+    var gender by remember(childId) { mutableStateOf(initialGender.orEmpty()) }
+    var birth by remember(childId) {
+        mutableStateOf(initialBirth?.let(WitaDate::toIso).orEmpty())
     }
-    var note by remember(child.id) { mutableStateOf("") }
-    var localError by remember(child.id) { mutableStateOf<String?>(null) }
+    var note by remember(childId) { mutableStateOf("") }
+    var localError by remember(childId) { mutableStateOf<String?>(null) }
 
     val showNikError = nik.isNotEmpty() && !NikRules.isValid(nik)
 
@@ -85,7 +90,7 @@ fun ValidateChildDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
-                if (child.validationStatus == ValidationStatus.REJECTED) {
+                if (validationStatus == ValidationStatus.REJECTED) {
                     Text(
                         text = "Data sebelumnya ditolak. Perbaiki data lalu " +
                             "verifikasi kembali.",

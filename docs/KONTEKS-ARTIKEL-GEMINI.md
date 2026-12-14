@@ -82,7 +82,8 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
     - Login dan mengelola profil kader.
     - Membuka sesi tanggal Posyandu (`posyandu_dates`), mengelola daftar hadir & *walk-in* (`attendance_items`).
     - Mendaftarkan akun orang tua (via Edge Function `create-parent`) dan biodata anak baru.
-    - Memverifikasi / menyetujui / menolak pendaftaran anak yang diajukan orang tua (`validation_status`: `pending` → `verified` / `rejected`).
+    - Memverifikasi / menyetujui / menolak pendaftaran anak yang diajukan orang tua (`validation_status`: `pending` → `verified` / `rejected`) melalui menu **Daftar Profil Anak**.
+    - **Daftar Hadir Posyandu** hanya dipakai untuk pendaftaran kehadiran, walk-in, dan pengukuran; validasi identitas anak tidak dilakukan dari daftar hadir.
     - Menginput dan memperbarui pengukuran antropometri berkala (berat badan, tinggi/panjang badan, lingkar kepala, lingkar lengan atas).
     - Melihat riwayat pengukuran, grafik pertumbuhan, dan hasil skrining **WHO Z-Score (HAZ)** seluruh anak terdaftar.
   - **Peran `Parent` (Orang Tua):**
@@ -244,11 +245,12 @@ Langkah perhitungan:
 ## 5. HASIL PENGUJIAN & TEMUAN PEMBAHASAN AKTUAL (UNTUK BAB 3)
 
 ### 5.1 Hasil Pengujian Unit Otomatis (`./gradlew.bat testDebugUnitTest`)
-Total seluruh unit test di proyek Smart Growth: **69 dari 69 test LULUS (100%, 0 failure, 0 error)** di 10 test suite, meliputi:
+Total seluruh unit test di proyek Smart Growth: **74 dari 74 test LULUS (100%, 0 failure, 0 error)** di 11 test suite, meliputi:
 
 | Suite Pengujian | Jumlah Test | Cakupan Utama | Hasil |
 |---|---:|---|---|
 | `WhoZScoreTest` | **14** | Rumus LMS HAZ, batas kategori Permenkes (`-3`, `-2`, `+3` SD), guard data tidak valid, kelengkapan 122 entri tabel LMS 0–60 bln, validasi silang 7 garis SD grafik TB/U | **Lulus (14/14)** |
+| `ChildListFilterTest` | 5 | Filter Daftar Profil Anak: pencarian nama anak/orang tua, filter perlu validasi/terverifikasi/ditolak, dan urutan prioritas validasi | Lulus (5/5) |
 | `PosyanduRulesTest` | 12 | Aturan operasional jadwal, kehadiran, dan status sesi posyandu | Lulus (12/12) |
 | `PosyanduErrorsTest` | 9 | Pemetaan pesan kesalahan layanan posyandu | Lulus (9/9) |
 | `PosyanduModelTest` | 8 | Mapping model data & helper peran (`Admin`/`Parent`) | Lulus (8/8) |
@@ -258,7 +260,7 @@ Total seluruh unit test di proyek Smart Growth: **69 dari 69 test LULUS (100%, 0
 | `NikRulesTest` | 4 | Validasi format NIK 16 digit | Lulus (4/4) |
 | `MeasurementInputTest` | 4 | Validasi form masukan pengukuran antropometri | Lulus (4/4) |
 | `ExampleUnitTest` | 1 | Pengujian dasar proyek | Lulus (1/1) |
-| **Total** | **69** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (69/69)** |
+| **Total** | **74** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (74/74)** |
 
 ### 5.2 Detail Verifikasi Nilai HAZ pada `WhoZScoreTest` (Usia 24 Bulan)
 | Jenis Kelamin | Usia (Bulan) | Tinggi Badan (cm) | Nilai HAZ (LMS) | Kategori Sistem | Status |
@@ -317,7 +319,7 @@ Saat merevisi draf artikel lama saya (13 halaman), pastikan seluruh masalah beri
    - Ubah teks 2.2a/2.3a yang menyebut Z-Score disimpan ke DB → dihitung lokal saat statistik ditampilkan.
    - Ganti Subbab 2.4–2.5 dari rumus `(SIS − SMSA) / SDSA` + BB/U → **rumus LMS WHO 2006** khusus **TB/U (HAZ)** dengan 2 sampel aktual (`−4,54 SD` dan `+0,99 SD`).
    - Perbarui Subbab 2.6 (ERD & kamus data) menjadi 3 entitas inti (`users`, `children`, `measurements`) beserta tipe data & constraint aktual.
-   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (69 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
+   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (74 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
 5. **Perbaikan kritis sitasi & Daftar Pustaka:**
    - Draf lama hanya memiliki **13 referensi** (syarat minimal **15**, 80% jurnal ber-DOI maksimal 5 tahun terakhir).
    - Perbaiki seluruh sitasi yang salah sambung pada draf lama:

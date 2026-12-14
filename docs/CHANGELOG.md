@@ -16,12 +16,16 @@ tetapi belum dirilis ke Play Store.
   anak, daftar ulang tanpa duplikat, pembatalan sebelum diukur, dan tombol
   Lihat Hasil.
 - Layar kerja Kader: tanggal dan status Posyandu, ringkasan Terdaftar /
-  Belum diukur / Sudah diukur / Perlu validasi, pencarian, filter, dan
-  daftar yang dikelompokkan per orang tua.
+  Belum diukur / Sudah diukur / Dibatalkan, pencarian, filter status
+  pengukuran, dan daftar yang dikelompokkan per orang tua.
+- Menu **Daftar Profil Anak** untuk melihat seluruh profil anak, mencari
+  nama anak/orang tua, memfilter status validasi, dan membuka form tambah
+  profil anak. Validasi identitas tidak lagi dilakukan dari Daftar Hadir.
 - Aksi Kader untuk membuka, menutup, membuka kembali, dan mengubah tanggal
   Posyandu sesuai aturan satu tanggal aktif.
-- Dialog validasi identitas anak sebelum pengukuran, termasuk koreksi data,
-  verifikasi, dan penolakan dengan catatan.
+- Dialog verifikasi identitas anak dari Daftar Profil Anak, termasuk koreksi
+  data, verifikasi, dan penolakan dengan catatan. Setelah berhasil, kader
+  kembali ke daftar dan dapat melanjutkan pengukuran dari Daftar Hadir.
 - Form pengukuran manual BB, TB, LK, dan LILA yang hanya dibuka dari entri
   daftar hadir. Tidak ada input tanggal atau pencarian anak di form.
 - Mode koreksi pengukuran: menyimpan ulang pada tanggal yang sama
@@ -29,8 +33,9 @@ tetapi belum dirilis ke Play Store.
 - Alur walk-in untuk anak yang datang tanpa terdaftar, dengan pembuatan
   entri daftar hadir terlebih dahulu.
 - Banner tanggal Posyandu aktif di Home Parent dan Home Kader.
-- Route baru `attendance_parent`, `attendance_kader`, `walk_in/{date}`, dan
-  `measure_attendance/{date}/{childId}` beserta guard role.
+- Route baru `attendance_parent`, `attendance_kader`, `children_kader`,
+  `walk_in/{date}`, dan `measure_attendance/{date}/{childId}` beserta guard
+  role.
 - Util `WitaDate` untuk seluruh keputusan tanggal bisnis agar tidak
   bergantung pada zona waktu perangkat.
 - Test Compose instrumented untuk alur Parent (empty state, dua anak, submit

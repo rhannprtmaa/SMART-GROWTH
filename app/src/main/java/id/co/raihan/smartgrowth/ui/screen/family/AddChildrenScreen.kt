@@ -121,10 +121,8 @@ fun AddChildrenScreen(
                 bb = ""
                 lk = ""
 
-                // Kembali ke Home agar profil dan daftar anak dimuat ulang.
-                if (isParent) {
-                    navController.popBackStack()
-                }
+                // Kembali ke layar asal agar profil dan daftar anak dimuat ulang.
+                navController.popBackStack()
             }
             is UiState.Error -> {
                 Toast.makeText(

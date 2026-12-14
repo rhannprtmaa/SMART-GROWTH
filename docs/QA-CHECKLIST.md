@@ -40,11 +40,18 @@ yang sudah disetujui pemilik.
 
 ## E. Validasi anak (Kader)
 
-- [ ] Daftar anak pending tampil.
-- [ ] Validasi anak berhasil.
+- [ ] Menu “Daftar Profil Anak” tampil di Home Kader; menu “Tambah Profile Anak” sudah tidak ada.
+- [ ] Daftar menampilkan seluruh anak beserta chip status validasi.
+- [ ] Filter “Perlu validasi” menampilkan anak `pending` dan `rejected`.
+- [ ] Pencarian nama anak/orang tua bekerja.
+- [ ] Validasi anak berhasil dari Daftar Profil Anak.
+- [ ] Penolakan mewajibkan alasan.
 - [ ] `verified_by` dan `verified_at` terisi benar.
-- [ ] Anak yang sudah divalidasi tidak muncul lagi sebagai pending.
-- [ ] Anak hasil input Parent muncul dengan `source` yang benar.
+- [ ] Anak yang sudah divalidasi tidak muncul lagi di filter “Perlu validasi”.
+- [ ] Tombol “+ Tambah Profil Anak” membuka form dan kembali ke daftar setelah simpan.
+- [ ] Daftar Hadir Posyandu tidak menampilkan tombol/dialog validasi.
+- [ ] Anak belum verified di daftar hadir hanya menampilkan arahan ke Daftar Profil Anak.
+- [ ] Setelah validasi, tombol “Ukur” muncul di daftar hadir.
 
 ## F. Daftar hadir dan pengukuran
 
