@@ -202,8 +202,12 @@ fun BasicLineChart(
         stroke = LineCartesianLayer.LineStroke.continuous(1.6.dp)
     )
 
+    // Jumlah seri model dan lineProvider harus selalu sama. Tanpa titik anak,
+    // seri terakhir tidak boleh ikut didaftarkan di provider.
+    val hasChildSeries = points.isNotEmpty()
     val lineProvider = remember(
         zonesEnabled,
+        hasChildSeries,
         zoneNormalFillLine,
         zoneTallFillLine,
         zoneStuntedFillLine,
@@ -216,31 +220,59 @@ fun BasicLineChart(
         childLine
     ) {
         if (zonesEnabled) {
-            LineCartesianLayer.LineProvider.series(
-                zoneNormalFillLine,
-                zoneTallFillLine,
-                zoneStuntedFillLine,
-                zoneSevereFillLine,
-                severeBorderLine,
-                stuntedBorderLine,
-                thinReferenceLine,
-                medianReferenceLine,
-                thinReferenceLine,
-                thinReferenceLine,
-                tallBorderLine,
-                childLine
-            )
+            if (hasChildSeries) {
+                LineCartesianLayer.LineProvider.series(
+                    zoneNormalFillLine,
+                    zoneTallFillLine,
+                    zoneStuntedFillLine,
+                    zoneSevereFillLine,
+                    severeBorderLine,
+                    stuntedBorderLine,
+                    thinReferenceLine,
+                    medianReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    tallBorderLine,
+                    childLine
+                )
+            } else {
+                LineCartesianLayer.LineProvider.series(
+                    zoneNormalFillLine,
+                    zoneTallFillLine,
+                    zoneStuntedFillLine,
+                    zoneSevereFillLine,
+                    severeBorderLine,
+                    stuntedBorderLine,
+                    thinReferenceLine,
+                    medianReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    tallBorderLine
+                )
+            }
         } else {
-            LineCartesianLayer.LineProvider.series(
-                thinReferenceLine,
-                thinReferenceLine,
-                thinReferenceLine,
-                medianReferenceLine,
-                thinReferenceLine,
-                thinReferenceLine,
-                thinReferenceLine,
-                childLine
-            )
+            if (hasChildSeries) {
+                LineCartesianLayer.LineProvider.series(
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    medianReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    childLine
+                )
+            } else {
+                LineCartesianLayer.LineProvider.series(
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    medianReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine,
+                    thinReferenceLine
+                )
+            }
         }
     }
 
@@ -266,7 +298,7 @@ fun BasicLineChart(
                         }
                     }
                 }
-                if (points.isNotEmpty()) {
+                if (hasChildSeries) {
                     series(points.map { it.x }, points.map { it.y })
                 }
             }
@@ -309,10 +341,13 @@ fun BasicLineChart(
         )
     }
 
+    // pointSpacing harus > 0: xSpacing Vico = ukuran titik terbesar + pointSpacing.
+    // Jika tidak ada titik anak dan pointSpacing = 0 maka xSpacing menjadi 0 dan
+    // penempatan label sumbu-x Vico masuk loop tak berujung hingga OOM.
     val lineLayer = rememberLineCartesianLayer(
         lineProvider = lineProvider,
         rangeProvider = rangeProvider,
-        pointSpacing = 0.dp
+        pointSpacing = 8.dp
     )
 
     val axisLabelComponent = rememberAxisLabelComponent(
@@ -364,6 +399,7 @@ fun BasicLineChart(
         ),
         modelProducer = modelProducer,
         scrollState = scrollState,
+        animationSpec = null,
         modifier = modifier
             .fillMaxWidth()
             .height(CHART_HEIGHT_DP.dp)

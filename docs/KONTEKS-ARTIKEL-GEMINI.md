@@ -288,6 +288,8 @@ Selain 7 kasus tersebut, test `lms table reproduces the WHO chart lines used by 
 - Render *Jetpack Compose Preview* (`GrowthStatusCardKt.PreviewHazStatusCard`) terverifikasi menampilkan kartu status:
   - Judul: `HAZ -2,34 (Pendek)`
   - Deskripsi: `Status stunting (WHO Z-Score TB/U): Pendek. Nilai HAZ antara -3 SD dan kurang dari -2 SD dari median tinggi badan anak seusianya.`
+- Uji UI Compose instrumented: **40 test lulus** di emulator API 30, termasuk `GrowthChartSwitchTest` yang berpindah-pindah chip grafik **BB/TB, BB/U, TB/U, LK/U** berulang kali dengan data lengkap maupun tanpa titik data (regresi crash/OOM grafik pertumbuhan).
+- Jika layanan Rekomendasi AI opsional gagal/tidak tersedia, aplikasi menampilkan pesan **"Rekomendasi AI belum terhubung. Coba lagi nanti."**; perhitungan HAZ tetap berjalan lokal dari tabel LMS WHO 2006 dan tidak bergantung pada AI.
 - Verifikasi langsung pada emulator dengan akun login pengguna & pengambilan tangkapan layar akhir untuk Bab 3: `[SISIPKAN SCREENSHOT & TABEL BLACK-BOX TESTING PENULIS]`.
 
 ### 5.4 Poin Pembahasan Kuat (Nilai Tambah Ilmiah)

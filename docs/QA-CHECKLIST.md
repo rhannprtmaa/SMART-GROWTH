@@ -65,11 +65,13 @@ yang sudah disetujui pemilik.
 ## F1. Grafik pertumbuhan
 
 - [ ] Grafik default **TB/U**; chip **BB/TB, BB/U, TB/U, LK/U** bisa dipilih dan tidak crash.
+- [ ] Pindah-pindah chip bolak-balik (termasuk indikator yang belum punya data pengukuran) tidak lag, stuck, atau menutup aplikasi.
 - [ ] Grafik TB/U menampilkan pita zona Normal, Pendek, Sangat Pendek, dan Tinggi.
 - [ ] Seluruh riwayat pengukuran tampil sebagai garis dan titik; titik terbaru lebih besar.
 - [ ] Grafik BB/U, LK/U, dan BB/TB memakai kurva referensi netral tanpa pita zona.
 - [ ] Legenda “Kurva referensi WHO” dan “Data anak” selalu terlihat.
 - [ ] Kartu status menampilkan HAZ dan kategori Permenkes; aksi “Lihat rekomendasi gizi” membuka dialog.
+- [ ] Jika Rekomendasi AI gagal/tidak tersedia, dialog menampilkan “Rekomendasi AI belum terhubung. Coba lagi nanti.”
 
 ## G. Akun Parent oleh Kader
 

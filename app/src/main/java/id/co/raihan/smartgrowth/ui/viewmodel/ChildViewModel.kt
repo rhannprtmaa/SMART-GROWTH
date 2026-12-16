@@ -336,7 +336,7 @@ class ChildViewModel(
                 _rekomenadisiAi.value = UiState.Success(result)
             }.onFailure {
                 Log.d("ChildViewModel", "Get Rekomendasi Ai by Measure GAGAL: $it")
-                _rekomenadisiAi.value = UiState.Error("Gagal mendapatkan data")
+                _rekomenadisiAi.value = UiState.Error("Rekomendasi AI belum terhubung. Coba lagi nanti.")
             }
         }
     }

@@ -28,6 +28,10 @@ tetapi belum dirilis ke Play Store.
   dedupe usia, dan titik terbaru kosong. Test `CalculateAgeInMonthsTest`
   (4 test) mengunci usia pecahan untuk posisi riwayat grafik. Total unit
   test menjadi 84/84 lulus di 13 suite.
+- Test instrumented `GrowthChartSwitchTest` (2 test) untuk berpindah chip
+  grafik pertumbuhan berulang kali, baik dengan titik data lengkap maupun
+  tanpa titik data, agar regresi crash/OOM tidak terulang. Total test
+  instrumented menjadi 40 test.
 - Modul Posyandu Android untuk Parent: daftar hadir, pilih maksimal tiga
   anak, daftar ulang tanpa duplikat, pembatalan sebelum diukur, dan tombol
   Lihat Hasil.
@@ -113,6 +117,14 @@ tetapi belum dirilis ke Play Store.
   tetap berfungsi saat tanggal terakhir sudah ditutup.
 - Form ukur menonaktifkan input dan tombol simpan sampai pemeriksaan
   pengukuran lama selesai, agar koreksi tidak menimpa data sebelum terlihat.
+- Crash/OOM saat berpindah chip indikator grafik pertumbuhan (terutama saat
+  indikator belum memiliki titik data): `pointSpacing` grafik tidak lagi
+  `0.dp` sehingga `xSpacing` Vico selalu positif, jumlah seri model dan
+  `lineProvider` selalu selaras, dan animasi diff antar-indikator
+  dinonaktifkan agar perpindahan chip langsung dan ringan.
+- Pesan kegagalan fitur Rekomendasi AI diubah menjadi
+  "Rekomendasi AI belum terhubung. Coba lagi nanti." agar tidak disalahartikan
+  sebagai kegagalan data pengukuran atau HAZ.
 
 ### Import data lama
 
@@ -236,7 +248,7 @@ tetapi belum dirilis ke Play Store.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.
 - RLS tabel resep masih ditunda sebagai `BL-01`.
 - Uji UI Compose sudah berjalan di emulator Android (API 30 dan API 36,
-  38 test); baseline screenshot before/after belum dibuat.
+  40 test); baseline screenshot before/after belum dibuat.
 
 ## Riwayat rilis sebelumnya
 
