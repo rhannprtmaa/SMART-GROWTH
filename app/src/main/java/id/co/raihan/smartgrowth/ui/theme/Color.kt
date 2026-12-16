@@ -39,6 +39,21 @@ val TextSecondary = Color(0xFF6B6B6B)
 val ErrorRed = Color(0xFFB3261E)
 val OnError = Color.White
 
+// Zona grafik pertumbuhan TB/U (warna lembut untuk pita kategori).
+val ChartZoneNormal = Color(0xFFE7F5EA)
+val ChartZoneStunted = Color(0xFFFFF3D6)
+val ChartZoneSevere = Color(0xFFFCE4E2)
+val ChartZoneTall = Color(0xFFE3F0FF)
+val ChartZoneNormalBorder = Color(0xFF2E7D32)
+val ChartZoneStuntedBorder = Color(0xFFB26A00)
+val ChartZoneSevereBorder = Color(0xFFD32F2F)
+val ChartZoneTallBorder = Color(0xFF1976D2)
+val ChartChildLine = Color(0xFF263238)
+val ChartChildPoint = Pink1
+val ChartReferenceLine = Color(0xFFC2C9D4)
+val ChartReferenceMedian = Color(0xFF7A8494)
+val PageBackground = Color(0xFFFAF7F8)
+
 // Status Posyandu. Container dipakai sebagai latar chip, teks memakai warna
 // solid agar kontras tetap aman di atas latar putih.
 val Success = Color(0xFF1F6E46)

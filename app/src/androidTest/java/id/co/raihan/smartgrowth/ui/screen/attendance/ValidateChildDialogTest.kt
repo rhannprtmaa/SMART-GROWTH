@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import id.co.raihan.smartgrowth.data.model.ValidationStatus
 import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import org.junit.Assert.assertEquals
@@ -34,7 +35,12 @@ class ValidateChildDialogTest {
         composeRule.setContent {
             Innovillage6thTheme {
                 ValidateChildDialog(
-                    child = child,
+                    childId = child.id,
+                    initialName = child.name.orEmpty(),
+                    initialNik = child.nik,
+                    initialGender = child.gender,
+                    initialBirth = child.birth,
+                    validationStatus = ValidationStatus.PENDING,
                     isSubmitting = false,
                     onDismiss = {},
                     onVerify = onVerify,

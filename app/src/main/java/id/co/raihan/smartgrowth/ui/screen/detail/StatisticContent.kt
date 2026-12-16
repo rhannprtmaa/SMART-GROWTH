@@ -17,14 +17,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Divider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
@@ -37,11 +33,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -65,15 +61,24 @@ import id.co.raihan.smartgrowth.ui.components.AiRecommendationText
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.BasicLineChart
 import id.co.raihan.smartgrowth.ui.components.DetailItemCard
+import id.co.raihan.smartgrowth.ui.components.GrowthChartLegend
 import id.co.raihan.smartgrowth.ui.components.GrowthStatus
 import id.co.raihan.smartgrowth.ui.components.GrowthStatusCard
 import id.co.raihan.smartgrowth.ui.components.MpasiItemCard
 import id.co.raihan.smartgrowth.ui.components.getGrowthStatus
 import id.co.raihan.smartgrowth.ui.components.growthStatusFromHaz
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
-import id.co.raihan.smartgrowth.ui.theme.Pink4
+import id.co.raihan.smartgrowth.ui.theme.PageBackground
+import id.co.raihan.smartgrowth.ui.theme.Primary
+import id.co.raihan.smartgrowth.ui.theme.Radius
+import id.co.raihan.smartgrowth.ui.theme.SurfaceVariant
+import id.co.raihan.smartgrowth.ui.theme.TextPrimary
+import id.co.raihan.smartgrowth.ui.theme.TextSecondary
 import id.co.raihan.smartgrowth.ui.viewmodel.ChildViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.HealthViewModel
+import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun StatisticContent(
@@ -92,7 +97,7 @@ fun StatisticContent(
     val rekomendasiAiState by childViewModel.rekomendasiAiState.collectAsState()
 
 
-    var selectedChartIndex by remember { mutableStateOf(0) }
+    var selectedChartType by remember { mutableStateOf(ChartType.TB_USIA) }
 
     var showDialog by remember { mutableStateOf(false) }
 
@@ -116,10 +121,6 @@ fun StatisticContent(
 
 
     Log.d("Statistic", "StatisticContent: $gender")
-
-    val chartTypes = ChartType.entries.toTypedArray()
-
-    val selectedChartType = chartTypes[selectedChartIndex]
 
     val chartData = provideChartData(
         gender = gender,
@@ -257,7 +258,7 @@ fun StatisticContent(
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(Pink4),
+            .background(PageBackground),
         contentPadding = PaddingValues(vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -306,73 +307,10 @@ fun StatisticContent(
             }
         }
         item {
-            AppTopBar(
-                title = "Laporan Pertumbuhan",
-                showBack = false,
-                modifier = Modifier.background(Color.White)
-            )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(55.dp)
-                    .background(color = MaterialTheme.colorScheme.primary)
-                    .padding(horizontal = 20.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .background(color = Color.White, shape = RoundedCornerShape(12.dp))
-                        .clickable(
-                            onClick = {
-                                if (selectedChartIndex > 0) {
-                                    selectedChartIndex--
-                                }
-                            }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowLeft,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
+            val points = chartPointsFor(child, selectedChartType)
+            val latestPoint = latestChartPointFor(child, selectedChartType)
+            val showHazZones = selectedChartType == ChartType.TB_USIA
 
-                Text(
-                    text = chartData.title,
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 16.sp
-                    ),
-                    color = Color.White,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.weight(1F)
-                )
-                Box(
-                    modifier = Modifier
-                        .size(32.dp)
-                        .background(color = Color.White, shape = RoundedCornerShape(12.dp))
-                        .clickable(
-                            onClick = {
-                                if (selectedChartIndex < chartTypes.lastIndex) {
-                                    selectedChartIndex++
-                                }
-                            }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowRight,
-                        contentDescription = null,
-                        modifier = Modifier.size(24.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        }
-        item {
             val berat = child.measurement?.weightKg
             val tinggi = child.measurement?.heightCm
             val lingkarKepala = child.measurement?.headCm
@@ -428,26 +366,100 @@ fun StatisticContent(
                 )
             }
 
-            val chartPoint = if (
-                childX != null &&
-                childY != null &&
-                childY > 0.0 &&
-                (selectedChartType != ChartType.BB_TB || childX > 0.0) &&
-                (selectedChartType != ChartType.TB_USIA ||
-                    child.ageResult.totalMonths in 0..60)
-            ) {
-                listOf(childX) to listOf(childY)
-            } else {
-                emptyList<Double>() to emptyList()
-            }
-
-            BasicLineChart(
+            OutlinedCard(
                 modifier = Modifier
+                    .fillMaxWidth()
                     .padding(horizontal = 20.dp),
-                chartData = chartData,
-                childY = chartPoint.second,
-                childX = chartPoint.first
-            )
+                shape = RoundedCornerShape(Radius.Card),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White
+                )
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Grafik Pertumbuhan",
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
+                        Box(
+                            modifier = Modifier
+                                .background(
+                                    color = SurfaceVariant,
+                                    shape = RoundedCornerShape(Radius.Small)
+                                )
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
+                        ) {
+                            Text(
+                                text = chartSummaryText(child, selectedChartType),
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = TextSecondary,
+                                maxLines = 1
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        ChartType.entries.forEach { type ->
+                            val selected = type == selectedChartType
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .height(36.dp)
+                                    .clip(RoundedCornerShape(Radius.Medium))
+                                    .background(if (selected) Primary else SurfaceVariant)
+                                    .clickable { selectedChartType = type },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = chartTypeLabel(type),
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                                    color = if (selected) Color.White else TextSecondary
+                                )
+                            }
+                        }
+                    }
+
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = chartData.title,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = TextPrimary
+                        )
+                        Text(
+                            text = "Sumbu Y: ${chartData.yLabel}",
+                            fontSize = 11.sp,
+                            color = TextSecondary
+                        )
+                    }
+
+                    BasicLineChart(
+                        modifier = Modifier.fillMaxWidth(),
+                        chartData = chartData,
+                        points = points,
+                        latestPoint = latestPoint,
+                        showHazZones = showHazZones
+                    )
+
+                    GrowthChartLegend(showHazZones = showHazZones)
+                }
+            }
             Spacer(modifier = Modifier.height(12.dp))
             GrowthStatusCard(
                 status = growthStatus,
@@ -565,6 +577,48 @@ fun StatisticContent(
     }
 }
 
+private fun chartTypeLabel(type: ChartType): String = when (type) {
+    ChartType.BB_TB -> "BB/TB"
+    ChartType.BB_USIA -> "BB/U"
+    ChartType.TB_USIA -> "TB/U"
+    ChartType.LK_USIA -> "LK/U"
+}
+
+private fun chartSummaryText(
+    child: ChildWithMeasured,
+    chartType: ChartType
+): String {
+    val latest = latestChartPointFor(child, chartType) ?: return "Belum ada data"
+    return when (chartType) {
+        ChartType.BB_TB ->
+            "${formatMeasurementNumber(latest.x)} cm · ${formatMeasurementNumber(latest.y)} kg"
+
+        ChartType.BB_USIA ->
+            "${formatAgeMonths(latest.x)} bln · ${formatMeasurementNumber(latest.y)} kg"
+
+        ChartType.TB_USIA ->
+            "${formatAgeMonths(latest.x)} bln · ${formatMeasurementNumber(latest.y)} cm"
+
+        ChartType.LK_USIA ->
+            "${formatAgeMonths(latest.x)} bln · ${formatMeasurementNumber(latest.y)} cm"
+    }
+}
+
+private fun formatAgeMonths(months: Double): String {
+    if (!months.isFinite()) return "0"
+    return months.roundToInt().toString()
+}
+
+private fun formatMeasurementNumber(value: Double): String {
+    if (!value.isFinite()) return "0"
+    val rounded = value.roundToInt()
+    return if (abs(value - rounded) < 0.05) {
+        rounded.toString()
+    } else {
+        String.format(Locale.US, "%.1f", value)
+    }
+}
+
 @Preview(showBackground = true, widthDp = 480, heightDp = 1400)
 @Composable
 fun PreviewStaticContent() {
@@ -583,12 +637,42 @@ fun PreviewStaticContent() {
                 ),
                 gender = "L",
                 measurement = ChildMeasure(
-                    id = 1,
+                    id = 3,
                     measuredAt = "2023-01-01",
                     heightCm = 81.0,
                     weightKg = 10.5,
                     armCm = 14.0,
-                    headCm = 48.0
+                    headCm = 48.0,
+                    ageMonths = 24.0
+                ),
+                measurements = listOf(
+                    ChildMeasure(
+                        id = 1,
+                        measuredAt = "2022-01-01",
+                        heightCm = 71.0,
+                        weightKg = 8.2,
+                        armCm = 13.0,
+                        headCm = 45.0,
+                        ageMonths = 12.0
+                    ),
+                    ChildMeasure(
+                        id = 2,
+                        measuredAt = "2022-07-01",
+                        heightCm = 76.5,
+                        weightKg = 9.4,
+                        armCm = 13.5,
+                        headCm = 46.8,
+                        ageMonths = 18.0
+                    ),
+                    ChildMeasure(
+                        id = 3,
+                        measuredAt = "2023-01-01",
+                        heightCm = 81.0,
+                        weightKg = 10.5,
+                        armCm = 14.0,
+                        headCm = 48.0,
+                        ageMonths = 24.0
+                    )
                 )
             )
         )

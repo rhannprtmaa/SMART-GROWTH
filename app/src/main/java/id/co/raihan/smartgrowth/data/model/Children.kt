@@ -95,7 +95,8 @@ data class ChildWithMeasured(
     val name: String,
     val gender: String,
     val ageResult: AgeResult,
-    val measurement: ChildMeasure?
+    val measurement: ChildMeasure?,
+    val measurements: List<ChildMeasure> = emptyList()
 )
 
 @Serializable
@@ -105,6 +106,7 @@ data class ChildMeasure(
     val heightCm: Double,
     val weightKg: Double,
     val armCm: Double,
-    val headCm: Double
+    val headCm: Double,
+    val ageMonths: Double? = null
 )
 

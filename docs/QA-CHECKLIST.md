@@ -62,6 +62,15 @@ yang sudah disetujui pemilik.
 - [ ] Riwayat pengukuran menampilkan data yang baru disimpan.
 - [ ] Grafik/riwayat tidak crash saat data kosong.
 
+## F1. Grafik pertumbuhan
+
+- [ ] Grafik default **TB/U**; chip **BB/TB, BB/U, TB/U, LK/U** bisa dipilih dan tidak crash.
+- [ ] Grafik TB/U menampilkan pita zona Normal, Pendek, Sangat Pendek, dan Tinggi.
+- [ ] Seluruh riwayat pengukuran tampil sebagai garis dan titik; titik terbaru lebih besar.
+- [ ] Grafik BB/U, LK/U, dan BB/TB memakai kurva referensi netral tanpa pita zona.
+- [ ] Legenda “Kurva referensi WHO” dan “Data anak” selalu terlihat.
+- [ ] Kartu status menampilkan HAZ dan kategori Permenkes; aksi “Lihat rekomendasi gizi” membuka dialog.
+
 ## G. Akun Parent oleh Kader
 
 - [ ] Form “Buat Akun” mewajibkan NIK 16 digit, telepon, dan alamat.

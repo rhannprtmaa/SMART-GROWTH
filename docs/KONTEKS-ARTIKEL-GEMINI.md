@@ -61,12 +61,14 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
   - `data/health`: lapisan domain perhitungan **WHO Z-Score (HAZ)** (`WhoHazLms.kt`, `WhoZScore.kt`).
   - `data/supabase`: klien layanan backend (`AuthService`, `UserService`, `ChildService`, `PosyanduService`, `HealthService`).
   - `data/retrofit`: klien HTTP opsional (`AiApiService`, `ApiConfig`) untuk fitur tambahan rekomendasi gizi AI.
-  - `data/utils`: aturan validasi & utilitas (perhitungan usia bulan penuh pada tanggal pengukuran `calculateAgeFromBirthToMeasure`, zona waktu WITA `WitaDate`, aturan NIK 16 digit `NikRules`, aturan sandi `PasswordRules`, aturan sesi Posyandu `PosyanduRules`).
-- **Visualisasi Grafik:** Pustaka **Vico Compose M3** (`LineChartItem.kt`, `ProvideChart.kt`) menampilkan 4 jenis grafik pertumbuhan dengan 7 garis standar WHO (`-3 SD`, `-2 SD`, `-1 SD`, `Median`, `+1 SD`, `+2 SD`, `+3 SD`):
+  - `data/utils`: aturan validasi & utilitas (usia bulan penuh pada tanggal pengukuran `calculateAgeFromBirthToMeasure`, usia pecahan untuk posisi grafik `calculateAgeInMonths`, zona waktu WITA `WitaDate`, aturan NIK 16 digit `NikRules`, aturan sandi `PasswordRules`, aturan sesi Posyandu `PosyanduRules`).
+- **Visualisasi Grafik:** Pustaka **Vico Compose M3** (`LineChartItem.kt`, `GrowthChartMapper.kt`, `ProvideChart.kt`) menampilkan 4 indikator pertumbuhan dengan chip **BB/TB, BB/U, TB/U, LK/U** dan **TB/U sebagai pilihan awal**. Seluruh indikator tetap menampilkan 7 garis standar WHO (`-3 SD`, `-2 SD`, `-1 SD`, `Median`, `+1 SD`, `+2 SD`, `+3 SD`):
   1. `BB / TB` (Berat Badan menurut Tinggi Badan)
   2. `BB / Usia` (Berat Badan menurut Umur)
   3. `TB / Usia` (Tinggi/Panjang Badan menurut Umur — **terintegrasi perhitungan numerik HAZ WHO Z-Score**)
   4. `LK / Usia` (Lingkar Kepala menurut Umur)
+
+  Grafik TB/U menambahkan pita zona **Normal**, **Pendek**, **Sangat Pendek**, dan **Tinggi**; garis batas `-3`, `-2`, dan `+3 SD` ditebalkan. Grafik menampilkan **seluruh riwayat pengukuran** anak sebagai garis dan titik, dengan titik terbaru diperbesar. Indikator BB/U, LK/U, dan BB/TB tetap memakai kurva referensi netral tanpa klaim status WAZ/WHZ. Legenda kurva referensi WHO dan penanda data anak selalu terlihat.
 
 ### 2.2 Backend, Komunikasi Data, & Keamanan (Supabase Cloud)
 - **Platform Backend:** **Supabase Cloud** berbasis **PostgreSQL**.
@@ -179,8 +181,10 @@ Tabel pendukung lainnya:
 | `app/src/main/java/id/co/raihan/smartgrowth/data/health/WhoZScore.kt` | Fungsi inti: `assessHaz(gender, ageMonths, heightCm)` (validasi + orkestrasi), `calculateZScore(heightCm, lms)` (rumus LMS), dan `classifyHaz(zScore)` (klasifikasi Permenkes) |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatus.kt` | Konversi hasil `HazClassification` menjadi kartu status (`growthStatusFromHaz`) dengan format judul `HAZ -2,34 (Pendek)` + perbaikan ambang `lines[2]` (−1 SD) → `lines[1]` (−2 SD) dan `lines[6]` (+3 SD) |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatusCard.kt` | Komponen UI kartu status (terisolasi dari ViewModel, memiliki preview Compose `PreviewHazStatusCard`) |
-| `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/StatisticContent.kt` | Integrasi pemanggilan `assessHaz()` ketika grafik **TB / Usia** dipilih menggunakan usia saat tanggal pengukuran (`child.ageResult.totalMonths`) |
-| `app/src/main/java/id/co/raihan/smartgrowth/ui/components/LineChartItem.kt` | Penjagaan agar titik anak hanya diplot ke grafik apabila koordinat valid |
+| `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/StatisticContent.kt` | Chip indikator, kartu grafik putih, ringkasan pengukuran terbaru, dan integrasi `assessHaz()` ketika grafik **TB / Usia** dipilih menggunakan usia saat tanggal pengukuran (`child.ageResult.totalMonths`) |
+| `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/GrowthChartMapper.kt` | Pemetaan riwayat pengukuran menjadi titik grafik sesuai indikator (BB/TB memakai tinggi badan sebagai sumbu-x) serta penentuan titik terbaru |
+| `app/src/main/java/id/co/raihan/smartgrowth/ui/components/LineChartItem.kt` | Grafik Vico 2.4.0: 7 kurva WHO, pita zona TB/U, riwayat garis + titik, titik terbaru diperbesar, dan legenda |
+| `app/src/test/java/id/co/raihan/smartgrowth/ui/screen/detail/GrowthChartMapperTest.kt` | 6 unit test untuk urutan riwayat, fallback pengukuran terbaru, penyaringan nilai tidak valid, pemetaan BB/TB, dedupe usia, dan titik terbaru kosong |
 | `app/src/test/java/id/co/raihan/smartgrowth/data/health/WhoZScoreTest.kt` | 14 unit test otomatis JUnit untuk rumus, batas kategori, guard input, kelengkapan tabel, dan validasi silang 7 kurva SD WHO |
 | `docs/WHO-ZSCORE.md` | Dokumentasi teknis & daftar Q&A penguji |
 
@@ -245,7 +249,7 @@ Langkah perhitungan:
 ## 5. HASIL PENGUJIAN & TEMUAN PEMBAHASAN AKTUAL (UNTUK BAB 3)
 
 ### 5.1 Hasil Pengujian Unit Otomatis (`./gradlew.bat testDebugUnitTest`)
-Total seluruh unit test di proyek Smart Growth: **74 dari 74 test LULUS (100%, 0 failure, 0 error)** di 11 test suite, meliputi:
+Total seluruh unit test di proyek Smart Growth: **84 dari 84 test LULUS (100%, 0 failure, 0 error)** di 13 test suite, meliputi:
 
 | Suite Pengujian | Jumlah Test | Cakupan Utama | Hasil |
 |---|---:|---|---|
@@ -259,8 +263,10 @@ Total seluruh unit test di proyek Smart Growth: **74 dari 74 test LULUS (100%, 0
 | `AuthMetadataTest` | 4 | Ekstraksi metadata autentikasi pengguna | Lulus (4/4) |
 | `NikRulesTest` | 4 | Validasi format NIK 16 digit | Lulus (4/4) |
 | `MeasurementInputTest` | 4 | Validasi form masukan pengukuran antropometri | Lulus (4/4) |
+| `GrowthChartMapperTest` | 6 | Urutan riwayat grafik, fallback pengukuran terbaru, penyaringan nilai/usia tidak valid, pemetaan BB/TB, dan titik terbaru | Lulus (6/6) |
+| `CalculateAgeInMonthsTest` | 4 | Usia pecahan (hari / 30,4375) untuk posisi riwayat grafik, pembatasan usia negatif, dan penanganan tanggal tidak valid | Lulus (4/4) |
 | `ExampleUnitTest` | 1 | Pengujian dasar proyek | Lulus (1/1) |
-| **Total** | **74** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (74/74)** |
+| **Total** | **84** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (84/84)** |
 
 ### 5.2 Detail Verifikasi Nilai HAZ pada `WhoZScoreTest` (Usia 24 Bulan)
 | Jenis Kelamin | Usia (Bulan) | Tinggi Badan (cm) | Nilai HAZ (LMS) | Kategori Sistem | Status |
@@ -319,7 +325,7 @@ Saat merevisi draf artikel lama saya (13 halaman), pastikan seluruh masalah beri
    - Ubah teks 2.2a/2.3a yang menyebut Z-Score disimpan ke DB → dihitung lokal saat statistik ditampilkan.
    - Ganti Subbab 2.4–2.5 dari rumus `(SIS − SMSA) / SDSA` + BB/U → **rumus LMS WHO 2006** khusus **TB/U (HAZ)** dengan 2 sampel aktual (`−4,54 SD` dan `+0,99 SD`).
    - Perbarui Subbab 2.6 (ERD & kamus data) menjadi 3 entitas inti (`users`, `children`, `measurements`) beserta tipe data & constraint aktual.
-   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (74 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
+   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (84 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
 5. **Perbaikan kritis sitasi & Daftar Pustaka:**
    - Draf lama hanya memiliki **13 referensi** (syarat minimal **15**, 80% jurnal ber-DOI maksimal 5 tahun terakhir).
    - Perbaiki seluruh sitasi yang salah sambung pada draf lama:

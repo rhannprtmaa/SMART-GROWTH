@@ -246,7 +246,7 @@ Target perbaikan tetap memakai Poppins:
 
 - Spacing: 4 / 8 / 12 / 16 / 20 / 24 / 32 dp.
 - Padding horizontal layar: 20 dp; dalam card: 12–16 dp.
-- Radius: tombol 12, field 14, card 12, header bawah 32, bottom nav atas 32.
+- Radius: tombol 12, field 14, card 12 (kartu grafik/status pertumbuhan memakai `Radius.Card` = 20), header bawah 32, bottom nav atas 32.
 - Elevation: card 6–8, bottom nav 12.
 
 ### 5.4 Komponen kunci

@@ -19,6 +19,7 @@ import id.co.raihan.smartgrowth.data.model.insertRekomendasiAi
 import id.co.raihan.smartgrowth.data.model.resultRekomendasiAi
 import id.co.raihan.smartgrowth.data.supabase.ChildService
 import id.co.raihan.smartgrowth.data.utils.calculateAgeFromBirthToMeasure
+import id.co.raihan.smartgrowth.data.utils.calculateAgeInMonths
 import id.co.raihan.smartgrowth.ui.common.UiState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -166,6 +167,23 @@ class ChildViewModel(
                     measuredAt = latestMeasure.measuredAt
                 )
 
+                val history = measures
+                    .sortedBy { it.measuredAt }
+                    .map { measure ->
+                        ChildMeasure(
+                            id = measure.id,
+                            measuredAt = measure.measuredAt,
+                            heightCm = measure.heightCm ?: 0.0,
+                            weightKg = measure.weightKg ?: 0.0,
+                            armCm = measure.armCm ?: 0.0,
+                            headCm = measure.headCm ?: 0.0,
+                            ageMonths = calculateAgeInMonths(
+                                birth = data.birth,
+                                measuredAt = measure.measuredAt
+                            )
+                        )
+                    }
+
                 val response = ChildWithMeasured(
                     id = data.id,
                     name = data.name,
@@ -177,8 +195,13 @@ class ChildViewModel(
                         heightCm = latestMeasure.heightCm ?: 0.0,
                         weightKg = latestMeasure.weightKg ?: 0.0,
                         armCm = latestMeasure.armCm ?: 0.0,
-                        headCm = latestMeasure.headCm ?: 0.0
-                    )
+                        headCm = latestMeasure.headCm ?: 0.0,
+                        ageMonths = calculateAgeInMonths(
+                            birth = data.birth,
+                            measuredAt = latestMeasure.measuredAt
+                        )
+                    ),
+                    measurements = history
                 )
                 Log.d("UserViewModel", "Get child with measure sukses: ${data.id}")
                 _childWithMeasureState.value = UiState.Success(response)

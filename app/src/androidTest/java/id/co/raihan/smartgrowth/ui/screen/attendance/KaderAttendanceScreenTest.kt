@@ -73,7 +73,7 @@ class KaderAttendanceScreenTest {
         onAddWalkIn: () -> Unit = {},
         onRetry: () -> Unit = {},
         onMeasure: (AttendanceEntry) -> Unit = {},
-        onValidate: (AttendanceEntry) -> Unit = {},
+        onOpenChildren: () -> Unit = {},
         onViewResult: (Int) -> Unit = {},
         onCancelEntry: (AttendanceEntry) -> Unit = {},
         onReregister: (AttendanceEntry) -> Unit = {},
@@ -98,7 +98,7 @@ class KaderAttendanceScreenTest {
                     onAddWalkIn = onAddWalkIn,
                     onRetry = onRetry,
                     onMeasure = onMeasure,
-                    onValidate = onValidate,
+                    onOpenChildren = onOpenChildren,
                     onViewResult = onViewResult,
                     onCancelEntry = onCancelEntry,
                     onReregister = onReregister,
@@ -136,7 +136,7 @@ class KaderAttendanceScreenTest {
         composeRule.onNodeWithTag("kader_summary_active").assertTextEquals("0")
         composeRule.onNodeWithTag("kader_summary_registered").assertTextEquals("0")
         composeRule.onNodeWithTag("kader_summary_measured").assertTextEquals("0")
-        composeRule.onNodeWithTag("kader_summary_validation").assertTextEquals("0")
+        composeRule.onNodeWithTag("kader_summary_canceled").assertTextEquals("0")
         composeRule.onNodeWithTag("kader_close_date").performClick()
 
         assertEquals(true, closed)
@@ -177,26 +177,28 @@ class KaderAttendanceScreenTest {
     @Test
     fun entries_showParentGroupAndActions() {
         val entries = listOf(registeredEntry, measuredEntry)
-        var validated: AttendanceEntry? = null
+        var openedChildren = false
         var corrected: AttendanceEntry? = null
         setContent(
             summary = summarizeAttendance(entries),
             attendanceState = UiState.Success(entries),
             entries = entries,
-            onValidate = { validated = it },
+            onOpenChildren = { openedChildren = true },
             onMeasure = { corrected = it },
         )
 
+        composeRule.onNodeWithTag("kader_list")
+            .performScrollToNode(hasText("Ibu Sari"))
         composeRule.onNodeWithText("Ibu Sari").assertIsDisplayed()
-        composeRule.onNodeWithText("Budi").assertExists()
-        composeRule.onNodeWithText("Sari").assertExists()
 
         scrollTo("kader_validate_10")
-        composeRule.onNodeWithText("Validasi & Ukur").assertIsDisplayed()
+        composeRule.onNodeWithText("Budi").assertIsDisplayed()
+        composeRule.onNodeWithText("Buka Daftar Profil Anak").assertIsDisplayed()
         composeRule.onNodeWithTag("kader_validate_10").performClick()
-        assertEquals(10L, validated?.id)
+        assertEquals(true, openedChildren)
 
         scrollTo("kader_correct_11")
+        composeRule.onNodeWithText("Sari").assertIsDisplayed()
         composeRule.onNodeWithTag("kader_correct_11").performClick()
         assertEquals(11L, corrected?.id)
     }
@@ -213,7 +215,7 @@ class KaderAttendanceScreenTest {
         composeRule.onNodeWithTag("kader_summary_active").assertTextEquals("2")
         composeRule.onNodeWithTag("kader_summary_registered").assertTextEquals("1")
         composeRule.onNodeWithTag("kader_summary_measured").assertTextEquals("1")
-        composeRule.onNodeWithTag("kader_summary_validation").assertTextEquals("1")
+        composeRule.onNodeWithTag("kader_summary_canceled").assertTextEquals("0")
     }
 
     @Test

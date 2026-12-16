@@ -7,3 +7,9 @@ data class ChartData(
     val xValues: List<Double>,
     val lines: List<List<Double>>
 )
+
+/** Titik data anak pada grafik pertumbuhan. */
+data class ChartPoint(
+    val x: Double,
+    val y: Double
+)

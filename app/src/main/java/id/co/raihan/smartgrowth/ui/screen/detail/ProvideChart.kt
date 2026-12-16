@@ -729,8 +729,8 @@ fun provideFemaleBbTb(): ChartData {
 
     return ChartData(
         title = "BB / TB (Perempuan)",
-        xLabel = "BB (kg)",
-        yLabel = "Tinggi (cm)",
+        xLabel = "Tinggi (cm)",
+        yLabel = "BB (kg)",
         xValues = x,
         lines = listOf(
             line1,
@@ -824,8 +824,8 @@ fun provideFemaleLkUsia(): ChartData {
 
     return ChartData(
         title = "LK / Usia (Perempuan)",
-        xLabel = "Lingkar Kepala (kg)",
-        yLabel = "Usia (Bulan)",
+        xLabel = "Usia (bulan)",
+        yLabel = "Lingkar Kepala (cm)",
         xValues = x,
         lines = listOf(
             line1,

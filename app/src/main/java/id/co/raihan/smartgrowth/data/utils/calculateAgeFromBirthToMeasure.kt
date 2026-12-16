@@ -4,6 +4,29 @@ import android.util.Log
 import id.co.raihan.smartgrowth.data.model.AgeResult
 import java.time.LocalDate
 import java.time.Period
+import java.time.temporal.ChronoUnit
+
+/**
+ * Usia dalam bulan pecahan untuk memposisikan titik grafik pertumbuhan.
+ * Memakai jumlah hari / 30,4375 agar dua kunjungan di bulan yang sama
+ * tidak bertumpuk pada koordinat x yang identik.
+ */
+fun calculateAgeInMonths(
+    birth: String,
+    measuredAt: String
+): Double {
+    if (birth.isBlank() || measuredAt.isBlank()) return 0.0
+    if (birth == "-" || measuredAt == "-") return 0.0
+
+    return try {
+        val birthDate = LocalDate.parse(birth.take(10))
+        val measureDate = LocalDate.parse(measuredAt.take(10))
+        val days = ChronoUnit.DAYS.between(birthDate, measureDate)
+        if (days < 0) 0.0 else days / 30.4375
+    } catch (_: Exception) {
+        0.0
+    }
+}
 
 fun calculateAgeFromBirthToMeasure(
     birth: String,

@@ -2,10 +2,12 @@ package id.co.raihan.smartgrowth.ui.screen.attendance
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import id.co.raihan.smartgrowth.ui.viewmodel.MeasurementFormState
@@ -76,6 +78,8 @@ class MeasurementFormScreenTest {
         setContent(form = MeasurementFormState(isCorrection = true))
 
         composeRule.onNodeWithText("Koreksi Pengukuran").assertIsDisplayed()
+        composeRule.onNodeWithTag("measurement_list")
+            .performScrollToNode(hasText("Simpan Koreksi"))
         composeRule.onNodeWithText("Simpan Koreksi").assertIsDisplayed()
     }
 

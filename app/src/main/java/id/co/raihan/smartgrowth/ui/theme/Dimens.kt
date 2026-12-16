@@ -24,6 +24,7 @@ object Radius {
     val Small = 8.dp
     val Medium = 12.dp
     val Field = 14.dp
+    val Card = 20.dp
     val Header = 32.dp
 }
 

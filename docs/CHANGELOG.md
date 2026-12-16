@@ -12,6 +12,22 @@ tetapi belum dirilis ke Play Store.
 
 ### Ditambahkan
 
+- Redesign grafik pertumbuhan bergaya **Buku Posyandu Modern**: chip
+  indikator **BB/TB, BB/U, TB/U, LK/U** dengan **TB/U sebagai pilihan
+  awal**, kartu grafik putih, riwayat seluruh pengukuran sebagai garis dan
+  titik, titik terbaru diperbesar, serta legenda yang selalu terlihat.
+  Grafik TB/U menampilkan pita zona Normal, Pendek, Sangat Pendek, dan
+  Tinggi dengan garis batas `-3`, `-2`, dan `+3 SD` yang lebih tegas.
+- Kartu status pertumbuhan memakai container warna lembut, teks gelap,
+  dan aksi **Lihat rekomendasi gizi**.
+- Mapper `GrowthChartMapper` untuk memetakan riwayat pengukuran ke titik
+  grafik per indikator, termasuk BB/TB yang memakai tinggi badan sebagai
+  sumbu-x.
+- Test unit `GrowthChartMapperTest` (6 test) untuk urutan riwayat, fallback
+  pengukuran terbaru, penyaringan nilai/usia tidak valid, pemetaan BB/TB,
+  dedupe usia, dan titik terbaru kosong. Test `CalculateAgeInMonthsTest`
+  (4 test) mengunci usia pecahan untuk posisi riwayat grafik. Total unit
+  test menjadi 84/84 lulus di 13 suite.
 - Modul Posyandu Android untuk Parent: daftar hadir, pilih maksimal tiga
   anak, daftar ulang tanpa duplikat, pembatalan sebelum diukur, dan tombol
   Lihat Hasil.
@@ -39,9 +55,9 @@ tetapi belum dirilis ke Play Store.
 - Util `WitaDate` untuk seluruh keputusan tanggal bisnis agar tidak
   bergantung pada zona waktu perangkat.
 - Test Compose instrumented untuk alur Parent (empty state, dua anak, submit
-  ulang, batal, lihat hasil), Kader (buka/tutup tanggal, validasi, ukur,
-  walk-in, koreksi), form ukur, dan kartu walk-in. Seluruh test berjalan di
-  emulator API 36 tanpa memanggil Supabase live.
+  ulang, batal, lihat hasil), Kader (buka/tutup tanggal, aksi menuju Daftar
+  Profil Anak, ukur, walk-in, koreksi), form ukur, dan kartu walk-in. Seluruh
+  test berjalan di emulator API 36 tanpa memanggil Supabase live.
 - Validasi NIK 16 digit angka bila diisi, dengan pesan error yang konsisten
   pada registrasi, profil orang tua, tambah/ubah anak, dan validasi kader.
   NIK anak tetap boleh kosong untuk anak yang belum memiliki NIK.
@@ -219,8 +235,8 @@ tetapi belum dirilis ke Play Store.
   source web admin tidak tersedia di repository ini.
 - Perangkat/IoT dan mode offline ditunda ke fase 2.
 - RLS tabel resep masih ditunda sebagai `BL-01`.
-- Uji UI Compose sudah berjalan di emulator API 36 (38 test); baseline
-  screenshot before/after belum dibuat.
+- Uji UI Compose sudah berjalan di emulator Android (API 30 dan API 36,
+  38 test); baseline screenshot before/after belum dibuat.
 
 ## Riwayat rilis sebelumnya
 
