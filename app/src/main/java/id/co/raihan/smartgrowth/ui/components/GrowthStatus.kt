@@ -10,7 +10,12 @@ import java.util.Locale
 data class GrowthStatus(
     val title: String,
     val description: String,
-    val color: Color
+    val color: Color,
+    /**
+     * Indikator bahasa awam untuk orang tua, misalnya "Terindikasi stunting".
+     * Null untuk indikator yang belum punya status numerik (mis. BB/TB).
+     */
+    val indicator: String? = null
 )
 
 /**
@@ -33,10 +38,18 @@ fun growthStatusFromHaz(classification: HazClassification): GrowthStatus {
         HazCategory.TALL -> Color(0xFF1976D2)
     }
 
+    val indicator = when (category) {
+        HazCategory.SEVERELY_STUNTED -> "Terindikasi stunting berat"
+        HazCategory.STUNTED -> "Terindikasi stunting"
+        HazCategory.NORMAL -> "Tidak terindikasi stunting"
+        HazCategory.TALL -> "Tidak terindikasi stunting (tinggi)"
+    }
+
     return GrowthStatus(
         title = "HAZ $zScore (${category.label})",
         description = "Status stunting (WHO Z-Score TB/U): ${category.label}. ${category.explanation}",
-        color = color
+        color = color,
+        indicator = indicator
     )
 }
 

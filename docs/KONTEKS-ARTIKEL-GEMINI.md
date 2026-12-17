@@ -69,7 +69,7 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
   3. `TB / Usia` (Tinggi/Panjang Badan menurut Umur — **terintegrasi perhitungan numerik HAZ WHO Z-Score**)
   4. `LK / Usia` (Lingkar Kepala menurut Umur)
 
-  Grafik TB/U menambahkan pita zona **Normal**, **Pendek**, **Sangat Pendek**, dan **Tinggi**; garis batas `-3`, `-2`, dan `+3 SD` ditebalkan. Grafik menampilkan **seluruh riwayat pengukuran** anak sebagai garis dan titik, dengan titik terbaru diperbesar. Indikator BB/U, LK/U, dan BB/TB tetap memakai kurva referensi netral tanpa klaim status WAZ/WHZ. Kartu status BB/TB juga netral: menyatakan bahwa perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna ke TB/U untuk status stunting, bukan label "Kurus/Gemuk". Legenda kurva referensi WHO dan penanda data anak selalu terlihat.
+  Grafik TB/U menambahkan pita zona **Normal**, **Pendek**, **Sangat Pendek**, dan **Tinggi**; garis batas `-3`, `-2`, dan `+3 SD` ditebalkan. Grafik menampilkan **seluruh riwayat pengukuran** anak sebagai garis dan titik, dengan titik terbaru diperbesar. Indikator BB/U, LK/U, dan BB/TB tetap memakai kurva referensi netral tanpa klaim status WAZ/WHZ. Kartu status BB/TB juga netral: menyatakan bahwa perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna ke TB/U untuk status stunting, bukan label "Kurus/Gemuk". Kartu status TB/U menampilkan indikator bahasa awam di atas nilai HAZ: "Terindikasi stunting berat", "Terindikasi stunting", atau "Tidak terindikasi stunting (tinggi)", sementara nilai HAZ dan kategori Permenkes tetap ditampilkan. Legenda kurva referensi WHO dan penanda data anak selalu terlihat.
 
   Pemilih profil anak di layar Statistik Pertumbuhan dan Riwayat Pertumbuhan memakai komponen `SelectChildren`: mode Kader/Admin langsung menampilkan daftar anak yang dikelompokkan dengan header nama orang tua dan pencarian nama anak/orang tua; mode Parent menampilkan daftar anak milik akun sendiri (tanpa kelompok orang tua, query dibatasi `users_id`) dengan pencarian nama anak. Keduanya bukan dropdown. Selama belum ada anak dipilih, daftar mengisi sisa layar sampai bawah; setelah anak dipilih, pemilih menyusut menjadi bar ringkas berisi nama anak dan tombol "Ganti" yang membuka kembali daftar penuh, sehingga grafik/riwayat mendapat ruang penuh.
 
@@ -184,7 +184,7 @@ Tabel pendukung lainnya:
 |---|---|
 | `app/src/main/java/id/co/raihan/smartgrowth/data/health/WhoHazLms.kt` | Tabel referensi **LMS WHO Child Growth Standards 2006** untuk *length/height-for-age* usia **0–60 bulan** (61 baris laki-laki + 61 baris perempuan = 122 entri) |
 | `app/src/main/java/id/co/raihan/smartgrowth/data/health/WhoZScore.kt` | Fungsi inti: `assessHaz(gender, ageMonths, heightCm)` (validasi + orkestrasi), `calculateZScore(heightCm, lms)` (rumus LMS), dan `classifyHaz(zScore)` (klasifikasi Permenkes) |
-| `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatus.kt` | Konversi hasil `HazClassification` menjadi kartu status (`growthStatusFromHaz`) dengan format judul `HAZ -2,34 (Pendek)` + perbaikan ambang `lines[2]` (−1 SD) → `lines[1]` (−2 SD) dan `lines[6]` (+3 SD) |
+| `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatus.kt` | Konversi hasil `HazClassification` menjadi kartu status (`growthStatusFromHaz`) dengan indikator bahasa awam (mis. "Terindikasi stunting") dan format judul `HAZ -2,34 (Pendek)` + perbaikan ambang `lines[2]` (−1 SD) → `lines[1]` (−2 SD) dan `lines[6]` (+3 SD) |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/components/GrowthStatusCard.kt` | Komponen UI kartu status (terisolasi dari ViewModel, memiliki preview Compose `PreviewHazStatusCard`) |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/StatisticContent.kt` | Chip indikator, kartu grafik putih, ringkasan pengukuran terbaru, dan integrasi `assessHaz()` ketika grafik **TB / Usia** dipilih menggunakan usia saat tanggal pengukuran (`child.ageResult.totalMonths`) |
 | `app/src/main/java/id/co/raihan/smartgrowth/ui/screen/detail/GrowthChartMapper.kt` | Pemetaan riwayat pengukuran menjadi titik grafik sesuai indikator (BB/TB memakai tinggi badan sebagai sumbu-x) serta penentuan titik terbaru |
@@ -254,7 +254,7 @@ Langkah perhitungan:
 ## 5. HASIL PENGUJIAN & TEMUAN PEMBAHASAN AKTUAL (UNTUK BAB 3)
 
 ### 5.1 Hasil Pengujian Unit Otomatis (`./gradlew.bat testDebugUnitTest`)
-Total seluruh unit test di proyek Smart Growth: **93 dari 93 test LULUS (100%, 0 failure, 0 error)** di 15 test suite, meliputi:
+Total seluruh unit test di proyek Smart Growth: **95 dari 95 test LULUS (100%, 0 failure, 0 error)** di 15 test suite, meliputi:
 
 | Suite Pengujian | Jumlah Test | Cakupan Utama | Hasil |
 |---|---:|---|---|
@@ -270,10 +270,10 @@ Total seluruh unit test di proyek Smart Growth: **93 dari 93 test LULUS (100%, 0
 | `MeasurementInputTest` | 4 | Validasi form masukan pengukuran antropometri | Lulus (4/4) |
 | `GrowthChartMapperTest` | 6 | Urutan riwayat grafik, fallback pengukuran terbaru, penyaringan nilai/usia tidak valid, pemetaan BB/TB, dan titik terbaru | Lulus (6/6) |
 | `CalculateAgeInMonthsTest` | 4 | Usia pecahan (hari / 30,4375) untuk posisi riwayat grafik, pembatasan usia negatif, dan penanganan tanggal tidak valid | Lulus (4/4) |
-| `GrowthStatusTest` | 2 | Kartu status BB/TB netral tanpa klaim WHZ, serta BB/U dan LK/U tetap "Belum didukung" | Lulus (2/2) |
+| `GrowthStatusTest` | 4 | Kartu status BB/TB netral tanpa klaim WHZ, indikator stunting pada HAZ Pendek/Sangat Pendek/Normal/Tinggi, serta BB/U dan LK/U tetap "Belum didukung" | Lulus (4/4) |
 | `ChildPickerTest` | 7 | Pengelompokan anak per orang tua, pencarian nama anak/orang tua, daftar datar Parent, fallback tanpa nama orang tua, dan hasil kosong | Lulus (7/7) |
 | `ExampleUnitTest` | 1 | Pengujian dasar proyek | Lulus (1/1) |
-| **Total** | **93** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (93/93)** |
+| **Total** | **95** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (95/95)** |
 
 ### 5.2 Detail Verifikasi Nilai HAZ pada `WhoZScoreTest` (Usia 24 Bulan)
 | Jenis Kelamin | Usia (Bulan) | Tinggi Badan (cm) | Nilai HAZ (LMS) | Kategori Sistem | Status |
@@ -293,6 +293,7 @@ Selain 7 kasus tersebut, test `lms table reproduces the WHO chart lines used by 
 ### 5.3 Verifikasi Build & Tampilan UI
 - Kompilasi debug (`assembleDebug`) berhasil menghasilkan APK (`app-debug.apk`).
 - Render *Jetpack Compose Preview* (`GrowthStatusCardKt.PreviewHazStatusCard`) terverifikasi menampilkan kartu status:
+  - Indikator: `Terindikasi stunting`
   - Judul: `HAZ -2,34 (Pendek)`
   - Deskripsi: `Status stunting (WHO Z-Score TB/U): Pendek. Nilai HAZ antara -3 SD dan kurang dari -2 SD dari median tinggi badan anak seusianya.`
 - Uji UI Compose instrumented: **40 test lulus** di emulator API 30, termasuk `GrowthChartSwitchTest` yang berpindah-pindah chip grafik **BB/TB, BB/U, TB/U, LK/U** berulang kali dengan data lengkap maupun tanpa titik data (regresi crash/OOM grafik pertumbuhan).
@@ -334,7 +335,7 @@ Saat merevisi draf artikel lama saya (13 halaman), pastikan seluruh masalah beri
    - Ubah teks 2.2a/2.3a yang menyebut Z-Score disimpan ke DB → dihitung lokal saat statistik ditampilkan.
    - Ganti Subbab 2.4–2.5 dari rumus `(SIS − SMSA) / SDSA` + BB/U → **rumus LMS WHO 2006** khusus **TB/U (HAZ)** dengan 2 sampel aktual (`−4,54 SD` dan `+0,99 SD`).
    - Perbarui Subbab 2.6 (ERD & kamus data) menjadi 3 entitas inti (`users`, `children`, `measurements`) beserta tipe data & constraint aktual.
-   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (93 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
+   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (95 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
 5. **Perbaikan kritis sitasi & Daftar Pustaka:**
    - Draf lama hanya memiliki **13 referensi** (syarat minimal **15**, 80% jurnal ber-DOI maksimal 5 tahun terakhir).
    - Perbaiki seluruh sitasi yang salah sambung pada draf lama:

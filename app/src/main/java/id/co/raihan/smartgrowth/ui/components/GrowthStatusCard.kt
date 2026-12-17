@@ -81,6 +81,15 @@ fun GrowthStatusCard(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            status.indicator?.let { indicator ->
+                Text(
+                    text = indicator,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = colors.accent
+                )
+            }
             Row(
                 modifier = Modifier
                     .fillMaxWidth()

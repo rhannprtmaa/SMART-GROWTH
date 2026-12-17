@@ -1,9 +1,12 @@
 package id.co.raihan.smartgrowth.ui.components
 
 import androidx.compose.ui.graphics.Color
+import id.co.raihan.smartgrowth.data.health.HazCategory
+import id.co.raihan.smartgrowth.data.health.HazClassification
 import id.co.raihan.smartgrowth.data.model.ChartData
 import id.co.raihan.smartgrowth.data.model.ChartType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class GrowthStatusTest {
@@ -43,6 +46,45 @@ class GrowthStatusTest {
             status.description
         )
         assertEquals(Color.Gray, status.color)
+        assertNull(status.indicator)
+    }
+
+    @Test
+    fun `HAZ pendek dan sangat pendek menampilkan indikator stunting`() {
+        val stunted = growthStatusFromHaz(
+            HazClassification(
+                zScore = -2.34,
+                category = HazCategory.STUNTED
+            )
+        )
+        val severelyStunted = growthStatusFromHaz(
+            HazClassification(
+                zScore = -4.1,
+                category = HazCategory.SEVERELY_STUNTED
+            )
+        )
+
+        assertEquals("Terindikasi stunting", stunted.indicator)
+        assertEquals("Terindikasi stunting berat", severelyStunted.indicator)
+    }
+
+    @Test
+    fun `HAZ normal dan tinggi menampilkan tidak terindikasi stunting`() {
+        val normal = growthStatusFromHaz(
+            HazClassification(
+                zScore = -0.5,
+                category = HazCategory.NORMAL
+            )
+        )
+        val tall = growthStatusFromHaz(
+            HazClassification(
+                zScore = 3.4,
+                category = HazCategory.TALL
+            )
+        )
+
+        assertEquals("Tidak terindikasi stunting", normal.indicator)
+        assertEquals("Tidak terindikasi stunting (tinggi)", tall.indicator)
     }
 
     @Test
