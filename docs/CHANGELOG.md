@@ -144,6 +144,15 @@ tetapi belum dirilis ke Play Store.
 - Pesan kegagalan fitur Rekomendasi AI diubah menjadi
   "Rekomendasi AI belum terhubung. Coba lagi nanti." agar tidak disalahartikan
   sebagai kegagalan data pengukuran atau HAZ.
+- Kartu Resep MPASI dan layar Detail Resep tidak lagi menampilkan kotak
+  placeholder/gambar tetap: foto dimuat dari `recipes.image_url` melalui
+  Coil, dengan fallback foto lokal `bubur` saat URL kosong atau gagal dimuat.
+- UI Notifikasi dirapikan mengikuti palet proyek: latar `PageBackground`,
+  header bagian memakai `SurfaceVariant` + `Primary`, item berbentuk kartu
+  putih berborder dengan indikator status semantik
+  (`SuccessContainer/Success`, `ErrorContainer/ErrorRed`,
+  `WarningContainer/Warning`), serta label "Notifikasi", "Hari Ini", dan
+  "Kemarin".
 
 ### Import data lama
 

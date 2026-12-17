@@ -160,10 +160,12 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `StatItemCard` | `StatItemCard.kt` | Angka statistik | Pertahankan |
 | `ArticleItemCard` | `ArticleItemCard.kt` | Kartu artikel | Pertahankan |
 | `CardMpasiGuide` | `CardMpasiGuide.kt` | Kartu MPASI | Pertahankan |
+| `MpasiItemCard` | `MpasiItemCard.kt` | Kartu Resep MPASI | Foto dari `recipes.image_url` via Coil; fallback foto lokal `bubur` saat URL kosong/gagal |
 | `SelectChildren` | `SelectChildren.kt` | Pilih anak | Kader: daftar terkelompok per orang tua + pencarian; Parent: daftar anak sendiri + pencarian; mengisi layar saat memilih, lalu menyusut jadi bar ringkas + tombol “Ganti” setelah anak dipilih |
 | `TextFieldDateCustom` | `TextFieldDateCustom.kt` | Input tanggal | Pertahankan; samakan border dengan `TextFieldCustom` |
 | `FilterDropdown` | `FilterDropdown.kt` | Filter | Pertahankan |
-| `NotifItem` | `NotifItem.kt` | Item notifikasi | Pertahankan |
+| `NotifItem` | `NotifItem.kt` | Item notifikasi | Kartu putih berborder + indikator status semantik; memakai token warna proyek |
+| `TitleNotif` | `TitleNotif.kt` | Header bagian notifikasi | Latar `SurfaceVariant` (pink lembut) + teks `Primary` |
 | `SettingItem` | `SettingItem.kt` | Item pengaturan | Pertahankan |
 | Dialog MPASI/AI | `ui/screen/health/` | Dialog | Pertahankan; samakan radius dan padding |
 | `PosyanduDateBanner` | `ui/components/PosyanduDateBanner.kt` | Tanggal aktif dan status buka/tutup | Dipakai di Home Parent, Home Kader, dan daftar hadir; opsional klik |

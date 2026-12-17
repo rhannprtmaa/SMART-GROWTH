@@ -78,6 +78,13 @@ yang sudah disetujui pemilik.
 - [ ] Kartu status BB/TB menampilkan pesan netral “status numerik belum tersedia” (bukan label Kurus/Gemuk), sedangkan grafik kurva WHO BB/TB tetap tampil.
 - [ ] Jika Rekomendasi AI gagal/tidak tersedia, dialog menampilkan “Rekomendasi AI belum terhubung. Coba lagi nanti.”
 
+## F2. Informasi Kesehatan dan Notifikasi
+
+- [ ] Daftar Resep MPASI menampilkan foto resep sesuai item dari `recipes.image_url`, bukan kotak placeholder abu-abu.
+- [ ] Detail Resep menampilkan foto resep yang dipilih; saat offline/gagal dimuat, tampil fallback foto lokal tanpa crash.
+- [ ] Layar Notifikasi memakai latar `PageBackground`, header bagian pink lembut, kartu putih berborder, indikator status semantik (hijau/kuning/merah lembut), serta label “Notifikasi”, “Hari Ini”, dan “Kemarin”.
+- [ ] Teks notifikasi dan waktu tetap terbaca dan tidak terpotong aneh pada ukuran layar kecil.
+
 ## G. Akun Parent oleh Kader
 
 - [ ] Form “Buat Akun” mewajibkan NIK 16 digit, telepon, dan alamat.

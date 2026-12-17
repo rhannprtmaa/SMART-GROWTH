@@ -1,6 +1,5 @@
 package id.co.raihan.smartgrowth.ui.screen.health
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -21,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import coil.compose.AsyncImage
 import id.co.raihan.smartgrowth.R
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
@@ -86,15 +87,20 @@ fun DetailMpasiScreen(
                     verticalArrangement = Arrangement.spacedBy(18.dp)
                 ) {
                     item {
-                        Image(
-                            painter = painterResource(R.drawable.bubursotoayamsantan),
-                            contentDescription = null,
+                        val fallbackPainter = painterResource(R.drawable.bubur)
+                        AsyncImage(
+                            model = item.image?.takeIf { it.isNotBlank() } ?: R.drawable.bubur,
+                            contentDescription = item.title,
+                            placeholder = fallbackPainter,
+                            error = fallbackPainter,
+                            fallback = fallbackPainter,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .padding(vertical = 12.dp)
                                 .height(200.dp)
                                 .shadow(8.dp, RoundedCornerShape(percent = 25))
+                                .clip(RoundedCornerShape(percent = 25))
                         )
                     }
                     item {

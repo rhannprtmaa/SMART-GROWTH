@@ -62,6 +62,7 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
   - `data/supabase`: klien layanan backend (`AuthService`, `UserService`, `ChildService`, `PosyanduService`, `HealthService`).
   - `data/retrofit`: klien HTTP opsional (`AiApiService`, `ApiConfig`) untuk fitur tambahan rekomendasi gizi AI.
   - `data/utils`: aturan validasi & utilitas (usia bulan penuh pada tanggal pengukuran `calculateAgeFromBirthToMeasure`, usia pecahan untuk posisi grafik `calculateAgeInMonths`, zona waktu WITA `WitaDate`, aturan NIK 16 digit `NikRules`, aturan sandi `PasswordRules`, aturan sesi Posyandu `PosyanduRules`).
+- **Pemuatan Gambar:** Coil Compose (`coil-compose`) memuat foto resep MPASI dari kolom `recipes.image_url` (Supabase Storage) pada kartu daftar dan layar detail resep, dengan fallback foto lokal `bubur` saat URL kosong atau gagal dimuat.
 - **Visualisasi Grafik:** Pustaka **Vico Compose M3** (`LineChartItem.kt`, `GrowthChartMapper.kt`, `ProvideChart.kt`) menampilkan 4 indikator pertumbuhan dengan chip **BB/TB, BB/U, TB/U, LK/U** dan **TB/U sebagai pilihan awal**. Seluruh indikator tetap menampilkan 7 garis standar WHO (`-3 SD`, `-2 SD`, `-1 SD`, `Median`, `+1 SD`, `+2 SD`, `+3 SD`):
   1. `BB / TB` (Berat Badan menurut Tinggi Badan)
   2. `BB / Usia` (Berat Badan menurut Umur)
@@ -71,6 +72,8 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
   Grafik TB/U menambahkan pita zona **Normal**, **Pendek**, **Sangat Pendek**, dan **Tinggi**; garis batas `-3`, `-2`, dan `+3 SD` ditebalkan. Grafik menampilkan **seluruh riwayat pengukuran** anak sebagai garis dan titik, dengan titik terbaru diperbesar. Indikator BB/U, LK/U, dan BB/TB tetap memakai kurva referensi netral tanpa klaim status WAZ/WHZ. Kartu status BB/TB juga netral: menyatakan bahwa perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna ke TB/U untuk status stunting, bukan label "Kurus/Gemuk". Legenda kurva referensi WHO dan penanda data anak selalu terlihat.
 
   Pemilih profil anak di layar Statistik Pertumbuhan dan Riwayat Pertumbuhan memakai komponen `SelectChildren`: mode Kader/Admin langsung menampilkan daftar anak yang dikelompokkan dengan header nama orang tua dan pencarian nama anak/orang tua; mode Parent menampilkan daftar anak milik akun sendiri (tanpa kelompok orang tua, query dibatasi `users_id`) dengan pencarian nama anak. Keduanya bukan dropdown. Selama belum ada anak dipilih, daftar mengisi sisa layar sampai bawah; setelah anak dipilih, pemilih menyusut menjadi bar ringkas berisi nama anak dan tombol "Ganti" yang membuka kembali daftar penuh, sehingga grafik/riwayat mendapat ruang penuh.
+
+  Layar Notifikasi memakai palet proyek: latar `PageBackground`, header bagian `SurfaceVariant`/`Primary`, kartu putih berborder dengan indikator status semantik (`SuccessContainer`, `ErrorContainer`, `WarningContainer`), serta label "Hari Ini" dan "Kemarin".
 
 ### 2.2 Backend, Komunikasi Data, & Keamanan (Supabase Cloud)
 - **Platform Backend:** **Supabase Cloud** berbasis **PostgreSQL**.
