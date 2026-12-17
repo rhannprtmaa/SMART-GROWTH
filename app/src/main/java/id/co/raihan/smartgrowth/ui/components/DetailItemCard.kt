@@ -90,7 +90,8 @@ fun DetailItemCard(
                     text = value,
                     color = Color.White,
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = sizeFont.sp
+                        fontSize = sizeFont.sp,
+                        lineHeight = (sizeFont + 6).sp
                     ),
                 )
             }

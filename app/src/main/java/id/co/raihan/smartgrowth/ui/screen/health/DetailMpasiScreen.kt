@@ -150,7 +150,7 @@ private fun RecipeDetailContent(item: Recipes) {
 
         item {
             Column(
-                verticalArrangement = Arrangement.spacedBy(Spacing.S)
+                verticalArrangement = Arrangement.spacedBy(Spacing.M)
             ) {
                 Text(
                     text = item.title,
@@ -279,7 +279,7 @@ fun PreviewDetailMpasiScreen() {
             item = Recipes(
                 id = 1,
                 image = "",
-                title = "Bubur Ayam Wortel",
+                title = "Bubur Kanji Rumbi Ayam dan Udang",
                 age = "8-12 bulan",
                 recipeIngredients = listOf(
                     "100 gram beras",

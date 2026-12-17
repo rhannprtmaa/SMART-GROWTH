@@ -72,7 +72,8 @@ fun StatItemCard(
                     text = value,
                     color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.titleLarge.copy(
-                        fontSize = 32.sp
+                        fontSize = 32.sp,
+                        lineHeight = 38.sp
                     ),
                 )
             }

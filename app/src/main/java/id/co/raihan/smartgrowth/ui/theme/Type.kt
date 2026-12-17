@@ -20,37 +20,37 @@ val Typography = Typography(
         fontFamily = poppins,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
-        lineHeight = 14.sp
+        lineHeight = 28.sp
     ),
     titleMedium = TextStyle(
         fontFamily = poppins,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
-        lineHeight = 14.sp
+        lineHeight = 22.sp
     ),
     titleSmall = TextStyle(
         fontFamily = poppins,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
-        lineHeight = 14.sp
+        lineHeight = 20.sp
     ),
     bodyLarge = TextStyle(
         fontFamily = poppins,
         fontWeight = FontWeight.Bold,
         fontSize = 22.sp,
-        lineHeight = 14.sp
+        lineHeight = 28.sp
     ),
     bodyMedium = TextStyle(
         fontFamily = poppins,
         fontWeight = FontWeight.SemiBold,
         fontSize = 16.sp,
-        lineHeight = 14.sp
+        lineHeight = 22.sp
     ),
     bodySmall = TextStyle(
         fontFamily = poppins,
         fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
-        lineHeight = 14.sp
+        lineHeight = 20.sp
     ),
     labelMedium = TextStyle(
         fontFamily = poppins,

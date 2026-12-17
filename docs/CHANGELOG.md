@@ -158,6 +158,13 @@ tetapi belum dirilis ke Play Store.
   (`SuccessContainer/Success`, `ErrorContainer/ErrorRed`,
   `WarningContainer/Warning`), serta label "Notifikasi", "Hari Ini", dan
   "Kemarin".
+- Token tipografi global `Type.kt` diperbaiki: `lineHeight` sebelumnya 14 sp
+  (lebih kecil dari `fontSize`) untuk `titleLarge`, `titleMedium`,
+  `titleSmall`, `bodyLarge`, `bodyMedium`, dan `bodySmall`. Kini proporsional
+  (28/22/20 sp), sehingga judul multi-baris seperti judul Detail Resep
+  ("Bubur Kanji Rumbi Ayam dan Udang") serta heading/teks rekomendasi gizi
+  ("Hasil Analisis Gizi") tidak lagi saling dempet. Nilai angka 32 sp di
+  `StatItemCard` dan `DetailItemCard` diberi `lineHeight` eksplisit.
 - Tampilan layar Detail Resep diselaraskan dengan style proyek: latar
   `PageBackground`, foto resep dalam kartu bersudut `Radius.Card`, chip
   usia `SurfaceVariant`, bagian Bahan/Bumbu/Cara Membuat/Buah/Kandungan

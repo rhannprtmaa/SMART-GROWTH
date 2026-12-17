@@ -77,18 +77,18 @@ Warna menu (`statper`, `jalper`, `inkes`, `bakunparent`, `exanak`) tetap diperta
 
 Font yang dipakai: **Poppins** (`poppinsmedium`, `poppinssemibold`, `poppinsbold`).
 
-Kondisi saat ini:
+Kondisi saat ini (diperbarui):
 
 | Style | Ukuran | Line height | Catatan |
 |---|---:|---:|---|
-| `titleLarge` | 22 sp | 14 sp | line height lebih kecil dari font |
-| `titleMedium` | 16 sp | 14 sp | dipakai untuk banyak hal |
-| `titleSmall` | 14 sp | 14 sp | — |
-| `bodyLarge` | 22 sp | 14 sp | sama besar dengan `titleLarge` |
-| `bodyMedium` | 16 sp | 14 sp | semi-bold |
-| `bodySmall` | 14 sp | 14 sp | — |
+| `titleLarge` | 22 sp | 28 sp | judul multi-baris tidak dempet |
+| `titleMedium` | 16 sp | 22 sp | dipakai untuk banyak hal |
+| `titleSmall` | 14 sp | 20 sp | — |
+| `bodyLarge` | 22 sp | 28 sp | sama besar dengan `titleLarge` |
+| `bodyMedium` | 16 sp | 22 sp | semi-bold |
+| `bodySmall` | 14 sp | 20 sp | — |
 
-Masalah utama: **line height 14 sp untuk semua style** membuat teks panjang terasa sesak, dan hierarki `body`/`title` tidak konsisten. Ada 73 override `fontSize` langsung di layar.
+Sebelumnya semua style memakai `lineHeight = 14.sp` sehingga teks panjang/multi-baris (mis. judul resep) saling dempet. Line height kini proporsional; override `fontSize` besar (mis. angka 32 sp di `StatItemCard`/`DetailItemCard`) wajib menetapkan `lineHeight` eksplisit. Masih ada banyak override `fontSize` langsung di layar.
 
 Target perbaikan (tetap memakai Poppins dan ukuran yang sudah ada):
 
@@ -262,7 +262,7 @@ Temuan lain:
 
 1. `Theme.kt` hanya mengisi `primary`, `secondary`, dan `tertiary`. `DarkColorScheme` didefinisikan tetapi tidak pernah dipakai.
 2. `Pink2` dan `Pink3` bernilai sama; beberapa nama warna masih nama lama (`statper`, `jalper`, `inkes`, `tpanak`, `bakunparent`, `exanak`).
-3. `Type.kt` memakai `lineHeight = 14.sp` untuk semua style, termasuk `titleLarge` 22 sp.
+3. `Type.kt` sebelumnya memakai `lineHeight = 14.sp` untuk semua style, termasuk `titleLarge` 22 sp; kini line height sudah proporsional (28/22/20 sp), tetapi override `fontSize` di layar masih perlu dirapikan bertahap.
 4. `AppTopBar` memakai judul 16 sp; target berikutnya 18 sp dengan pola aksi yang konsisten.
 5. `BottomBar` dan `BottomBarParent` menduplikasi struktur yang sama.
 6. `HeaderParent` dan `HeaderKader` menduplikasi tombol aksi 32 dp.
