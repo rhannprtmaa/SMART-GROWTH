@@ -30,7 +30,8 @@ class ChildService {
                 """
                 id,
                 name,
-                nik
+                nik,
+                users!children_users_id_fkey(name)
             """.trimIndent()
             )
             val result = supabase

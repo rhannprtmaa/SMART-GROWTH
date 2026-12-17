@@ -6,7 +6,8 @@ import kotlinx.serialization.Serializable
 data class AllChild(
     val id: Int,
     val name: String,
-    val nik: String?
+    val nik: String?,
+    val parentName: String? = null
 )
 
 @Serializable

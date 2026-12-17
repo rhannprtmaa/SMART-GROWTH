@@ -100,7 +100,8 @@ fun DetailScreen(
             },
             children = childrenForSelect,
             isUser = userRole == "Parent",
-            isAdmin = userRole == "Admin"
+            isAdmin = userRole == "Admin",
+            selectedChildId = selectedChild
         )
         Spacer(Modifier.height(12.dp))
         when {

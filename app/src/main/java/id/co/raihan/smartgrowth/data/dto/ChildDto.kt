@@ -28,13 +28,21 @@ data class InsertNewChildDto(
 
 
 @Serializable
+data class AllChildParentDto(
+    @SerialName("name")
+    val name: String? = null
+)
+
+@Serializable
 data class AllChildDto(
     @SerialName("id")
     val id: Int,
     @SerialName("name")
     val name: String,
     @SerialName("nik")
-    val nik: String?
+    val nik: String?,
+    @SerialName("users")
+    val parent: AllChildParentDto? = null
 )
 
 @Serializable

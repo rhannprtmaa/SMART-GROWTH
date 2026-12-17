@@ -70,6 +70,8 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
 
   Grafik TB/U menambahkan pita zona **Normal**, **Pendek**, **Sangat Pendek**, dan **Tinggi**; garis batas `-3`, `-2`, dan `+3 SD` ditebalkan. Grafik menampilkan **seluruh riwayat pengukuran** anak sebagai garis dan titik, dengan titik terbaru diperbesar. Indikator BB/U, LK/U, dan BB/TB tetap memakai kurva referensi netral tanpa klaim status WAZ/WHZ. Kartu status BB/TB juga netral: menyatakan bahwa perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna ke TB/U untuk status stunting, bukan label "Kurus/Gemuk". Legenda kurva referensi WHO dan penanda data anak selalu terlihat.
 
+  Pemilih profil anak di layar Statistik Pertumbuhan dan Riwayat Pertumbuhan memakai komponen `SelectChildren`: mode Kader/Admin langsung menampilkan daftar anak yang dikelompokkan dengan header nama orang tua, dilengkapi pencarian nama anak/orang tua, dan daftar tetap terlihat di atas grafik setelah anak dipilih; mode Parent memakai dropdown yang hanya berisi anak milik akun sendiri (query dibatasi `users_id`).
+
 ### 2.2 Backend, Komunikasi Data, & Keamanan (Supabase Cloud)
 - **Platform Backend:** **Supabase Cloud** berbasis **PostgreSQL**.
 - **Modul Supabase Kotlin SDK (BOM `3.3.0`):**
@@ -249,7 +251,7 @@ Langkah perhitungan:
 ## 5. HASIL PENGUJIAN & TEMUAN PEMBAHASAN AKTUAL (UNTUK BAB 3)
 
 ### 5.1 Hasil Pengujian Unit Otomatis (`./gradlew.bat testDebugUnitTest`)
-Total seluruh unit test di proyek Smart Growth: **86 dari 86 test LULUS (100%, 0 failure, 0 error)** di 14 test suite, meliputi:
+Total seluruh unit test di proyek Smart Growth: **91 dari 91 test LULUS (100%, 0 failure, 0 error)** di 15 test suite, meliputi:
 
 | Suite Pengujian | Jumlah Test | Cakupan Utama | Hasil |
 |---|---:|---|---|
@@ -266,8 +268,9 @@ Total seluruh unit test di proyek Smart Growth: **86 dari 86 test LULUS (100%, 0
 | `GrowthChartMapperTest` | 6 | Urutan riwayat grafik, fallback pengukuran terbaru, penyaringan nilai/usia tidak valid, pemetaan BB/TB, dan titik terbaru | Lulus (6/6) |
 | `CalculateAgeInMonthsTest` | 4 | Usia pecahan (hari / 30,4375) untuk posisi riwayat grafik, pembatasan usia negatif, dan penanganan tanggal tidak valid | Lulus (4/4) |
 | `GrowthStatusTest` | 2 | Kartu status BB/TB netral tanpa klaim WHZ, serta BB/U dan LK/U tetap "Belum didukung" | Lulus (2/2) |
+| `ChildPickerTest` | 5 | Pengelompokan anak per orang tua, pencarian nama anak/orang tua, fallback tanpa nama orang tua, dan hasil kosong | Lulus (5/5) |
 | `ExampleUnitTest` | 1 | Pengujian dasar proyek | Lulus (1/1) |
-| **Total** | **86** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (86/86)** |
+| **Total** | **91** | Seluruh lapisan domain, validasi, dan WHO Z-Score | **Lulus (91/91)** |
 
 ### 5.2 Detail Verifikasi Nilai HAZ pada `WhoZScoreTest` (Usia 24 Bulan)
 | Jenis Kelamin | Usia (Bulan) | Tinggi Badan (cm) | Nilai HAZ (LMS) | Kategori Sistem | Status |
@@ -328,7 +331,7 @@ Saat merevisi draf artikel lama saya (13 halaman), pastikan seluruh masalah beri
    - Ubah teks 2.2a/2.3a yang menyebut Z-Score disimpan ke DB → dihitung lokal saat statistik ditampilkan.
    - Ganti Subbab 2.4–2.5 dari rumus `(SIS − SMSA) / SDSA` + BB/U → **rumus LMS WHO 2006** khusus **TB/U (HAZ)** dengan 2 sampel aktual (`−4,54 SD` dan `+0,99 SD`).
    - Perbarui Subbab 2.6 (ERD & kamus data) menjadi 3 entitas inti (`users`, `children`, `measurements`) beserta tipe data & constraint aktual.
-   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (86 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
+   - Perbarui Subbab 2.8 (Pengujian) agar mencakup **Unit Testing** (91 test, 14 test WHO Z-Score) dan **Black-Box Testing** (serta posisikan UAT secara realistis hanya jika benar-benar dilakukan).
 5. **Perbaikan kritis sitasi & Daftar Pustaka:**
    - Draf lama hanya memiliki **13 referensi** (syarat minimal **15**, 80% jurnal ber-DOI maksimal 5 tahun terakhir).
    - Perbaiki seluruh sitasi yang salah sambung pada draf lama:

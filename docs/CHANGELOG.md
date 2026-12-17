@@ -28,8 +28,10 @@ tetapi belum dirilis ke Play Store.
   dedupe usia, dan titik terbaru kosong. Test `CalculateAgeInMonthsTest`
   (4 test) mengunci usia pecahan untuk posisi riwayat grafik. Test
   `GrowthStatusTest` (2 test) memastikan kartu status BB/TB netral dan
-  BB/U/LK/U tetap "Belum didukung". Total unit test menjadi 86/86 lulus
-  di 14 suite.
+  BB/U/LK/U tetap "Belum didukung". Test `ChildPickerTest` (5 test)
+  mengunci pengelompokan anak per orang tua, pencarian nama anak/orang tua,
+  dan fallback tanpa nama orang tua. Total unit test menjadi 91/91 lulus
+  di 15 suite.
 - Test instrumented `GrowthChartSwitchTest` (2 test) untuk berpindah chip
   grafik pertumbuhan berulang kali, baik dengan titik data lengkap maupun
   tanpa titik data, agar regresi crash/OOM tidak terulang. Total test
@@ -103,6 +105,13 @@ tetapi belum dirilis ke Play Store.
   perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna
   ke TB/U untuk status stunting, bukan label "Sangat Kurus/Kurus/Normal/
   Gemuk". Grafik kurva WHO BB/TB tetap ditampilkan sebagai referensi.
+- Pemilih profil anak mode Kader/Admin di Statistik Pertumbuhan dan Riwayat
+  Pertumbuhan kini langsung menampilkan daftar anak (tanpa harus membuka
+  ikon pencarian lebih dulu), dikelompokkan dengan header nama orang tua,
+  dilengkapi pencarian nama anak/orang tua, dan tetap tampil di atas grafik
+  setelah anak dipilih. Data orang tua diambil dari relasi `users` pada
+  query anak. Mode Parent tetap memakai dropdown berisi anak miliknya
+  sendiri.
 
 ### Diperbaiki
 

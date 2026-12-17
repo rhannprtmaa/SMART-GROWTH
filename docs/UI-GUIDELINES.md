@@ -160,7 +160,7 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `StatItemCard` | `StatItemCard.kt` | Angka statistik | Pertahankan |
 | `ArticleItemCard` | `ArticleItemCard.kt` | Kartu artikel | Pertahankan |
 | `CardMpasiGuide` | `CardMpasiGuide.kt` | Kartu MPASI | Pertahankan |
-| `SelectChildren` | `SelectChildren.kt` | Pilih anak | Pertahankan |
+| `SelectChildren` | `SelectChildren.kt` | Pilih anak | Mode Kader: daftar langsung terkelompok per orang tua + pencarian; Parent: dropdown |
 | `TextFieldDateCustom` | `TextFieldDateCustom.kt` | Input tanggal | Pertahankan; samakan border dengan `TextFieldCustom` |
 | `FilterDropdown` | `FilterDropdown.kt` | Filter | Pertahankan |
 | `NotifItem` | `NotifItem.kt` | Item notifikasi | Pertahankan |

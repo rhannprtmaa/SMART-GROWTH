@@ -75,7 +75,10 @@ class ChildViewModel(
                     AllChild(
                         id = child.id,
                         name = child.name.lowercase().replaceFirstChar { it.uppercase() },
-                        nik = child.nik ?: ""
+                        nik = child.nik ?: "",
+                        parentName = child.parent?.name
+                            ?.trim()
+                            ?.takeIf { it.isNotBlank() }
                     )
                 }
                 if (response.isEmpty()) {
