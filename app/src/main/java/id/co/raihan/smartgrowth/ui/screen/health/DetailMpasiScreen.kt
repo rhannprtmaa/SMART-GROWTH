@@ -1,9 +1,12 @@
 package id.co.raihan.smartgrowth.ui.screen.health
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -11,8 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,25 +28,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
 import coil.compose.AsyncImage
 import id.co.raihan.smartgrowth.R
+import id.co.raihan.smartgrowth.data.model.Nutritions
+import id.co.raihan.smartgrowth.data.model.Recipes
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
+import id.co.raihan.smartgrowth.ui.components.ButtonCustom
 import id.co.raihan.smartgrowth.ui.components.NutritionContent
 import id.co.raihan.smartgrowth.ui.components.SimpleDescriptionContent
+import id.co.raihan.smartgrowth.ui.theme.Elevation
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
-import id.co.raihan.smartgrowth.ui.theme.Pink4
+import id.co.raihan.smartgrowth.ui.theme.PageBackground
+import id.co.raihan.smartgrowth.ui.theme.Radius
+import id.co.raihan.smartgrowth.ui.theme.Spacing
 import id.co.raihan.smartgrowth.ui.viewmodel.HealthViewModel
 
 @Composable
@@ -48,7 +58,6 @@ fun DetailMpasiScreen(
     contentPadding: PaddingValues,
     id: Int
 ) {
-
     val viewModel: HealthViewModel = viewModel()
     val recipeByIdState by viewModel.recipeByIdState.collectAsState()
 
@@ -56,185 +65,248 @@ fun DetailMpasiScreen(
         viewModel.getRecipeById(id)
     }
 
-    when (recipeByIdState) {
-        is UiState.Loading -> {
-
-        }
-
-        is UiState.Error -> {
-
-        }
-
-        is UiState.Success -> {
-            val item = (recipeByIdState as UiState.Success).data
-
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding)
-            ) {
-                AppTopBar(
-                    title = "Resep Detail",
-                    showBack = true,
-                    onBackClick = {
-                        navController.popBackStack()
-                    }
-                )
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 20.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(PageBackground)
+            .padding(contentPadding)
+    ) {
+        AppTopBar(
+            title = "Detail Resep",
+            showBack = true,
+            onBackClick = {
+                navController.popBackStack()
+            }
+        )
+        when (val state = recipeByIdState) {
+            is UiState.Loading -> {
+                Box(
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
                 ) {
-                    item {
-                        val fallbackPainter = painterResource(R.drawable.bubur)
-                        AsyncImage(
-                            model = item.image?.takeIf { it.isNotBlank() } ?: R.drawable.bubur,
-                            contentDescription = item.title,
-                            placeholder = fallbackPainter,
-                            error = fallbackPainter,
-                            fallback = fallbackPainter,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 12.dp)
-                                .height(200.dp)
-                                .shadow(8.dp, RoundedCornerShape(percent = 25))
-                                .clip(RoundedCornerShape(percent = 25))
-                        )
-                    }
-                    item {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(24.dp)
-                        ) {
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    lineHeight = 24.sp
-                                )
-                            )
-                        }
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    painter = painterResource(R.drawable.babyface),
-                                    contentDescription = null,
-                                    tint = Pink4,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                                Text(
-                                    text = item.age,
-                                    style = MaterialTheme.typography.bodyMedium.copy(
-                                        fontSize = 12.sp
-                                    ),
-                                    color = Color.Gray
-                                )
-                            }
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(24.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.eye),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = "-",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontSize = 12.sp
-                                        )
-                                    )
-                                }
-                                Row(
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.favorite),
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.secondary,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                    Text(
-                                        text = "-",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontSize = 12.sp
-                                        )
-                                    )
-                                }
-                                Icon(
-                                    painter = painterResource(R.drawable.bookmark),
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.secondary,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                    }
+                    CircularProgressIndicator(
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+            }
 
-                    item {
-                        SimpleDescriptionContent(
-                            title = "Bahan",
-                            items = item.recipeIngredients
-                        )
-                    }
-                    if (item.recipeSpices.isNotEmpty()) {
-                        item {
-                            SimpleDescriptionContent(
-                                title = "Bumbu",
-                                items = item.recipeSpices
-                            )
-                        }
+            is UiState.Error -> {
+                ErrorState(
+                    message = state.message,
+                    onRetry = { viewModel.getRecipeById(id) }
+                )
+            }
 
-                    }
-                    item {
-                        SimpleDescriptionContent(
-                            title = "Cara Membuat",
-                            items = item.recipeSteps
+            is UiState.Empty -> {
+                ErrorState(
+                    message = "Resep tidak ditemukan.",
+                    onRetry = { viewModel.getRecipeById(id) }
+                )
+            }
+
+            is UiState.Success -> {
+                RecipeDetailContent(item = state.data)
+            }
+        }
+    }
+}
+
+@Composable
+private fun RecipeDetailContent(item: Recipes) {
+    val fallbackPainter = painterResource(R.drawable.bubur)
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            horizontal = Spacing.XL,
+            vertical = Spacing.L
+        ),
+        verticalArrangement = Arrangement.spacedBy(Spacing.L)
+    ) {
+        item {
+            Card(
+                shape = RoundedCornerShape(Radius.Card),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                ),
+                elevation = CardDefaults.cardElevation(
+                    defaultElevation = Elevation.Card
+                )
+            ) {
+                AsyncImage(
+                    model = item.image?.takeIf { it.isNotBlank() } ?: R.drawable.bubur,
+                    contentDescription = item.title,
+                    placeholder = fallbackPainter,
+                    error = fallbackPainter,
+                    fallback = fallbackPainter,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(220.dp)
+                        .clip(RoundedCornerShape(Radius.Card))
+                )
+            }
+        }
+
+        item {
+            Column(
+                verticalArrangement = Arrangement.spacedBy(Spacing.S)
+            ) {
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Surface(
+                    shape = RoundedCornerShape(Radius.Field),
+                    color = MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    Row(
+                        modifier = Modifier.padding(
+                            horizontal = Spacing.M,
+                            vertical = Spacing.S - 2.dp
+                        ),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(Spacing.XS)
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.babyface),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(16.dp)
                         )
-                    }
-                    item {
-                        SimpleDescriptionContent(
-                            title = "Buah",
-                            items = item.fruits
-                        )
-                    }
-                    item {
-                        NutritionContent(
-                            nutritions = item.nutritions
+                        Text(
+                            text = item.age,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                 }
             }
         }
 
-        else -> Unit
+        if (item.recipeIngredients.isNotEmpty()) {
+            item {
+                SimpleDescriptionContent(
+                    title = "Bahan",
+                    items = item.recipeIngredients
+                )
+            }
+        }
+
+        if (item.recipeSpices.isNotEmpty()) {
+            item {
+                SimpleDescriptionContent(
+                    title = "Bumbu",
+                    items = item.recipeSpices
+                )
+            }
+        }
+
+        if (item.recipeSteps.isNotEmpty()) {
+            item {
+                SimpleDescriptionContent(
+                    title = "Cara Membuat",
+                    items = item.recipeSteps,
+                    numbered = true
+                )
+            }
+        }
+
+        if (item.fruits.isNotEmpty()) {
+            item {
+                SimpleDescriptionContent(
+                    title = "Buah",
+                    items = item.fruits
+                )
+            }
+        }
+
+        item {
+            NutritionContent(
+                nutritions = item.nutritions
+            )
+        }
+
+        item {
+            Spacer(modifier = Modifier.height(Spacing.XS))
+        }
     }
 }
 
-@Preview(showBackground = true)
+@Composable
+private fun ErrorState(
+    message: String,
+    onRetry: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(Spacing.XXL),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Text(
+            text = "Gagal memuat resep",
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontWeight = FontWeight.Bold
+            ),
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(Spacing.S))
+        Text(
+            text = message,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(Spacing.L))
+        ButtonCustom(
+            label = "Coba Lagi",
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onRetry
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFFFAF7F8)
 @Composable
 fun PreviewDetailMpasiScreen() {
     Innovillage6thTheme {
-        DetailMpasiScreen(
-            navController = rememberNavController(),
-            contentPadding = PaddingValues(),
-            id = 1
+        RecipeDetailContent(
+            item = Recipes(
+                id = 1,
+                image = "",
+                title = "Bubur Ayam Wortel",
+                age = "8-12 bulan",
+                recipeIngredients = listOf(
+                    "100 gram beras",
+                    "50 gram wortel, diparut",
+                    "500 ml air"
+                ),
+                recipeSpices = listOf(
+                    "1 siung bawang putih",
+                    "Garam secukupnya"
+                ),
+                recipeSteps = listOf(
+                    "Cuci beras hingga bersih.",
+                    "Rebus air hingga mendidih.",
+                    "Masukkan bahan dan masak hingga lunak."
+                ),
+                nutritions = Nutritions(
+                    energi = 120.0,
+                    karbo = 20.0,
+                    lemak = 2.5,
+                    protein = 4.0,
+                    zatBesi = 1.2,
+                    zinc = 0.8
+                ),
+                fruits = listOf(
+                    "Pisang lumat sebagai camilan"
+                )
+            )
         )
     }
 }

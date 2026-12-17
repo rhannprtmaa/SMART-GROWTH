@@ -158,6 +158,13 @@ tetapi belum dirilis ke Play Store.
   (`SuccessContainer/Success`, `ErrorContainer/ErrorRed`,
   `WarningContainer/Warning`), serta label "Notifikasi", "Hari Ini", dan
   "Kemarin".
+- Tampilan layar Detail Resep diselaraskan dengan style proyek: latar
+  `PageBackground`, foto resep dalam kartu bersudut `Radius.Card`, chip
+  usia `SurfaceVariant`, bagian Bahan/Bumbu/Cara Membuat/Buah/Kandungan
+  Gizi dalam kartu `SectionCard` putih berborder, langkah memasak bernomor,
+  tabel gizi zebra bertoken tema, state loading/error dengan tombol
+  "Coba Lagi", serta section kosong disembunyikan. Label top bar menjadi
+  "Detail Resep" dan dialog panduan MPASI memakai `HorizontalDivider`.
 
 ### Import data lama
 

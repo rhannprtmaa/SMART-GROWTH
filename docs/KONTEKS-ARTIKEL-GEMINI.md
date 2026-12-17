@@ -75,6 +75,8 @@ Gunakan dokumen ini sebagai **satu-satunya sumber kebenaran teknis (*source of t
 
   Layar Notifikasi memakai palet proyek: latar `PageBackground`, header bagian `SurfaceVariant`/`Primary`, kartu putih berborder dengan indikator status semantik (`SuccessContainer`, `ErrorContainer`, `WarningContainer`), serta label "Hari Ini" dan "Kemarin".
 
+  Layar Detail Resep memakai latar `PageBackground`, top bar "Detail Resep", hero foto resep (Coil + fallback `bubur`), judul resep dengan chip usia `SurfaceVariant`, serta kartu `SectionCard` putih berborder untuk Bahan, Bumbu, Cara Membuat (langkah bernomor), Buah, dan Kandungan Gizi per Porsi; section kosong disembunyikan dan state loading/error menampilkan umpan balik yang jelas.
+
 ### 2.2 Backend, Komunikasi Data, & Keamanan (Supabase Cloud)
 - **Platform Backend:** **Supabase Cloud** berbasis **PostgreSQL**.
 - **Modul Supabase Kotlin SDK (BOM `3.3.0`):**

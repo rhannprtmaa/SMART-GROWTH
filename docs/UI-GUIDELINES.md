@@ -161,6 +161,9 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `ArticleItemCard` | `ArticleItemCard.kt` | Kartu artikel | Pertahankan |
 | `CardMpasiGuide` | `CardMpasiGuide.kt` | Kartu MPASI | Pertahankan |
 | `MpasiItemCard` | `MpasiItemCard.kt` | Kartu Resep MPASI | Foto dari `recipes.image_url` via Coil; fallback foto lokal `bubur` saat URL kosong/gagal |
+| `SectionCard` | `DescriptionContent.kt` | Kartu section detail | Permukaan putih berborder lembut untuk mengelompokkan konten (bahan, langkah, gizi) |
+| `DetailMpasiScreen` | `ui/screen/health/DetailMpasiScreen.kt` | Detail Resep MPASI | Latar `PageBackground`, hero foto, chip usia, section `SectionCard`, langkah bernomor, state loading/error + “Coba Lagi” |
+| `NutritionContent` | `NutritionContent.kt` | Tabel gizi resep | Kartu `SectionCard` dengan baris zebra bertoken tema (`surfaceVariant`) |
 | `SelectChildren` | `SelectChildren.kt` | Pilih anak | Kader: daftar terkelompok per orang tua + pencarian; Parent: daftar anak sendiri + pencarian; mengisi layar saat memilih, lalu menyusut jadi bar ringkas + tombol “Ganti” setelah anak dipilih |
 | `TextFieldDateCustom` | `TextFieldDateCustom.kt` | Input tanggal | Pertahankan; samakan border dengan `TextFieldCustom` |
 | `FilterDropdown` | `FilterDropdown.kt` | Filter | Pertahankan |

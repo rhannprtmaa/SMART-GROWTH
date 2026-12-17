@@ -82,6 +82,8 @@ yang sudah disetujui pemilik.
 
 - [ ] Daftar Resep MPASI menampilkan foto resep sesuai item dari `recipes.image_url`, bukan kotak placeholder abu-abu.
 - [ ] Detail Resep menampilkan foto resep yang dipilih; saat offline/gagal dimuat, tampil fallback foto lokal tanpa crash.
+- [ ] Detail Resep memakai latar `PageBackground`, top bar “Detail Resep”, judul resep + chip usia, dan kartu section untuk Bahan, Bumbu, Cara Membuat (langkah bernomor), Buah, serta Kandungan Gizi; section kosong tidak tampil.
+- [ ] Saat memuat, Detail Resep menampilkan indikator loading di tengah; saat gagal, tampil pesan + tombol “Coba Lagi” yang memuat ulang resep.
 - [ ] Layar Notifikasi memakai latar `PageBackground`, header bagian pink lembut, kartu putih berborder, indikator status semantik (hijau/kuning/merah lembut), serta label “Notifikasi”, “Hari Ini”, dan “Kemarin”.
 - [ ] Teks notifikasi dan waktu tetap terbaca dan tidak terpotong aneh pada ukuran layar kecil.
 
