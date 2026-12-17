@@ -70,7 +70,8 @@ yang sudah disetujui pemilik.
 - [ ] Seluruh riwayat pengukuran tampil sebagai garis dan titik; titik terbaru lebih besar.
 - [ ] Grafik BB/U, LK/U, dan BB/TB memakai kurva referensi netral tanpa pita zona.
 - [ ] Legenda “Kurva referensi WHO” dan “Data anak” selalu terlihat.
-- [ ] Kartu status menampilkan HAZ dan kategori Permenkes; aksi “Lihat rekomendasi gizi” membuka dialog.
+- [ ] Kartu status TB/U menampilkan HAZ dan kategori Permenkes; aksi “Lihat rekomendasi gizi” membuka dialog.
+- [ ] Kartu status BB/TB menampilkan pesan netral “status numerik belum tersedia” (bukan label Kurus/Gemuk), sedangkan grafik kurva WHO BB/TB tetap tampil.
 - [ ] Jika Rekomendasi AI gagal/tidak tersedia, dialog menampilkan “Rekomendasi AI belum terhubung. Coba lagi nanti.”
 
 ## G. Akun Parent oleh Kader

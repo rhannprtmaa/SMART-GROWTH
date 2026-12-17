@@ -26,8 +26,10 @@ tetapi belum dirilis ke Play Store.
 - Test unit `GrowthChartMapperTest` (6 test) untuk urutan riwayat, fallback
   pengukuran terbaru, penyaringan nilai/usia tidak valid, pemetaan BB/TB,
   dedupe usia, dan titik terbaru kosong. Test `CalculateAgeInMonthsTest`
-  (4 test) mengunci usia pecahan untuk posisi riwayat grafik. Total unit
-  test menjadi 84/84 lulus di 13 suite.
+  (4 test) mengunci usia pecahan untuk posisi riwayat grafik. Test
+  `GrowthStatusTest` (2 test) memastikan kartu status BB/TB netral dan
+  BB/U/LK/U tetap "Belum didukung". Total unit test menjadi 86/86 lulus
+  di 14 suite.
 - Test instrumented `GrowthChartSwitchTest` (2 test) untuk berpindah chip
   grafik pertumbuhan berulang kali, baik dengan titik data lengkap maupun
   tanpa titik data, agar regresi crash/OOM tidak terulang. Total test
@@ -97,6 +99,10 @@ tetapi belum dirilis ke Play Store.
   akun tersebut.
 - Data lahir pada form tambah anak diberi label terpisah agar tidak
   dianggap sebagai pengukuran Posyandu.
+- Kartu status indikator **BB/TB** kini netral: menampilkan pesan bahwa
+  perhitungan WHZ (BB/TB) numerik belum tersedia dan mengarahkan pengguna
+  ke TB/U untuk status stunting, bukan label "Sangat Kurus/Kurus/Normal/
+  Gemuk". Grafik kurva WHO BB/TB tetap ditampilkan sebagai referensi.
 
 ### Diperbaiki
 

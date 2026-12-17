@@ -69,34 +69,14 @@ fun getGrowthStatus(
     }
 
     return when (chartType) {
-        ChartType.BB_TB -> {
-
-            when {
-                childY <= lines[0] -> GrowthStatus(
-                    "Sangat Kurus",
-                    "Berat badan sangat rendah dibanding tinggi badan.",
-                    Color.Red
-                )
-
-                childY <= lines[1] -> GrowthStatus(
-                    "Kurus",
-                    "Berat badan kurang proporsional terhadap tinggi.",
-                    Color(0xFFFF9800)
-                )
-
-                childY <= lines[5] -> GrowthStatus(
-                    "Normal",
-                    "Berat badan proporsional terhadap tinggi badan.",
-                    Color(0xFF2E7D32)
-                )
-
-                else -> GrowthStatus(
-                    "Gemuk",
-                    "Berat badan berlebih dibanding tinggi badan.",
-                    Color(0xFFFFC107)
-                )
-            }
-        }
+        // WHZ (BB/TB) belum dihitung numerik; lihat docs/WHO-ZSCORE.md.
+        // Kartu status sengaja netral agar tidak mengklaim diagnosis status
+        // gizi yang tidak dihitung dengan metode WHO Z-Score.
+        ChartType.BB_TB -> GrowthStatus(
+            "BB/TB: status numerik belum tersedia",
+            "Perhitungan WHZ (BB/TB) numerik belum tersedia. Grafik kurva WHO tetap ditampilkan sebagai referensi. Gunakan indikator TB/U untuk status stunting.",
+            Color.Gray
+        )
         ChartType.TB_USIA -> {
 
             when {
