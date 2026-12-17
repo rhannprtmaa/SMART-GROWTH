@@ -257,6 +257,7 @@ fun NewMeasureChildrenScreen(
                                 val isSelected = selectChildId == child.id
                                 CardListCard(
                                     name = child.nameChild,
+                                    gender = child.gender,
                                     ageResult = child.ageResult,
                                     onClick = {
                                         selectChildId = child.id

@@ -81,6 +81,7 @@ data class CountChildMeasure(
 data class ListMeasure(
     val childrenId: Int,
     val name: String,
+    val gender: String? = null,
     val measureId: Int,
     val measuredAt: String,
     val heightCm: Double?,

@@ -110,14 +110,10 @@ fun HistoryCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .background(
-                            color = Color.LightGray,
-                            shape = CircleShape
-                        )
-                ) {}
+                ChildAvatar(
+                    gender = measure.gender,
+                    size = 40.dp
+                )
                 Column(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
@@ -184,6 +180,7 @@ fun PreviewHistoryCard() {
                 measure = ListMeasure(
                     childrenId = 1,
                     name = "Rafiq",
+                    gender = "L",
                     measureId = 1,
                     measuredAt = "12-12-2023",
                     heightCm = 160.0,

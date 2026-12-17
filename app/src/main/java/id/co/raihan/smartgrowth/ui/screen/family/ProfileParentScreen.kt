@@ -39,9 +39,11 @@ import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.InsertUpdateUser
 import id.co.raihan.smartgrowth.data.model.User
 import id.co.raihan.smartgrowth.data.utils.NikRules
+import id.co.raihan.smartgrowth.data.utils.defaultParentAvatar
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
 import id.co.raihan.smartgrowth.ui.components.CardListCard
+import id.co.raihan.smartgrowth.ui.components.ParentAvatarImage
 import id.co.raihan.smartgrowth.ui.components.TextFieldCustom
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
@@ -269,6 +271,32 @@ fun ProfileParentScreen(
                             Modifier.fillMaxWidth(),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                ParentAvatarImage(
+                                    avatar = defaultParentAvatar(user.id),
+                                    size = 64.dp
+                                )
+                                Column(
+                                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                                ) {
+                                    Text(
+                                        text = name.ifBlank { "Orang Tua" },
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        color = Color.Black
+                                    )
+                                    Text(
+                                        text = "Orang Tua / Wali",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.Gray
+                                    )
+                                }
+                            }
                             Text(
                                 text = "Informasi Orang Tua",
                                 style = MaterialTheme.typography.titleMedium,
@@ -399,6 +427,7 @@ fun ProfileParentScreen(
                         items(children) { child ->
                             CardListCard(
                                 name = child.nameChild,
+                                gender = child.gender,
                                 onClick = {
                                     navController.navigate("profile-children/${child.id}")
                                 },

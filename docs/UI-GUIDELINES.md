@@ -152,8 +152,8 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `BottomBar` | `BottomBar.kt` | Navigasi Kader | Satukan struktur dengan `BottomBarParent` |
 | `BottomBarParent` | `BottomBarParent.kt` | Navigasi Parent | Satukan struktur dengan `BottomBar` |
 | `CardChild` | `CardChild.kt` | Kartu anak | Pertahankan ukuran; avatar memakai `ChildAvatar` sesuai gender (`L`/`P`/netral) |
-| `ChildAvatar` | `Avatar.kt` | Avatar template balita | Template lokal `avatar_child_boy`/`avatar_child_girl`/`avatar_child_neutral` berdasarkan `gender` |
-| `ParentAvatarImage` | `Avatar.kt` | Avatar preset Parent | Preset `avatar_parent_male`/`female`/`neutral`; pilihan disimpan lokal per akun lewat `ProfileAvatarStore` |
+| `ChildAvatar` | `Avatar.kt` | Avatar template chibi balita | Template lokal `avatar_child_boy`/`avatar_child_girl`/`avatar_child_neutral` berdasarkan `gender` |
+| `ParentAvatarImage` | `Avatar.kt` | Avatar preset chibi Parent | 12 preset `avatar_parent_*`; pilihan Parent disimpan lokal per akun lewat `ProfileAvatarStore`, tampilan Kader memakai `defaultParentAvatar` deterministik |
 | `EmptyChildCard` | `CardChild.kt` | Kartu anak kosong | Satukan ukuran dengan `CardChild` |
 | `NavItemCard` | `NavItemCard.kt` | Menu ikon | Pertahankan; label 10 sp dinaikkan ke 12 sp |
 | `CardKader` | `CardKader.kt` | Ringkasan Kader | Pertahankan; tinggi dibuat lebih fleksibel |
@@ -269,7 +269,7 @@ Temuan lain:
 5. `BottomBar` dan `BottomBarParent` menduplikasi struktur yang sama.
 6. `HeaderParent` dan `HeaderKader` menduplikasi tombol aksi 32 dp.
 7. Offset header memakai angka berbeda: `-40.dp` di Home Parent dan `-20.dp` di Home Kader.
-8. Avatar kartu anak dan profil Parent sudah memakai template/preset lokal; foto asli anak dan upload foto Parent belum ada (butuh keputusan Storage/DB).
+8. Avatar kartu anak, riwayat pertumbuhan, daftar/detail orang tua, dan profil Parent sudah memakai avatar chibi lokal/preset (12 pilihan Parent); foto asli anak dan upload foto Parent belum ada (butuh keputusan Storage/DB).
 9. Login menampilkan error lewat `Toast`; tautan lupa password masih menampilkan “Dalam Pengembangan” meskipun route dan layar `forgot-password` sudah ada.
 10. `ForgotChangePasswordScreen.kt` berisi composable `ForgotPasswordScreen`; nama file perlu disamakan.
 11. `update-children` masih ada sebagai jalur ukur legacy di samping `measure_attendance/{date}/{childId}`.

@@ -22,7 +22,7 @@ import id.co.raihan.smartgrowth.ui.theme.Spacing
 
 /**
  * Avatar template balita berdasarkan jenis kelamin (L = laki-laki, P = perempuan).
- * Bila jenis kelamin belum diketahui, tampil ikon bayi netral.
+ * Bila jenis kelamin belum diketahui, tampil avatar anak netral.
  */
 @Composable
 fun ChildAvatar(
@@ -62,10 +62,19 @@ fun ParentAvatarImage(
         ParentAvatar.MALE -> R.drawable.avatar_parent_male
         ParentAvatar.FEMALE -> R.drawable.avatar_parent_female
         ParentAvatar.NEUTRAL -> R.drawable.avatar_parent_neutral
+        ParentAvatar.IBU_HIJAB_PINK -> R.drawable.avatar_parent_ibu_hijab_pink
+        ParentAvatar.IBU_HIJAB_CREAM -> R.drawable.avatar_parent_ibu_hijab_cream
+        ParentAvatar.AYAH_PECI -> R.drawable.avatar_parent_ayah_peci
+        ParentAvatar.AYAH_KACAMATA -> R.drawable.avatar_parent_ayah_kacamata
+        ParentAvatar.IBU_KUNCIR -> R.drawable.avatar_parent_ibu_kuncir
+        ParentAvatar.IBU_KACAMATA -> R.drawable.avatar_parent_ibu_kacamata
+        ParentAvatar.AYAH_KUMIS -> R.drawable.avatar_parent_ayah_kumis
+        ParentAvatar.NENEK -> R.drawable.avatar_parent_nenek
+        ParentAvatar.KAKEK -> R.drawable.avatar_parent_kakek
     }
     Image(
         painter = painterResource(avatarRes),
-        contentDescription = "Avatar profil",
+        contentDescription = "Avatar profil ${avatar.label}",
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
@@ -86,10 +95,14 @@ fun PreviewAvatars() {
                 ChildAvatar(gender = "P", size = 72.dp)
                 ChildAvatar(gender = null, size = 72.dp)
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
-                ParentAvatarImage(ParentAvatar.MALE, size = 72.dp)
-                ParentAvatarImage(ParentAvatar.FEMALE, size = 72.dp)
-                ParentAvatarImage(ParentAvatar.NEUTRAL, size = 72.dp)
+            Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                ParentAvatar.entries.chunked(4).forEach { rowAvatars ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+                        rowAvatars.forEach { avatar ->
+                            ParentAvatarImage(avatar, size = 56.dp)
+                        }
+                    }
+                }
             }
         }
     }

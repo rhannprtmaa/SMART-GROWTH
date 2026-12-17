@@ -12,14 +12,21 @@ tetapi belum dirilis ke Play Store.
 
 ### Ditambahkan
 
-- Avatar balita: `ChildAvatar` menampilkan template lokal berdasarkan jenis
-  kelamin (`L` laki-laki, `P` perempuan, fallback netral) di kartu anak
-  beranda (`CardChild`) dan header `ProfileChildrenScreen`. Data `gender`
-  anak ikut diambil pada query `children` (`UserService`) tanpa perubahan DB.
-- Avatar Parent: `ProfileScreen` kini bisa mengganti avatar preset
-  (Pria/Wanita/Netral) lewat dialog **Pilih Foto Profil**. Pilihan disimpan
-  lokal per akun di perangkat (`ProfileAvatarStore`, SharedPreferences),
-  bukan diunggah ke Storage/DB.
+- Avatar balita: `ChildAvatar` menampilkan template chibi lokal berdasarkan jenis
+  kelamin (`L` laki-laki, `P` perempuan, fallback netral) di kartu anak beranda
+  (`CardChild`), header `ProfileChildrenScreen`, riwayat pertumbuhan
+  (`HistoryCard`), dan kartu anak di detail profil orang tua / form tambah
+  pengukuran (`CardListChild`). `ListMeasure` dan `ListChild` ikut membawa
+  `gender` (read-only, tanpa perubahan DB).
+- Avatar Parent: `ProfileScreen` menyediakan **12 preset avatar chibi**
+  (Ayah, Ibu, Netral, Ibu Hijab, Hijab Krem, Ayah Peci, Ayah Kacamata, Ibu
+  Kuncir, Ibu Kacamata, Ayah Kumis, Nenek, Kakek) dalam dialog grid
+  **Pilih Foto Profil**. Pilihan disimpan lokal per akun di perangkat
+  (`ProfileAvatarStore`, SharedPreferences), bukan diunggah ke Storage/DB.
+- Perbaikan placeholder abu-abu kosong: daftar Orang Tua (`ParentCard`) dan
+  header detail Profile Orang Tua (`ProfileParentScreen`) kini menampilkan
+  avatar chibi default deterministik (`defaultParentAvatar`) agar tidak blank
+  di perangkat Kader.
 - Redesign grafik pertumbuhan bergaya **Buku Posyandu Modern**: chip
   indikator **BB/TB, BB/U, TB/U, LK/U** dengan **TB/U sebagai pilihan
   awal**, kartu grafik putih, riwayat seluruh pengukuran sebagai garis dan

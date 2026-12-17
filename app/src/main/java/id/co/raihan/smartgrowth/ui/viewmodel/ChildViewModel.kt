@@ -229,6 +229,7 @@ class ChildViewModel(
                         ListMeasure(
                             childrenId = children.id,
                             name = children.name.lowercase().replaceFirstChar { it.uppercase() },
+                            gender = children.gender,
                             measureId = measure.id,
                             measuredAt = measure.measuredAt,
                             ageResult = ageResult,

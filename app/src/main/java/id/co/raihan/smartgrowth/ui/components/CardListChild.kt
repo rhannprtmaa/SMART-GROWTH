@@ -35,7 +35,8 @@ fun CardListCard(
     ageResult: AgeResult?,
     onClick: () -> Unit,
     showIcon: Boolean = true,
-    select: Boolean = true
+    select: Boolean = true,
+    gender: String? = null
 ) {
     val years = ageResult?.years ?: 0
     val months = ageResult?.months ?: 0
@@ -66,13 +67,9 @@ fun CardListCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(
-                        color = Color.LightGray,
-                        shape = CircleShape
-                    )
+            ChildAvatar(
+                gender = gender,
+                size = 40.dp
             )
             Column(
                 modifier = Modifier.weight(1f)
@@ -137,6 +134,7 @@ fun PreviewChildrenCard() {
         ) {
             CardListCard(
                 name = "La ode",
+                gender = "L",
                 onClick = {
 
                 },

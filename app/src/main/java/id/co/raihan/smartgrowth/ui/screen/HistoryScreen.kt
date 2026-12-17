@@ -140,6 +140,7 @@ fun HistoryScreen(
                                 measure = ListMeasure(
                                     measureId = measure.measureId,
                                     name = measure.name,
+                                    gender = measure.gender,
                                     measuredAt = measure.measuredAt,
                                     headCm = measure.headCm,
                                     weightKg = measure.weightKg,

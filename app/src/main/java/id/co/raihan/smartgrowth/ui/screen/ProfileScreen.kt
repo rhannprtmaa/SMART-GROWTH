@@ -13,11 +13,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material3.AlertDialog
@@ -211,32 +214,32 @@ private fun AvatarPickerDialog(
                 verticalArrangement = Arrangement.spacedBy(Spacing.M)
             ) {
                 Text(
-                    text = "Pilih salah satu avatar preset. Pilihan tersimpan di perangkat ini untuk akun Anda.",
+                    text = "Pilih salah satu avatar chibi favorit Anda. Pilihan tersimpan di perangkat ini untuk akun Anda.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.S)
                 ) {
-                    AvatarOption(
-                        avatar = ParentAvatar.MALE,
-                        label = "Pria",
-                        selected = selected,
-                        onSelect = onSelect
-                    )
-                    AvatarOption(
-                        avatar = ParentAvatar.FEMALE,
-                        label = "Wanita",
-                        selected = selected,
-                        onSelect = onSelect
-                    )
-                    AvatarOption(
-                        avatar = ParentAvatar.NEUTRAL,
-                        label = "Netral",
-                        selected = selected,
-                        onSelect = onSelect
-                    )
+                    ParentAvatar.entries.chunked(3).forEach { rowAvatars ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceEvenly
+                        ) {
+                            rowAvatars.forEach { avatar ->
+                                AvatarOption(
+                                    avatar = avatar,
+                                    label = avatar.label,
+                                    selected = selected,
+                                    onSelect = onSelect
+                                )
+                            }
+                        }
+                    }
                 }
             }
         },
@@ -283,12 +286,12 @@ private fun AvatarOption(
         ) {
             ParentAvatarImage(
                 avatar = avatar,
-                size = 64.dp
+                size = 56.dp
             )
         }
         Text(
             text = label,
-            style = MaterialTheme.typography.labelMedium,
+            style = MaterialTheme.typography.labelSmall,
             color = if (isSelected) {
                 MaterialTheme.colorScheme.primary
             } else {

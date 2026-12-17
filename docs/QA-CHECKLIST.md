@@ -102,8 +102,9 @@ yang sudah disetujui pemilik.
 
 ## H. Edit profil
 
-- [ ] Avatar kartu anak di beranda dan header Profile Anak menampilkan template laki-laki (`L`), perempuan (`P`), atau netral bila gender kosong.
-- [ ] Avatar Parent di layar Profile dapat diketuk → dialog "Pilih Foto Profil" menampilkan preset Pria/Wanita/Netral.
+- [ ] Avatar kartu anak di beranda, header Profile Anak, riwayat pertumbuhan, dan kartu anak di detail orang tua tampil sesuai gender (`L` laki-laki / `P` perempuan / netral) dan tidak ada lingkaran abu-abu kosong.
+- [ ] Daftar Orang Tua (Kader) dan detail Profile Orang Tua menampilkan avatar chibi (tidak blank).
+- [ ] Avatar Parent di layar Profile dapat diketuk → dialog "Pilih Foto Profil" menampilkan grid 12 preset chibi (Ayah, Ibu, Netral, Ibu Hijab, Hijab Krem, Ayah Peci, Ayah Kacamata, Ibu Kuncir, Ibu Kacamata, Ayah Kumis, Nenek, Kakek) dan bisa di-scroll.
 - [ ] Memilih preset mengganti avatar dan tetap tersimpan setelah aplikasi ditutup-buka kembali di perangkat yang sama.
 - [ ] Pilihan avatar Parent terpisah per akun (logout lalu login akun lain tidak memakai avatar akun sebelumnya).
 - [ ] Parent bisa mengubah nama, NIK, KK, telepon, alamat.

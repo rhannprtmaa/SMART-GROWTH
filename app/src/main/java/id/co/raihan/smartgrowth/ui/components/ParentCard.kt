@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.co.raihan.smartgrowth.R
 import id.co.raihan.smartgrowth.data.model.AllUsers
+import id.co.raihan.smartgrowth.data.utils.defaultParentAvatar
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -74,13 +75,9 @@ fun ParentCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(24.dp)
-                            .background(
-                                color = Color.LightGray,
-                                shape = CircleShape
-                            )
+                    ParentAvatarImage(
+                        avatar = defaultParentAvatar(user.id),
+                        size = 28.dp
                     )
                     Text(
                         text = user.name,
