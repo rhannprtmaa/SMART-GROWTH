@@ -100,80 +100,79 @@ fun HistoryScreen(
             children = childrenForSelect,
             isUser = userRole == "Parent",
             isAdmin = userRole == "Admin",
-            selectedChildId = selectedChild
+            selectedChildId = selectedChild,
+            modifier = if (selectedChild == -1) Modifier.weight(1f) else Modifier
         )
-        Spacer(Modifier.height(12.dp))
-        when (measureWithChildState) {
-            is UiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.secondary
-                    )
-                }
-            }
-
-            is UiState.Success -> {
-                val children = (measureWithChildState as UiState.Success<List<ListMeasure>>).data
-                Log.d("HistoryScreen", "Children: ${children.size} data")
-
-                val filteredChildren = if (selectedChild == -1) {
-                    children
-                } else {
-                    children.filter {
-                        it.childrenId == selectedChild
-                    }
-                }
-
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    items(filteredChildren) { measure ->
-                        HistoryCard(
-                            measure = ListMeasure(
-                                measureId = measure.measureId,
-                                name = measure.name,
-                                measuredAt = measure.measuredAt,
-                                headCm = measure.headCm,
-                                weightKg = measure.weightKg,
-                                armCm = measure.armCm,
-                                heightCm = measure.heightCm,
-                                ageResult = measure.ageResult,
-                                childrenId = measure.childrenId,
-                            ),
-                            onClick = {
-//                                navController.navigate("detail/${measure.measurements?.id}")
-                            }
+        if (selectedChild != -1) {
+            Spacer(Modifier.height(12.dp))
+            when (measureWithChildState) {
+                is UiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.secondary
                         )
                     }
                 }
-            }
 
-            is UiState.Empty -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Tidak ada data",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                is UiState.Success -> {
+                    val children = (measureWithChildState as UiState.Success<List<ListMeasure>>).data
+                    Log.d("HistoryScreen", "Children: ${children.size} data")
+
+                    val filteredChildren = children.filter {
+                        it.childrenId == selectedChild
+                    }
+
+                    LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(filteredChildren) { measure ->
+                            HistoryCard(
+                                measure = ListMeasure(
+                                    measureId = measure.measureId,
+                                    name = measure.name,
+                                    measuredAt = measure.measuredAt,
+                                    headCm = measure.headCm,
+                                    weightKg = measure.weightKg,
+                                    armCm = measure.armCm,
+                                    heightCm = measure.heightCm,
+                                    ageResult = measure.ageResult,
+                                    childrenId = measure.childrenId,
+                                ),
+                                onClick = {
+//                                    navController.navigate("detail/${measure.measurements?.id}")
+                                }
+                            )
+                        }
+                    }
                 }
-            }
 
-            is UiState.Error -> {
-                Toast.makeText(
-                    context,
-                    (measureWithChildState as UiState.Error).message,
-                    Toast.LENGTH_SHORT
-                ).show()
+                is UiState.Empty -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Tidak ada data",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
+
+                is UiState.Error -> {
+                    Toast.makeText(
+                        context,
+                        (measureWithChildState as UiState.Error).message,
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }

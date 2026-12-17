@@ -7,21 +7,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
@@ -39,19 +34,23 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import id.co.raihan.smartgrowth.data.model.AllChild
+import id.co.raihan.smartgrowth.data.model.filterChildrenForPicker
 import id.co.raihan.smartgrowth.data.model.groupChildrenForPicker
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
 import id.co.raihan.smartgrowth.ui.theme.Pink4
 
 /**
- * Pemilih profil anak.
+ * Pemilih profil anak yang dipakai layar Statistik dan Riwayat Pertumbuhan.
  *
- * - Kader/Admin: daftar anak langsung tampil, dikelompokkan per orang tua,
- *   dengan pencarian nama anak atau nama orang tua.
- * - Parent: dropdown karena daftar hanya berisi anak milik akun sendiri.
+ * - Kader/Admin: daftar anak dikelompokkan per orang tua, pencarian nama
+ *   anak atau orang tua.
+ * - Parent: daftar anak milik sendiri tanpa kelompok orang tua, pencarian
+ *   nama anak.
+ * - Selama belum ada anak yang dipilih, daftar mengisi sisa layar sampai
+ *   bawah. Setelah anak dipilih, daftar tetap tampil di atas konten dengan
+ *   tinggi terbatas agar grafik/riwayat tetap terlihat.
  */
 @Composable
 fun SelectChildren(
@@ -60,147 +59,53 @@ fun SelectChildren(
     children: List<AllChild>,
     isUser: Boolean = true,
     isAdmin: Boolean = false,
-    selectedChildId: Int = -1
+    selectedChildId: Int = -1,
+    modifier: Modifier = Modifier
 ) {
-    if (isAdmin) {
-        AdminChildPicker(
+    when {
+        isAdmin -> ChildProfilePicker(
             selectedChild = selectedChild,
             selectedChildId = selectedChildId,
             onChildSelected = onChildSelected,
-            children = children
+            children = children,
+            groupedByParent = true,
+            searchPlaceholder = "Cari nama anak atau orang tua",
+            modifier = modifier
         )
-        return
-    }
 
-    if (isUser) {
-        ParentChildDropdown(
+        isUser -> ChildProfilePicker(
             selectedChild = selectedChild,
+            selectedChildId = selectedChildId,
             onChildSelected = onChildSelected,
-            children = children
+            children = children,
+            groupedByParent = false,
+            searchPlaceholder = "Cari nama anak",
+            modifier = modifier
         )
     }
 }
 
 @Composable
-private fun ParentChildDropdown(
-    selectedChild: String,
-    onChildSelected: (Int) -> Unit,
-    children: List<AllChild>
-) {
-    var showDropdown by remember { mutableStateOf(false) }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(40.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxHeight()
-                .background(MaterialTheme.colorScheme.primary)
-                .padding(horizontal = 20.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = "Pilih Profile Anak",
-                style = MaterialTheme.typography.titleSmall.copy(
-                    fontWeight = FontWeight.SemiBold
-                ),
-                textAlign = TextAlign.Center,
-                color = Color.White
-            )
-        }
-
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Pink4)
-                    .padding(horizontal = 20.dp)
-                    .clickable { showDropdown = true },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = selectedChild,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.Bold
-                    ),
-                    color = Color.Black,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = null,
-                    tint = Color.Black
-                )
-            }
-            DropdownMenu(
-                expanded = showDropdown,
-                onDismissRequest = { showDropdown = false },
-                modifier = Modifier
-                    .background(Color.White)
-                    .width(200.dp)
-                    .align(Alignment.TopEnd),
-                offset = DpOffset(0.dp, 4.dp)
-            ) {
-                DropdownMenuItem(
-                    text = {
-                        Text(
-                            text = "Pilih Anak",
-                            style = MaterialTheme.typography.titleSmall.copy(
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = Color.Black
-                        )
-                    },
-                    onClick = {
-                        onChildSelected(-1)
-                        showDropdown = false
-                    }
-                )
-                children.forEach { child ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = child.name,
-                                style = MaterialTheme.typography.titleSmall.copy(
-                                    fontWeight = FontWeight.Bold
-                                ),
-                                color = Color.Black
-                            )
-                        },
-                        onClick = {
-                            onChildSelected(child.id)
-                            showDropdown = false
-                        }
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AdminChildPicker(
+private fun ChildProfilePicker(
     selectedChild: String,
     selectedChildId: Int,
     onChildSelected: (Int) -> Unit,
-    children: List<AllChild>
+    children: List<AllChild>,
+    groupedByParent: Boolean,
+    searchPlaceholder: String,
+    modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
+    val expanded = selectedChildId == -1
+    val fillHeight = expanded && children.isNotEmpty()
     val groups = remember(children, searchQuery) {
         groupChildrenForPicker(children, searchQuery)
     }
+    val filteredChildren = remember(children, searchQuery) {
+        filterChildrenForPicker(children, searchQuery)
+    }
 
-    Column(modifier = Modifier.fillMaxWidth()) {
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -247,7 +152,9 @@ private fun AdminChildPicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp)
-                .padding(top = 8.dp),
+                .padding(top = 8.dp)
+                .then(if (fillHeight) Modifier.weight(1f) else Modifier)
+                .padding(bottom = if (fillHeight) 12.dp else 0.dp),
             colors = CardDefaults.cardColors(containerColor = Color.White)
         ) {
             Column(
@@ -259,25 +166,24 @@ private fun AdminChildPicker(
                 SearchField(
                     query = searchQuery,
                     onQueryChange = { searchQuery = it },
-                    placeholder = "Cari nama anak atau orang tua"
+                    placeholder = searchPlaceholder
                 )
                 when {
-                    children.isEmpty() -> Text(
-                        text = "Belum ada data anak",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
+                    children.isEmpty() -> PickerInfoText("Belum ada data anak")
 
-                    groups.isEmpty() -> Text(
-                        text = "Anak tidak ditemukan",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = Color.Gray
-                    )
+                    groupedByParent && groups.isEmpty() ->
+                        PickerInfoText("Anak tidak ditemukan")
 
-                    else -> LazyColumn(
+                    !groupedByParent && filteredChildren.isEmpty() ->
+                        PickerInfoText("Anak tidak ditemukan")
+
+                    groupedByParent -> LazyColumn(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .heightIn(max = 220.dp),
+                            .then(
+                                if (fillHeight) Modifier.weight(1f)
+                                else Modifier.heightIn(max = 240.dp)
+                            ),
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         groups.forEach { group ->
@@ -298,9 +204,32 @@ private fun AdminChildPicker(
                                 ChildPickerRow(
                                     child = child,
                                     selected = child.id == selectedChildId,
+                                    showNik = true,
                                     onClick = { onChildSelected(child.id) }
                                 )
                             }
+                        }
+                    }
+
+                    else -> LazyColumn(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (fillHeight) Modifier.weight(1f)
+                                else Modifier.heightIn(max = 240.dp)
+                            ),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        items(
+                            items = filteredChildren,
+                            key = { "child-${it.id}" }
+                        ) { child ->
+                            ChildPickerRow(
+                                child = child,
+                                selected = child.id == selectedChildId,
+                                showNik = false,
+                                onClick = { onChildSelected(child.id) }
+                            )
                         }
                     }
                 }
@@ -310,9 +239,19 @@ private fun AdminChildPicker(
 }
 
 @Composable
+private fun PickerInfoText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = Color.Gray
+    )
+}
+
+@Composable
 private fun ChildPickerRow(
     child: AllChild,
     selected: Boolean,
+    showNik: Boolean,
     onClick: () -> Unit
 ) {
     Row(
@@ -335,13 +274,15 @@ private fun ChildPickerRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
-                text = child.nik?.takeUnless { it.isBlank() } ?: "-",
-                style = MaterialTheme.typography.bodySmall,
-                color = Color.Gray,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            if (showNik) {
+                Text(
+                    text = child.nik?.takeUnless { it.isBlank() } ?: "-",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
         if (selected) {
             Icon(
@@ -353,7 +294,7 @@ private fun ChildPickerRow(
     }
 }
 
-@Preview(showBackground = true)
+@Preview(showBackground = true, heightDp = 640)
 @Composable
 fun PreviewSelectChildren() {
     Innovillage6thTheme {
@@ -363,7 +304,7 @@ fun PreviewSelectChildren() {
             AllChild(id = 2, name = "Ani", nik = "1234567890123457", parentName = "Siti"),
             AllChild(id = 3, name = "Cahyo", nik = "1234567890123458", parentName = "Andi")
         )
-        Column(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxWidth().height(640.dp)) {
             SelectChildren(
                 selectedChild = children.firstOrNull { it.id == selectedChildId }?.name
                     ?: "Pilih Anak",
@@ -371,7 +312,30 @@ fun PreviewSelectChildren() {
                 children = children,
                 isUser = false,
                 isAdmin = true,
-                selectedChildId = selectedChildId
+                selectedChildId = selectedChildId,
+                modifier = if (selectedChildId == -1) Modifier.weight(1f) else Modifier
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 640)
+@Composable
+fun PreviewSelectChildrenParent() {
+    Innovillage6thTheme {
+        val children = listOf(
+            AllChild(id = 1, name = "Budi", nik = "1234567890123456", parentName = "Siti"),
+            AllChild(id = 2, name = "Ani", nik = "1234567890123457", parentName = "Siti")
+        )
+        Column(modifier = Modifier.fillMaxWidth().height(640.dp)) {
+            SelectChildren(
+                selectedChild = "Pilih Anak",
+                onChildSelected = {},
+                children = children,
+                isUser = true,
+                isAdmin = false,
+                selectedChildId = -1,
+                modifier = Modifier.weight(1f)
             )
         }
     }

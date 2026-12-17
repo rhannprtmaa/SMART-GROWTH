@@ -38,3 +38,23 @@ fun groupChildrenForPicker(
         }
         .sortedBy { it.parentName.lowercase() }
 }
+
+/**
+ * Menyaring daftar anak untuk pemilih profil milik Parent.
+ *
+ * Data Parent sudah dibatasi ke anak sendiri, sehingga daftar ditampilkan
+ * datar tanpa kelompok orang tua dan pencarian hanya mencocokkan nama anak.
+ */
+fun filterChildrenForPicker(
+    children: List<AllChild>,
+    query: String
+): List<AllChild> {
+    val keyword = query.trim()
+    return children
+        .asSequence()
+        .filter { child ->
+            keyword.isEmpty() || child.name.contains(keyword, ignoreCase = true)
+        }
+        .sortedBy { it.name.lowercase() }
+        .toList()
+}

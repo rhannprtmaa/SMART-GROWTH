@@ -65,9 +65,9 @@ yang sudah disetujui pemilik.
 ## F1. Grafik pertumbuhan
 
 - [ ] Grafik default **TB/U**; chip **BB/TB, BB/U, TB/U, LK/U** bisa dipilih dan tidak crash.
-- [ ] Mode Kader di Statistik/Riwayat Pertumbuhan: daftar anak langsung tampil (tanpa buka ikon pencarian), dikelompokkan dengan header nama orang tua, dan pencarian nama anak/orang tua berfungsi.
-- [ ] Setelah anak dipilih dari daftar, daftar tetap tampil di atas grafik dan grafik/riwayat menampilkan data anak tersebut.
-- [ ] Mode Parent: pemilih tetap berupa dropdown dan hanya berisi anak milik akun sendiri.
+- [ ] Mode Kader di Statistik/Riwayat Pertumbuhan: daftar anak langsung tampil memenuhi layar sampai bawah (tidak terpotong, tanpa teks “Silahkan pilih Profile Anak”), dikelompokkan dengan header nama orang tua, dan pencarian nama anak/orang tua berfungsi.
+- [ ] Setelah anak dipilih dari daftar, daftar tetap tampil di atas grafik/riwayat dan grafik/riwayat menampilkan data anak tersebut.
+- [ ] Mode Parent: daftar anak milik sendiri (tanpa header orang tua) + pencarian nama anak, bukan dropdown.
 - [ ] Pindah-pindah chip bolak-balik (termasuk indikator yang belum punya data pengukuran) tidak lag, stuck, atau menutup aplikasi.
 - [ ] Grafik TB/U menampilkan pita zona Normal, Pendek, Sangat Pendek, dan Tinggi.
 - [ ] Seluruh riwayat pengukuran tampil sebagai garis dan titik; titik terbaru lebih besar.

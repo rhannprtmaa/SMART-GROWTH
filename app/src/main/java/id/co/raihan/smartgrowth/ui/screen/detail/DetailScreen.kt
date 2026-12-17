@@ -101,70 +101,60 @@ fun DetailScreen(
             children = childrenForSelect,
             isUser = userRole == "Parent",
             isAdmin = userRole == "Admin",
-            selectedChildId = selectedChild
+            selectedChildId = selectedChild,
+            modifier = if (selectedChild == -1) Modifier.weight(1f) else Modifier
         )
-        Spacer(Modifier.height(12.dp))
-        when {
-            selectedChild  == -1 -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Silahkan pilih Profile Anak",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+        if (selectedChild != -1) {
+            Spacer(Modifier.height(12.dp))
+            when {
+                measuredChildState is UiState.Loading -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.secondary
+                        )
+                    }
                 }
-            }
-            measuredChildState is UiState.Loading -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.secondary
+
+                measuredChildState is UiState.Success -> {
+                    val child = (measuredChildState as UiState.Success).data
+
+                    StatisticContent(
+                        navController = navController,
+                        child = child
                     )
-                }
-            }
-
-            measuredChildState is UiState.Success -> {
-                val child = (measuredChildState as UiState.Success).data
-
-                StatisticContent(
-                    navController = navController,
-                    child = child
-                )
-//                when (selectedTabIndex) {
-//                    0 -> {
-//                    }
+//                    when (selectedTabIndex) {
+//                        0 -> {
+//                        }
 //
-//                    1 -> GrowthContent()
-//                }
-            }
+//                        1 -> GrowthContent()
+//                    }
+                }
 
-            measuredChildState is UiState.Empty -> {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = "Belum ada data pengukuran",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                measuredChildState is UiState.Empty -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = "Belum ada data pengukuran",
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
+
+                measuredChildState is UiState.Error -> {
+                    Toast.makeText(
+                        context,
+                        (measuredChildState as UiState.Error).message,
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
-
-            measuredChildState is UiState.Error -> {
-                Toast.makeText(
-                    context,
-                    (measuredChildState as UiState.Error).message,
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-
         }
     }
 }

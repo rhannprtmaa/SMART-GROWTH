@@ -69,6 +69,34 @@ class ChildPickerTest {
         assertTrue(groups.isEmpty())
     }
 
+    @Test
+    fun `daftar parent datar disaring berdasarkan nama anak dan diurutkan`() {
+        val children = listOf(
+            child(id = 1, name = "Budi", parentName = "Siti"),
+            child(id = 2, name = "Ani", parentName = "Siti"),
+            child(id = 3, name = "Budi Santoso", parentName = "Andi")
+        )
+
+        assertEquals(
+            listOf("Ani", "Budi", "Budi Santoso"),
+            filterChildrenForPicker(children, "").map { it.name }
+        )
+        assertEquals(
+            listOf("Budi", "Budi Santoso"),
+            filterChildrenForPicker(children, "budi").map { it.name }
+        )
+    }
+
+    @Test
+    fun `pencarian parent tidak mencocokkan nama orang tua`() {
+        val children = listOf(
+            child(id = 1, name = "Budi", parentName = "Siti"),
+            child(id = 2, name = "Ani", parentName = "Andi")
+        )
+
+        assertTrue(filterChildrenForPicker(children, "siti").isEmpty())
+    }
+
     private fun child(id: Int, name: String, parentName: String?) = AllChild(
         id = id,
         name = name,
