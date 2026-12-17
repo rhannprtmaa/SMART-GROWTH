@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -39,6 +41,7 @@ import id.co.raihan.smartgrowth.data.model.ValidationStatus
 import id.co.raihan.smartgrowth.data.utils.NikRules
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.AppTopBar
+import id.co.raihan.smartgrowth.ui.components.ChildAvatar
 import id.co.raihan.smartgrowth.ui.components.GenderField
 import id.co.raihan.smartgrowth.ui.components.TextFieldCustom
 import id.co.raihan.smartgrowth.ui.components.TextFieldDateCustom
@@ -236,9 +239,15 @@ fun ProfileChildrenScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
+            ChildAvatar(
+                gender = gender,
+                size = 96.dp,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
             ValidationStatusChip(status = ValidationStatus.fromWire(validationStatus))
             if (isParent && !canEditIdentity) {
                 Text(

@@ -56,6 +56,7 @@ data class ListChild(
     val nameChild: String,
     val ageResult: AgeResult,
     val childNo: Int,
+    val gender: String? = null,
 )
 
 @Serializable

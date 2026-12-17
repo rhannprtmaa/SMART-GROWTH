@@ -152,6 +152,8 @@ data class ListChildDto(
     val birth: String,
     @SerialName("child_no")
     val childNo: Int,
+    @SerialName("gender")
+    val gender: String? = null,
 )
 
 @Serializable

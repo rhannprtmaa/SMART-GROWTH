@@ -68,16 +68,12 @@ fun CardChild(
                     )
                     .padding(horizontal = 8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .offset(
-                            y = 18.dp
-                        )
-                        .background(
-                            color = Color.LightGray,
-                            shape = CircleShape
-                        )
+                ChildAvatar(
+                    gender = child.gender,
+                    size = 40.dp,
+                    modifier = Modifier.offset(
+                        y = 18.dp
+                    )
                 )
             }
             Row(
@@ -153,7 +149,8 @@ fun PreviewCardChild() {
                         monthAndDays = "5 bulan 6 hari"
                     ),
                     id = 1,
-                    childNo = 1
+                    childNo = 1,
+                    gender = "L"
                 ),
                 onClick = {}
 

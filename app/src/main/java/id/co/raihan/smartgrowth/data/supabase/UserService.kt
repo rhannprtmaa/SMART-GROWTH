@@ -118,7 +118,8 @@ class UserService {
                         id,
                         name,
                         birth,
-                        child_no
+                        child_no,
+                        gender
                     )
                 """.trimIndent()
             )
@@ -187,7 +188,8 @@ class UserService {
                     id,
                     name,
                     birth,
-                    child_no
+                    child_no,
+                    gender
                 )
                 """.trimIndent()
             )

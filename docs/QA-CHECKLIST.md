@@ -102,6 +102,10 @@ yang sudah disetujui pemilik.
 
 ## H. Edit profil
 
+- [ ] Avatar kartu anak di beranda dan header Profile Anak menampilkan template laki-laki (`L`), perempuan (`P`), atau netral bila gender kosong.
+- [ ] Avatar Parent di layar Profile dapat diketuk → dialog "Pilih Foto Profil" menampilkan preset Pria/Wanita/Netral.
+- [ ] Memilih preset mengganti avatar dan tetap tersimpan setelah aplikasi ditutup-buka kembali di perangkat yang sama.
+- [ ] Pilihan avatar Parent terpisah per akun (logout lalu login akun lain tidak memakai avatar akun sebelumnya).
 - [ ] Parent bisa mengubah nama, NIK, KK, telepon, alamat.
 - [ ] Perubahan tersimpan dan tampil setelah reload.
 - [ ] Simpan tanpa perubahan menampilkan “Tidak ada perubahan”.

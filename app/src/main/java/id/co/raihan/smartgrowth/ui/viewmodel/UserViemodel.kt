@@ -99,7 +99,8 @@ class UserViewModel(
                                 ageResult = calculateAgeFromBirthToNow(
                                     birth = it.birth
                                 ),
-                                childNo = it.childNo
+                                childNo = it.childNo,
+                                gender = it.gender
                             )
                         }
                 )
@@ -144,7 +145,8 @@ class UserViewModel(
                                 ageResult = calculateAgeFromBirthToNow(
                                     birth = children.birth
                                 ),
-                                childNo = children.childNo
+                                childNo = children.childNo,
+                                gender = children.gender
                             )
                         }
                 )
