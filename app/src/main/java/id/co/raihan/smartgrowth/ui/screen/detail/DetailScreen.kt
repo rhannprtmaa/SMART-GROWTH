@@ -64,10 +64,12 @@ fun DetailScreen(
     var selectedTabIndex by remember { mutableStateOf(0) }
 
     var selectedChild by remember { mutableStateOf(-1) }
+    var pickerExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(childIdFromNav) {
         if (childIdFromNav != null) {
             selectedChild = childIdFromNav
+            pickerExpanded = false
             childViewModel.getChildWithMeasure(childIdFromNav)
         }
     }
@@ -81,6 +83,7 @@ fun DetailScreen(
         .firstOrNull { it.id == selectedChild }
         ?.name ?: "Pilih Anak"
 
+    val isPickerOpen = selectedChild == -1 || pickerExpanded
 
     Column(
         modifier = Modifier
@@ -96,15 +99,18 @@ fun DetailScreen(
             selectedChild = child,
             onChildSelected = { id ->
                 selectedChild = id
+                pickerExpanded = false
                 childViewModel.getChildWithMeasure(id)
             },
             children = childrenForSelect,
             isUser = userRole == "Parent",
             isAdmin = userRole == "Admin",
             selectedChildId = selectedChild,
-            modifier = if (selectedChild == -1) Modifier.weight(1f) else Modifier
+            expanded = isPickerOpen,
+            onExpandedChange = { pickerExpanded = it },
+            modifier = if (isPickerOpen) Modifier.weight(1f) else Modifier
         )
-        if (selectedChild != -1) {
+        if (selectedChild != -1 && !isPickerOpen) {
             Spacer(Modifier.height(12.dp))
             when {
                 measuredChildState is UiState.Loading -> {

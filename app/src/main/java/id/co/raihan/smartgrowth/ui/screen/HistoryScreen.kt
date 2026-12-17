@@ -57,7 +57,7 @@ fun HistoryScreen(
     val userId by authViewModel.useId.collectAsState()
 
     var selectedChild by remember { mutableStateOf(-1) }
-
+    var pickerExpanded by remember { mutableStateOf(false) }
 
     LaunchedEffect(userRole, userId) {
         if (userRole != null) {
@@ -81,7 +81,7 @@ fun HistoryScreen(
         ?.name
         ?: "Pilih Anak"
 
-
+    val isPickerOpen = selectedChild == -1 || pickerExpanded
 
     Column(
         modifier = Modifier
@@ -96,14 +96,17 @@ fun HistoryScreen(
             selectedChild = selectedChildName,
             onChildSelected = {
                 selectedChild = it
+                pickerExpanded = false
             },
             children = childrenForSelect,
             isUser = userRole == "Parent",
             isAdmin = userRole == "Admin",
             selectedChildId = selectedChild,
-            modifier = if (selectedChild == -1) Modifier.weight(1f) else Modifier
+            expanded = isPickerOpen,
+            onExpandedChange = { pickerExpanded = it },
+            modifier = if (isPickerOpen) Modifier.weight(1f) else Modifier
         )
-        if (selectedChild != -1) {
+        if (selectedChild != -1 && !isPickerOpen) {
             Spacer(Modifier.height(12.dp))
             when (measureWithChildState) {
                 is UiState.Loading -> {

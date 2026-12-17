@@ -66,7 +66,8 @@ yang sudah disetujui pemilik.
 
 - [ ] Grafik default **TB/U**; chip **BB/TB, BB/U, TB/U, LK/U** bisa dipilih dan tidak crash.
 - [ ] Mode Kader di Statistik/Riwayat Pertumbuhan: daftar anak langsung tampil memenuhi layar sampai bawah (tidak terpotong, tanpa teks “Silahkan pilih Profile Anak”), dikelompokkan dengan header nama orang tua, dan pencarian nama anak/orang tua berfungsi.
-- [ ] Setelah anak dipilih dari daftar, daftar tetap tampil di atas grafik/riwayat dan grafik/riwayat menampilkan data anak tersebut.
+- [ ] Setelah anak dipilih dari daftar, pemilih menyusut menjadi bar ringkas berisi nama anak + tombol “Ganti” (tanpa label “Pilih Profile Anak”, search, atau daftar) dan grafik/riwayat menampilkan data anak tersebut.
+- [ ] Menekan “Ganti” membuka kembali daftar penuh sampai bawah; memilih anak lain menyusut kembali ke bar ringkas.
 - [ ] Mode Parent: daftar anak milik sendiri (tanpa header orang tua) + pencarian nama anak, bukan dropdown.
 - [ ] Pindah-pindah chip bolak-balik (termasuk indikator yang belum punya data pengukuran) tidak lag, stuck, atau menutup aplikasi.
 - [ ] Grafik TB/U menampilkan pita zona Normal, Pendek, Sangat Pendek, dan Tinggi.

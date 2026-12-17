@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -48,9 +49,10 @@ import id.co.raihan.smartgrowth.ui.theme.Pink4
  *   anak atau orang tua.
  * - Parent: daftar anak milik sendiri tanpa kelompok orang tua, pencarian
  *   nama anak.
- * - Selama belum ada anak yang dipilih, daftar mengisi sisa layar sampai
- *   bawah. Setelah anak dipilih, daftar tetap tampil di atas konten dengan
- *   tinggi terbatas agar grafik/riwayat tetap terlihat.
+ * - Selama belum ada anak yang dipilih atau saat pengguna menekan "Ganti",
+ *   daftar mengisi sisa layar sampai bawah.
+ * - Setelah anak dipilih, pemilih menyusut menjadi bar ringkas berisi nama
+ *   anak dan tombol "Ganti" agar grafik/riwayat mendapat ruang penuh.
  */
 @Composable
 fun SelectChildren(
@@ -60,6 +62,8 @@ fun SelectChildren(
     isUser: Boolean = true,
     isAdmin: Boolean = false,
     selectedChildId: Int = -1,
+    expanded: Boolean = selectedChildId == -1,
+    onExpandedChange: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     when {
@@ -70,6 +74,8 @@ fun SelectChildren(
             children = children,
             groupedByParent = true,
             searchPlaceholder = "Cari nama anak atau orang tua",
+            expanded = expanded,
+            onExpandedChange = onExpandedChange,
             modifier = modifier
         )
 
@@ -80,6 +86,8 @@ fun SelectChildren(
             children = children,
             groupedByParent = false,
             searchPlaceholder = "Cari nama anak",
+            expanded = expanded,
+            onExpandedChange = onExpandedChange,
             modifier = modifier
         )
     }
@@ -93,10 +101,11 @@ private fun ChildProfilePicker(
     children: List<AllChild>,
     groupedByParent: Boolean,
     searchPlaceholder: String,
+    expanded: Boolean,
+    onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var searchQuery by remember { mutableStateOf("") }
-    val expanded = selectedChildId == -1
     val fillHeight = expanded && children.isNotEmpty()
     val groups = remember(children, searchQuery) {
         groupChildrenForPicker(children, searchQuery)
@@ -106,36 +115,187 @@ private fun ChildProfilePicker(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
+        if (expanded) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(40.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxHeight()
+                        .background(MaterialTheme.colorScheme.primary)
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = if (selectedChildId == -1) {
+                            "Pilih Profile Anak"
+                        } else {
+                            "Ganti Profile Anak"
+                        },
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.SemiBold
+                        ),
+                        textAlign = TextAlign.Center,
+                        color = Color.White
+                    )
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .background(Pink4)
+                        .padding(horizontal = 20.dp),
+                    contentAlignment = Alignment.CenterStart
+                ) {
+                    Text(
+                        text = selectedChild,
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            fontWeight = FontWeight.Bold
+                        ),
+                        color = Color.Black,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            OutlinedCard(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 8.dp)
+                    .then(if (fillHeight) Modifier.weight(1f) else Modifier)
+                    .padding(bottom = if (fillHeight) 12.dp else 0.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White)
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    SearchField(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = searchPlaceholder
+                    )
+                    when {
+                        children.isEmpty() -> PickerInfoText("Belum ada data anak")
+
+                        groupedByParent && groups.isEmpty() ->
+                            PickerInfoText("Anak tidak ditemukan")
+
+                        !groupedByParent && filteredChildren.isEmpty() ->
+                            PickerInfoText("Anak tidak ditemukan")
+
+                        groupedByParent -> LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (fillHeight) Modifier.weight(1f)
+                                    else Modifier.heightIn(max = 240.dp)
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            groups.forEach { group ->
+                                item(key = "parent-${group.parentName}") {
+                                    Text(
+                                        text = group.parentName,
+                                        style = MaterialTheme.typography.titleSmall.copy(
+                                            fontWeight = FontWeight.SemiBold
+                                        ),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
+                                    )
+                                }
+                                items(
+                                    items = group.children,
+                                    key = { "child-${it.id}" }
+                                ) { child ->
+                                    ChildPickerRow(
+                                        child = child,
+                                        selected = child.id == selectedChildId,
+                                        showNik = true,
+                                        onClick = {
+                                            onChildSelected(child.id)
+                                            searchQuery = ""
+                                            onExpandedChange(false)
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        else -> LazyColumn(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .then(
+                                    if (fillHeight) Modifier.weight(1f)
+                                    else Modifier.heightIn(max = 240.dp)
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            items(
+                                items = filteredChildren,
+                                key = { "child-${it.id}" }
+                            ) { child ->
+                                ChildPickerRow(
+                                    child = child,
+                                    selected = child.id == selectedChildId,
+                                    showNik = false,
+                                    onClick = {
+                                        onChildSelected(child.id)
+                                        searchQuery = ""
+                                        onExpandedChange(false)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            SelectedChildBar(
+                selectedChild = selectedChild,
+                onChangeClick = {
+                    searchQuery = ""
+                    onExpandedChange(true)
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun SelectedChildBar(
+    selectedChild: String,
+    onChangeClick: () -> Unit
+) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp)
+            .padding(top = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = Pink4)
+    ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(40.dp),
-            verticalAlignment = Alignment.CenterVertically,
+                .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .background(MaterialTheme.colorScheme.primary)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center,
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
                 Text(
-                    text = "Pilih Profile Anak",
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontWeight = FontWeight.SemiBold
-                    ),
-                    textAlign = TextAlign.Center,
-                    color = Color.White
+                    text = "Anak dipilih",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = Color.Gray
                 )
-            }
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .fillMaxHeight()
-                    .background(Pink4)
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.CenterStart
-            ) {
                 Text(
                     text = selectedChild,
                     style = MaterialTheme.typography.titleSmall.copy(
@@ -146,93 +306,11 @@ private fun ChildProfilePicker(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-        }
-
-        OutlinedCard(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp)
-                .padding(top = 8.dp)
-                .then(if (fillHeight) Modifier.weight(1f) else Modifier)
-                .padding(bottom = if (fillHeight) 12.dp else 0.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                SearchField(
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it },
-                    placeholder = searchPlaceholder
+            TextButton(onClick = onChangeClick) {
+                Text(
+                    text = "Ganti",
+                    fontWeight = FontWeight.SemiBold
                 )
-                when {
-                    children.isEmpty() -> PickerInfoText("Belum ada data anak")
-
-                    groupedByParent && groups.isEmpty() ->
-                        PickerInfoText("Anak tidak ditemukan")
-
-                    !groupedByParent && filteredChildren.isEmpty() ->
-                        PickerInfoText("Anak tidak ditemukan")
-
-                    groupedByParent -> LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fillHeight) Modifier.weight(1f)
-                                else Modifier.heightIn(max = 240.dp)
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        groups.forEach { group ->
-                            item(key = "parent-${group.parentName}") {
-                                Text(
-                                    text = group.parentName,
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        fontWeight = FontWeight.SemiBold
-                                    ),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.padding(top = 6.dp, bottom = 2.dp)
-                                )
-                            }
-                            items(
-                                items = group.children,
-                                key = { "child-${it.id}" }
-                            ) { child ->
-                                ChildPickerRow(
-                                    child = child,
-                                    selected = child.id == selectedChildId,
-                                    showNik = true,
-                                    onClick = { onChildSelected(child.id) }
-                                )
-                            }
-                        }
-                    }
-
-                    else -> LazyColumn(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .then(
-                                if (fillHeight) Modifier.weight(1f)
-                                else Modifier.heightIn(max = 240.dp)
-                            ),
-                        verticalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        items(
-                            items = filteredChildren,
-                            key = { "child-${it.id}" }
-                        ) { child ->
-                            ChildPickerRow(
-                                child = child,
-                                selected = child.id == selectedChildId,
-                                showNik = false,
-                                onClick = { onChildSelected(child.id) }
-                            )
-                        }
-                    }
-                }
             }
         }
     }
@@ -299,6 +377,8 @@ private fun ChildPickerRow(
 fun PreviewSelectChildren() {
     Innovillage6thTheme {
         var selectedChildId by remember { mutableStateOf(-1) }
+        var pickerExpanded by remember { mutableStateOf(false) }
+        val isPickerOpen = selectedChildId == -1 || pickerExpanded
         val children = listOf(
             AllChild(id = 1, name = "Budi", nik = "1234567890123456", parentName = "Siti"),
             AllChild(id = 2, name = "Ani", nik = "1234567890123457", parentName = "Siti"),
@@ -313,7 +393,9 @@ fun PreviewSelectChildren() {
                 isUser = false,
                 isAdmin = true,
                 selectedChildId = selectedChildId,
-                modifier = if (selectedChildId == -1) Modifier.weight(1f) else Modifier
+                expanded = isPickerOpen,
+                onExpandedChange = { pickerExpanded = it },
+                modifier = if (isPickerOpen) Modifier.weight(1f) else Modifier
             )
         }
     }
@@ -335,7 +417,29 @@ fun PreviewSelectChildrenParent() {
                 isUser = true,
                 isAdmin = false,
                 selectedChildId = -1,
+                expanded = true,
                 modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true, heightDp = 240)
+@Composable
+fun PreviewSelectChildrenCompact() {
+    Innovillage6thTheme {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            SelectChildren(
+                selectedChild = "Budi",
+                onChildSelected = {},
+                children = listOf(
+                    AllChild(id = 1, name = "Budi", nik = "1234567890123456", parentName = "Siti")
+                ),
+                isUser = false,
+                isAdmin = true,
+                selectedChildId = 1,
+                expanded = false,
+                onExpandedChange = {}
             )
         }
     }

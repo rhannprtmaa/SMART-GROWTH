@@ -111,9 +111,11 @@ tetapi belum dirilis ke Play Store.
   mencari nama anak/orang tua; mode Parent menampilkan daftar anak miliknya
   sendiri (tanpa header orang tua) dengan pencarian nama anak. Daftar
   mengisi sisa layar sampai bawah selama belum ada anak dipilih sehingga
-  tidak terpotong, lalu tetap tampil di atas grafik/riwayat dengan tinggi
-  terbatas setelah anak dipilih. Teks tengah "Silahkan pilih Profile Anak"
-  dihapus. Data orang tua diambil dari relasi `users` pada query anak.
+  tidak terpotong. Setelah anak dipilih, pemilih menyusut menjadi bar ringkas
+  berisi nama anak dan tombol "Ganti" agar grafik/riwayat mendapat ruang
+  penuh; tombol "Ganti" membuka kembali daftar penuh. Teks tengah "Silahkan
+  pilih Profile Anak" dihapus. Data orang tua diambil dari relasi `users`
+  pada query anak.
 
 ### Diperbaiki
 
