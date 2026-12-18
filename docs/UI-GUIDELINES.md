@@ -147,7 +147,7 @@ Padding horizontal layar yang disepakati: **20 dp**. Padding dalam card: **12–
 | `ButtonCustom` | `ButtonCustom.kt` | Tombol utama | Pertahankan; tambah state loading/disabled dan tinggi konsisten |
 | `TextFieldCustom` | `TextFieldCustom.kt` | Input teks | Pertahankan; ganti warna hardcoded dengan token |
 | `AppTopBar` | `AppTopBar.kt` | Top bar halaman | Pertahankan; title 16–18 sp; aksi search dan bookmark sudah berfungsi |
-| `HeaderParent` | `HeaderParent.kt` | Header beranda Parent | Pertahankan layout; ekstrak tombol aksi |
+| `HeaderParent` | `HeaderParent.kt` | Header beranda Parent | Pertahankan layout; tombol notifikasi + avatar preset Parent menuju Profile |
 | `HeaderKader` | `HeaderKader.kt` | Header beranda Kader | Pertahankan layout; ekstrak tombol aksi |
 | `BottomBar` | `BottomBar.kt` | Navigasi Kader | Satukan struktur dengan `BottomBarParent` |
 | `BottomBarParent` | `BottomBarParent.kt` | Navigasi Parent | Satukan struktur dengan `BottomBar` |

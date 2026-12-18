@@ -219,7 +219,7 @@ internal fun MeasurementContent(
                                 .weight(1f)
                                 .testTag("measurement_head"),
                             values = form.headCm,
-                            label = "Lingkar Kepala",
+                            label = "LK (cm)",
                             onValueChange = onHeadChange,
                             keyboardType = KeyboardType.Decimal,
                             enabled = isFormEnabled
@@ -229,7 +229,7 @@ internal fun MeasurementContent(
                                 .weight(1f)
                                 .testTag("measurement_arm"),
                             values = form.armCm,
-                            label = "LILA (cm)",
+                            label = "LiLA (cm)",
                             onValueChange = onArmChange,
                             keyboardType = KeyboardType.Decimal,
                             enabled = isFormEnabled

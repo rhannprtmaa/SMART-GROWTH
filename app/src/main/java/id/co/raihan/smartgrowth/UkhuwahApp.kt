@@ -228,6 +228,7 @@ fun UkhuwahApp(authViewModel: AuthViewModel) {
             composable("home_parent") {
                 HomeParentScreen(
                     navController = navController,
+                    authViewModel = authViewModel,
                     contentPadding = innerPadding
                 )
             }

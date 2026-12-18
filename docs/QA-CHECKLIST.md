@@ -102,6 +102,8 @@ yang sudah disetujui pemilik.
 
 ## H. Edit profil
 
+- [ ] Form ukur anak menampilkan label `LK (cm)` dan `LiLA (cm)` sejajar/simetris (tidak wrapping berbeda).
+- [ ] Header beranda Parent menampilkan avatar preset Parent di samping ikon notifikasi (bukan lingkaran abu-abu) dan mengetuknya membuka layar Profile.
 - [ ] Avatar kartu anak di beranda, header Profile Anak, riwayat pertumbuhan, dan kartu anak di detail orang tua tampil sesuai gender (`L` laki-laki / `P` perempuan / netral) dan tidak ada lingkaran abu-abu kosong.
 - [ ] Daftar Orang Tua (Kader) dan detail Profile Orang Tua menampilkan avatar chibi (tidak blank).
 - [ ] Avatar Parent di layar Profile dapat diketuk → dialog "Pilih Foto Profil" menampilkan grid 12 preset chibi (Ayah, Ibu, Netral, Ibu Hijab, Hijab Krem, Ayah Peci, Ayah Kacamata, Ibu Kuncir, Ibu Kacamata, Ayah Kumis, Nenek, Kakek) dan bisa di-scroll.

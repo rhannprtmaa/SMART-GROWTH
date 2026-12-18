@@ -382,7 +382,7 @@ fun NewMeasureChildrenScreen(
                             TextFieldCustom(
                                 modifier = Modifier.weight(1f),
                                 values = lk,
-                                label = "LK",
+                                label = "LK (cm)",
                                 onValueChange = {
                                     lk = it
                                 },
@@ -392,7 +392,7 @@ fun NewMeasureChildrenScreen(
                             TextFieldCustom(
                                 modifier = Modifier.weight(1f),
                                 values = lila,
-                                label = "LiLA",
+                                label = "LiLA (cm)",
                                 onValueChange = {
                                     lila = it
                                 },

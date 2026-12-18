@@ -27,6 +27,12 @@ tetapi belum dirilis ke Play Store.
   header detail Profile Orang Tua (`ProfileParentScreen`) kini menampilkan
   avatar chibi default deterministik (`defaultParentAvatar`) agar tidak blank
   di perangkat Kader.
+- Header beranda Parent: tombol kanan samping notifikasi kini menampilkan
+  avatar preset Parent (chibi) dan membuka layar Profile, menggantikan
+  lingkaran abu-abu kosong.
+- Form ukur anak: label lingkar kepala dan lengan diseragamkan menjadi
+  `LK (cm)` dan `LiLA (cm)` agar dua field sejajar/simetris; label
+  `TextFieldCustom` dibatasi satu baris dengan elipsis sebagai pengaman.
 - Redesign grafik pertumbuhan bergaya **Buku Posyandu Modern**: chip
   indikator **BB/TB, BB/U, TB/U, LK/U** dengan **TB/U sebagai pilihan
   awal**, kartu grafik putih, riwayat seluruh pengukuran sebagai garis dan

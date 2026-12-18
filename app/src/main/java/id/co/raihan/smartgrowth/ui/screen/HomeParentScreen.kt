@@ -43,6 +43,8 @@ import androidx.navigation.compose.rememberNavController
 import id.co.raihan.smartgrowth.data.model.Article
 import id.co.raihan.smartgrowth.data.model.MpasiGuideList
 import id.co.raihan.smartgrowth.data.model.menuItemsParent
+import id.co.raihan.smartgrowth.data.utils.ParentAvatar
+import id.co.raihan.smartgrowth.data.utils.ProfileAvatarStore
 import id.co.raihan.smartgrowth.ui.common.UiState
 import id.co.raihan.smartgrowth.ui.components.ArticleItemCard
 import id.co.raihan.smartgrowth.ui.components.CardChild
@@ -53,6 +55,7 @@ import id.co.raihan.smartgrowth.ui.components.NavItemCard
 import id.co.raihan.smartgrowth.ui.components.PosyanduDateBanner
 import id.co.raihan.smartgrowth.ui.screen.health.MpasGuideDetailDialog
 import id.co.raihan.smartgrowth.ui.theme.Innovillage6thTheme
+import id.co.raihan.smartgrowth.ui.viewmodel.AuthViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.PosyanduViewModel
 import id.co.raihan.smartgrowth.ui.viewmodel.UserViewModel
 
@@ -60,6 +63,7 @@ import id.co.raihan.smartgrowth.ui.viewmodel.UserViewModel
 @Composable
 fun HomeParentScreen(
     navController: NavController,
+    authViewModel: AuthViewModel,
     contentPadding: PaddingValues,
 ) {
 
@@ -67,6 +71,12 @@ fun HomeParentScreen(
 
     val viewmodel: UserViewModel = viewModel()
     val state by viewmodel.userProfileState.collectAsState()
+    val userId by authViewModel.useId.collectAsState()
+
+    var selectedAvatar by remember { mutableStateOf(ParentAvatar.NEUTRAL) }
+    LaunchedEffect(userId) {
+        selectedAvatar = ProfileAvatarStore.get(context, userId)
+    }
 
     val posyanduViewModel: PosyanduViewModel = viewModel()
     val activeDateState by posyanduViewModel.activeDateState.collectAsState()
@@ -143,11 +153,12 @@ fun HomeParentScreen(
                 ) {
                     HeaderParent(
                         name = user?.name ?: "",
+                        avatar = selectedAvatar,
                         onClickNotification = {
                             navController.navigate("notification")
                         },
                         onClickProfile = {
-
+                            navController.navigate("profile")
                         }
                     )
                     Text(
@@ -289,6 +300,6 @@ fun HomeParentScreen(
 @Composable
 fun PreviewHomeParentScreen() {
     Innovillage6thTheme {
-        HomeParentScreen(navController = rememberNavController(), contentPadding = PaddingValues())
+        HomeParentScreen(navController = rememberNavController(), authViewModel = viewModel(), contentPadding = PaddingValues())
     }
 }
